@@ -55,9 +55,18 @@ async function boot(user){
     msg('Спробуйте інший акаунт або напишіть авторці цей імейл.');return;
   }
   try{
-    const m=await getDoc(doc(db,'app','board_meta'));
-    const n=m.data().n,parts=await Promise.all(Array.from({length:n},(_,i)=>getDoc(doc(db,'app','board_'+i))));
-    const html=parts.map(p=>p.data().t).join('');
+    const m=(await getDoc(doc(db,'app','board_meta'))).data(),n=m.n;
+    let html;
+    if(m.z){
+      /* стиснена дошка (gzip, без втрат): розпаковуємо в браузері */
+      const parts=await Promise.all(Array.from({length:n},(_,i)=>getDoc(doc(db,'app','bz_'+i))));
+      const bufs=parts.map(p=>p.data().b.toUint8Array()),all=new Uint8Array(bufs.reduce((a,b)=>a+b.length,0));
+      let o=0;for(const b of bufs){all.set(b,o);o+=b.length}
+      html=await new Response(new Blob([all]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    }else{
+      const parts=await Promise.all(Array.from({length:n},(_,i)=>getDoc(doc(db,'app','board_'+i))));
+      html=parts.map(p=>p.data().t).join('');
+    }
     document.open();document.write(html);document.close();
   }catch(e){
     say('Дошка не завантажилась.');$('f').hidden=true;$('o').hidden=false;
