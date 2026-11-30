@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Домашня робота. Графік квадратичної функції (9 клас)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --acc:#1D4ED8;--acc2:#1e40af;--soft:#DBE5FF;--ink:#13203f;--mut:#5b6b8f;
+  --ok:#1e9e62;--okbg:#e6f7ee;--oktx:#14663f;--okln:#8fd3b0;
+  --bad:#e0464e;--badbg:#fdecee;--badtx:#a3232b;--badln:#efa3a8;
+  --warn:#f59e0b;--warnbg:#fff7e0;--warnln:#f3c969;--warntx:#8a5a00;
+  --grid:#d3dcf0;--axis:#334155;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:'Nunito',system-ui,sans-serif;color:var(--ink);background:linear-gradient(135deg,#ebf0ff 0%,#dbe5ff 45%,#c7d6ff 100%);background-attachment:fixed;overflow:hidden;font-size:17px}
+@media (min-width:1500px){body{font-size:20px}}
+i.v{font-family:'Times New Roman',Times,serif;font-style:italic;font-weight:500}
+#wrap{height:100dvh;display:flex;flex-direction:column;max-width:1060px;margin:0 auto;padding:8px 12px 4px}
+#head{flex:none}
+#card{flex:1;min-height:0;overflow:auto;background:#fff;border-radius:16px;box-shadow:0 3px 14px rgba(29,78,216,.14);padding:12px 16px}
+#fb{flex:none}
+#nav{flex:none;display:flex;gap:10px;justify-content:space-between;align-items:center;padding:8px 0 4px}
+#kp{flex:none}
+#sign{flex:none;text-align:center;font-size:10px;letter-spacing:.05em;color:#7c8bb0;padding:2px 0}
+button,select{font-family:inherit;touch-action:manipulation}
+.btn{border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:800;font-size:1rem;min-height:46px;padding:0 22px;cursor:pointer}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.gh{background:#fff;color:var(--acc);border:2px solid var(--acc)}
+h1{font-size:1.4rem;color:var(--acc);margin:.2rem 0 .8rem;font-weight:900;line-height:1.2}
+.topbar{display:flex;align-items:center;gap:10px;margin:2px 0 6px;font-weight:800;color:var(--acc)}
+.cells{display:flex;flex-wrap:wrap;gap:5px}
+.cell{width:30px;height:30px;border-radius:8px;border:2px solid var(--soft);background:#fff;font-weight:800;font-size:.8rem;color:var(--mut);padding:0;display:flex;align-items:center;justify-content:center}
+button.cell{cursor:pointer}
+.cell.cur{border:3px solid var(--acc2);box-shadow:0 0 0 2px var(--soft)}
+.cell.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.cell.half{background:var(--warn);border-color:var(--warn);color:#fff}
+.cell.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.q{font-size:1.05rem;font-weight:700;margin:2px 0 6px;line-height:1.45}
+.nm1{display:inline-block;background:var(--soft);color:var(--acc2);border-radius:8px;padding:0 8px;font-size:.8rem;font-weight:800;margin-bottom:4px}
+.math{white-space:nowrap;font-size:1.12em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;margin:0 .1em;font-size:.85em}
+.fr>span:first-child{border-bottom:.09em solid currentColor;padding:0 .2em}
+.tk{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-content:start}
+.plcol{width:100%;text-align:center}
+@media (min-width:760px){
+  .tk{grid-template-columns:min(calc(100dvh - 200px),560px) minmax(0,1fr);column-gap:18px;grid-auto-rows:min-content}
+  .plcol{grid-column:1;grid-row:1 / span 3}
+  .i1,.i2{grid-column:2}
+}
+.plane{width:100%;height:auto;max-height:calc(100dvh - 210px);display:block;margin:0 auto;user-select:none;-webkit-user-select:none}
+.plane.live{cursor:crosshair;touch-action:none}
+.plane .gl{stroke:var(--grid);stroke-width:1}.plane .ax{stroke:var(--axis);stroke-width:1.8}
+.plane text{font-family:'Times New Roman',serif;fill:#334155}
+.stage{display:flex;gap:6px;margin:4px 0}
+.stg{flex:1;border:2px solid var(--soft);background:#fff;color:var(--mut);border-radius:10px;min-height:42px;padding:2px 8px;font-weight:800;font-size:.9rem;cursor:pointer;line-height:1.15}
+.stg.on{border-color:var(--acc);background:var(--soft);color:var(--acc2)}
+.stg.dn{border-color:var(--okln);background:var(--okbg);color:var(--oktx)}
+.stg:disabled{cursor:default;opacity:.55}
+.pst{margin:4px 0;font-weight:700;line-height:1.4;color:var(--acc2);background:#f2f6ff;border-radius:10px;padding:6px 10px}
+.pst .ok{color:var(--oktx)}
+.hb{min-height:40px;font-size:.88rem;padding:0 12px;margin:2px 0}
+.flash{min-height:1.35em;font-weight:800;color:var(--badtx);margin:2px 0;font-size:.95rem}
+.ln{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:8px 0;font-size:1.1rem;font-weight:700}
+.ln .lb{font-weight:800;color:var(--acc2);font-size:1rem}
+.sl{font:inherit;font-size:1.05rem;font-weight:800;min-height:44px;padding:4px 10px;border:2px solid var(--soft);border-radius:12px;background:#fff;color:var(--ink);max-width:100%}
+.sl:focus{outline:none;border-color:var(--acc)}
+.sl.right{border-color:var(--ok);background:var(--okbg)}.sl.wrong{border-color:var(--bad);background:var(--badbg)}
+.vi{font:inherit;font-size:1.15rem;font-weight:800;width:3.6em;min-width:0;padding:6px 4px;border:2px solid var(--soft);border-radius:12px;text-align:center;background:#fff;color:var(--ink)}
+.vi:focus,.vi.act{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--soft)}
+.vi.right{border-color:var(--ok);background:var(--okbg)}.vi.wrong{border-color:var(--bad);background:var(--badbg)}
+.hint{color:var(--mut);font-size:.82rem;margin-top:4px;line-height:1.35}
+.fld{display:block;margin:8px 0}.fld span{display:block;font-weight:800;color:var(--acc);margin-bottom:3px}
+.fld input{font:inherit;font-size:1.1rem;width:100%;padding:10px 12px;border:2px solid var(--soft);border-radius:12px}
+.fld input:focus{outline:none;border-color:var(--acc)}.fld input.err{border-color:var(--bad);background:var(--badbg)}
+.msg{color:var(--bad);font-weight:800;min-height:1.3em}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px 0}
+.kp button{min-height:46px;border:0;border-radius:10px;background:var(--soft);color:var(--acc2);font-size:1.3rem;font-weight:800;cursor:pointer;touch-action:none;user-select:none}
+.kp button:active{background:#b9ccff}
+.fbk{border-radius:10px;padding:6px 12px;font-weight:800;margin-top:6px}
+.fbk.ok{background:var(--okbg);border:2px solid var(--okln);color:var(--oktx)}
+.fbk.half{background:var(--warnbg);border:2px solid var(--warnln);color:var(--warntx)}
+.fbk.no{background:var(--badbg);border:2px solid var(--badln);color:var(--badtx)}
+.corrbox{margin-top:6px;background:var(--okbg);border:2px solid var(--okln);color:var(--oktx);border-radius:10px;padding:5px 12px;font-weight:800}
+.badbox{margin-top:6px;background:var(--badbg);border:2px solid var(--badln);color:var(--badtx);border-radius:10px;padding:5px 12px;font-weight:800}
+.halfbox{margin-top:6px;background:var(--warnbg);border:2px solid var(--warnln);color:var(--warntx);border-radius:10px;padding:5px 12px;font-weight:800}
+.solbox{margin-top:6px;background:#f4f7ff;border:2px solid var(--soft);border-radius:10px;padding:5px 12px;font-weight:700;line-height:1.5}
+.solbox div{margin:3px 0}
+.res{text-align:center}
+.res .nm{font-size:1.2rem;font-weight:800;color:var(--acc)}
+.res .big{font-size:2.4rem;font-weight:900;color:var(--acc);line-height:1.1;margin:6px 0 2px}
+.res .pc{font-size:2.4rem;font-weight:900;color:var(--ok);line-height:1.1;margin-bottom:10px}
+.res .shot{border:2px dashed var(--acc);background:#F5F9FF;border-radius:12px;padding:10px;margin:10px auto;max-width:30em;font-weight:800;color:var(--acc2)}
+.res .warnc{border:2px solid var(--warnln);background:var(--warnbg);color:var(--warntx);border-radius:12px;padding:8px 12px;margin:8px auto;max-width:34em;font-weight:700;text-align:left;font-size:.95rem}
+.res .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.row2{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+#keyb{position:fixed;top:4px;right:6px;z-index:2100;border:0;background:none;font-size:18px;opacity:.28;cursor:pointer;padding:4px 8px}
+#keyb:hover{opacity:.9}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;z-index:2000;padding:10px}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:16px;padding:14px 16px;width:min(1000px,100%);max-height:92vh;overflow:auto}
+.mbox h3{margin:.1rem 0 .5rem;color:var(--acc)}
+.jt{border-collapse:collapse;font-size:.8rem;width:100%}
+.jt td,.jt th{border:1px solid #cbd5e1;padding:3px 6px;text-align:center;white-space:nowrap}
+.jt td.l,.jt th.l{text-align:left}.jt .nm{cursor:pointer;color:var(--acc);font-weight:800}
+.jt .r{color:var(--bad);font-weight:800}.jt .y{color:var(--ok);font-weight:800}.jt .n{color:var(--bad);font-weight:800}.jt .h{color:var(--warn);font-weight:800}
+.jt td.det{text-align:left;white-space:normal;background:#f8fafc;font-size:.78rem}
+.det div.dr{margin:3px 0;padding:3px 6px;border-radius:6px;border-left:4px solid transparent}
+.det div.dr.bad{background:#fdecee;border-left-color:#e0464e}
+.det div.dr.bad b.dn{color:#c0262e}.det div.dr.bad .da{color:#c0262e;font-weight:800}
+.det div.dr.good .dm{color:var(--ok);font-weight:800}
+.det div.dr.bad .dm{color:#c0262e;font-weight:800}
+.det .dh{font-weight:800;margin-bottom:4px}
+.nbox{background:#fff;border-radius:16px;padding:16px 18px;width:min(420px,100%);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.nbox p{line-height:1.5;margin:8px 0}
+.nbox .nw{color:#a3232b;font-weight:800}
+.endc{text-align:center;padding:10px 4px}
+@media (max-width:560px){
+  .cell{width:28px;height:28px;font-size:.75rem;border-radius:7px}
+  .kp{gap:5px;padding:4px 0}.kp button{min-height:40px;font-size:1.2rem}
+  #card{padding:10px 10px}
+  .q{font-size:1rem}
+  .tkh{display:none}
+  .stg{font-size:.82rem;min-height:40px}
+  .pst{padding:5px 8px;font-size:.95rem}
+  .ln{font-size:1.02rem;margin:6px 0}
+  .sl{font-size:1rem}
+}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="head"></div>
+  <div id="card"></div>
+  <div id="fb"></div>
+  <div id="nav"></div>
+  <div id="kp"></div>
+  <div id="sign">Автор розробки <b>Ковтун Тетяна</b></div>
+</div>
+<button id="keyb" title="">🔑</button>
+<div id="noticeHost"></div>
+<div class="modal" id="jm"><div class="mbox" id="jbox">
+  <div id="jlock"><h3>Пароль</h3>
+    <input id="jpw" type="password" autocomplete="off" style="font:inherit;padding:8px 10px;border:2px solid var(--soft);border-radius:10px;width:100%;max-width:340px">
+    <div class="row2"><button class="btn" id="jok" style="min-height:40px">Увійти</button><button class="btn gh" id="jcancel" style="min-height:40px">Скасувати</button></div>
+    <div class="msg" id="jerr"></div>
+  </div>
+  <div id="jmain" style="display:none">
+    <h3>Журнал результатів</h3>
+    <div id="jtab">…</div>
+    <div class="row2"><button class="btn" id="jref" style="min-height:40px">Оновити</button><button class="btn" id="jcsv" style="min-height:40px">Завантажити CSV</button><button class="btn gh" id="jclr" style="min-height:40px;color:var(--bad);border-color:var(--bad)">Очистити</button><button class="btn gh" id="jx" style="min-height:40px">Закрити</button></div>
+    <div id="jconf" class="msg" style="margin-top:8px"></div>
+  </div>
+</div></div>
+
+<script>
+(function(){ "use strict";
+
+/* ================= Firebase (збір результатів) ================= */
+const FIREBASE_CONFIG = { apiKey: "AIzaSyCEykTXlA8Um3MdHbA3dZEZGxuWzFreohU", authDomain: "math-5-892a5.firebaseapp.com", projectId: "math-5-892a5", storageBucket: "math-5-892a5.firebasestorage.app", messagingSenderId: "163114803328", appId: "1:163114803328:web:caf86c4e8b8c4b3b630665", measurementId: "G-E06VKZ2GP5" };
+const APP_ID='default-app-id', COLLECTION='results_kvadr_grafik_hw_9', TEACHER_EMAIL='vchytel@matemka.invalid', FBV='10.12.2', TEST_NAME='Домашня робота. Графік квадратичної функції (9 клас)';
+let fbPromise=null;
+function fb(){ if(!fbPromise){ fbPromise=(async()=>{ const [appM,authM,fs]=await Promise.all([import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-app.js`),import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-auth.js`),import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-firestore.js`)]); const app=appM.initializeApp(FIREBASE_CONFIG); const auth=authM.getAuth(app); await authM.signInAnonymously(auth); return {db:fs.getFirestore(app),fs,auth,authM}; })(); fbPromise.catch(()=>{fbPromise=null}); } return fbPromise; }
+const coll=(db,fs)=>fs.collection(db,'artifacts',APP_ID,'public','data',COLLECTION);
+async function saveResult(rec){ try{rec=JSON.parse(JSON.stringify(rec));}catch(e){} try{ let q=JSON.parse(localStorage.getItem('pending_'+COLLECTION)||'[]'); q=q.filter(x=>x&&x.id!==rec.id); q.push(rec); localStorage.setItem('pending_'+COLLECTION,JSON.stringify(q)); }catch(e){} await flushPending(); }
+let _flushing=false;
+async function flushPending(){ if(_flushing)return; _flushing=true; try{ const key='pending_'+COLLECTION, tried={}; for(;;){ let q; try{q=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){q=[]} const item=q.find(x=>x&&!tried[x.id]); if(!item)break; tried[item.id]=1; let ok=false; for(let a=0;a<4&&!ok;a++){ try{ const {db,fs}=await fb(); await fs.setDoc(fs.doc(coll(db,fs),item.id),item); ok=true; }catch(e){ console.warn('Save failed',e); await new Promise(r=>setTimeout(r,1500*(a+1))); } } if(ok){ try{ const cur=JSON.parse(localStorage.getItem(key)||'[]').filter(x=>x&&x.id!==item.id); localStorage.setItem(key,JSON.stringify(cur)); }catch(e){} } } } finally { _flushing=false; } }
+window.addEventListener('online',()=>{flushPending()}); setTimeout(()=>{flushPending()},2000);
+async function teacherLogin(pw){ try{ const {auth,authM}=await fb(); await authM.signInWithEmailAndPassword(auth,TEACHER_EMAIL,pw); return true; }catch(e){ return false; } }
+async function teacherLogout(){ try{ const {auth,authM}=await fb(); await authM.signOut(auth); await authM.signInAnonymously(auth); }catch(e){} }
+async function loadResults(){ const {db,fs}=await fb(); const snap=await fs.getDocs(coll(db,fs)); const out=[]; snap.forEach(d=>out.push(d.data())); return out.sort((a,b)=>(b.ts||0)-(a.ts||0)); }
+async function clearResults(){ const {db,fs}=await fb(); const snap=await fs.getDocs(coll(db,fs)); await Promise.all(snap.docs.map(d=>fs.deleteDoc(d.ref))); }
+fb().catch(()=>{});
+
+/* ================= Допоміжне ================= */
+const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>[].slice.call((r||document).querySelectorAll(s));
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let rnd=Math.random;
+const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+const pick=a=>a[Math.floor(rnd()*a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a}
+const N=n=>n<0?'−'+(-n):String(n);
+const par=x=>x<0?'('+N(x)+')':N(x);
+const F=(a,b)=>'<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>';
+const iv=s=>String(s).replace(/(<[^>]+>)|([a-zA-Z])/g,(m,t,l)=>t?t:'<i class="v">'+l+'</i>');
+const M=s=>'<span class="math">'+iv(s)+'</span>';
+function plain(s){return String(s).replace(/<span class="fr"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g,'$1/$2').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()}
+const pl=(n,o,f,m)=>{const a=n%100,b=n%10;return (a>10&&a<20)?m:(b===1?o:(b>=2&&b<=4?f:m))};
+const toNum=s=>{s=String(s==null?'':s).trim();if(s==='')return NaN;return Number(s.replace(/[−–—]/g,'-').replace(',','.'))};
+const coarse=()=>window.matchMedia&&window.matchMedia('(pointer: coarse)').matches;
+const fmtN=x=>String(x).replace('.',',');
+const pt2=(x,y)=>'('+N(x)+'; '+N(y)+')';
+
+/* многочлен ax² + bx + c як рядок */
+function poly(a,b,c){
+  let s=a===1?'x²':(a===-1?'−x²':N(a)+'x²');
+  if(b)s+=(b>0?' + ':' − ')+(Math.abs(b)===1?'':Math.abs(b))+'x';
+  if(c)s+=(c>0?' + ':' − ')+Math.abs(c);
+  return s;
+}
+/* підстановка x у ax² + bx + c (рядок з обчисленням) */
+function subst(a,b,c,x){
+  let s=(a===1?'':(a===-1?'−':N(a)+' · '))+par(x)+'²';
+  if(b)s+=(b>0?' + ':' − ')+Math.abs(b)+' · '+par(x);
+  if(c)s+=(c>0?' + ':' − ')+Math.abs(c);
+  return s+' = '+N(a*x*x+b*x+c);
+}
+const hypH=k=>(k<0?'−':'')+F(Math.abs(k),'<i class="v">x</i>');
+const hypP=k=>(k<0?'−':'')+Math.abs(k)+'/x';
+const segI=(l,r)=>'['+N(l)+'; '+N(r)+']';
+const fP=t=>x=>t.a*(x-t.h)*(x-t.h)+t.v;
+function x0Line(a,b){return '<i class="v">x</i>₀ = −'+F('<i class="v">b</i>','2<i class="v">a</i>')+' = −'+F(par(b),'2 · '+par(a))+' = '+N(-b/(2*a))}
+
+/* ================= Координатна площина ================= */
+const U=20, VP={x0:-8,x1:8,y0:-8,y1:8};
+const CP='#1D4ED8', CV='#e08a00', CH='#7c3aed', CB='#e0464e';
+const PX=x=>(x-VP.x0)*U, PY=y=>(VP.y1-y)*U;
+function planeSVG(live){
+  const x0=VP.x0,x1=VP.x1,y0=VP.y0,y1=VP.y1,W2=(x1-x0)*U,H=(y1-y0)*U,pad=U*1.2,fs=11.5;
+  let g='',ax='';
+  for(let x=x0;x<=x1;x++)g+='<line class="gl" x1="'+PX(x)+'" y1="0" x2="'+PX(x)+'" y2="'+H+'"/>';
+  for(let y=y0;y<=y1;y++)g+='<line class="gl" x1="0" y1="'+PY(y)+'" x2="'+W2+'" y2="'+PY(y)+'"/>';
+  const ah=(x,y,dx,dy)=>'<polygon points="'+x+','+y+' '+(x-dx*9-dy*4)+','+(y-dy*9+dx*4)+' '+(x-dx*9+dy*4)+','+(y-dy*9-dx*4)+'" fill="#334155"/>';
+  ax+='<line class="ax" x1="0" y1="'+PY(0)+'" x2="'+W2+'" y2="'+PY(0)+'"/>'+ah(W2+4,PY(0),1,0)+'<text x="'+(W2+2)+'" y="'+(PY(0)-8)+'" style="font-style:italic;font-size:'+(fs+2)+'px">x</text>';
+  ax+='<line class="ax" x1="'+PX(0)+'" y1="0" x2="'+PX(0)+'" y2="'+H+'"/>'+ah(PX(0),-4,0,-1)+'<text x="'+(PX(0)+8)+'" y="-4" style="font-style:italic;font-size:'+(fs+2)+'px">y</text>';
+  for(let x=x0;x<=x1;x++){if(x===0)continue;ax+='<text style="font-size:'+fs+'px" text-anchor="middle" x="'+PX(x)+'" y="'+(PY(0)+fs*1.15)+'">'+N(x)+'</text>'}
+  for(let y=y0;y<=y1;y++){if(y===0)continue;ax+='<text style="font-size:'+fs+'px" text-anchor="end" x="'+(PX(0)-3)+'" y="'+(PY(y)+fs*.35)+'">'+N(y)+'</text>'}
+  ax+='<text style="font-size:'+fs+'px" text-anchor="end" x="'+(PX(0)-3)+'" y="'+(PY(0)+fs*1.1)+'">0</text>';
+  return '<svg class="plane'+(live?' live':'')+'" id="svg" viewBox="'+(-pad)+' '+(-pad)+' '+(W2+2*pad)+' '+(H+2*pad)+'" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="clpv"><rect x="0" y="0" width="'+W2+'" height="'+H+'"/></clipPath></defs>'+
+    '<rect x="'+(-pad)+'" y="'+(-pad)+'" width="'+(W2+2*pad)+'" height="'+(H+2*pad)+'" fill="#fff"/><g>'+g+'</g><g>'+ax+'</g>'+
+    '<g id="dyn" clip-path="url(#clpv)" pointer-events="none"></g><g id="dots" pointer-events="none"></g></svg>';
+}
+function curve(f,col,w){
+  let d='',pen=false;
+  for(let k=0;k<=850;k++){
+    const x=VP.x0-0.5+k*0.02;if(Math.abs(x)<1e-7){pen=false;continue}
+    const y=f(x);
+    if(!isFinite(y)||y>VP.y1+3||y<VP.y0-3){pen=false;continue}
+    d+=(pen?'L':'M')+PX(x).toFixed(1)+' '+PY(y).toFixed(1);pen=true;
+  }
+  return '<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="'+(w||3)+'" stroke-linecap="round" stroke-linejoin="round"/>';
+}
+const dotS=(x,y,col,r)=>'<circle cx="'+PX(x)+'" cy="'+PY(y)+'" r="'+(r||5.5)+'" fill="'+col+'" stroke="#fff" stroke-width="1.6"/>';
+function crossS(x,y,s){s=s||6;const cx=PX(x),cy=PY(y);return '<g stroke="'+CB+'" stroke-width="3" stroke-linecap="round"><line x1="'+(cx-s)+'" y1="'+(cy-s)+'" x2="'+(cx+s)+'" y2="'+(cy+s)+'"/><line x1="'+(cx-s)+'" y1="'+(cy+s)+'" x2="'+(cx+s)+'" y2="'+(cy-s)+'"/></g>'}
+function lbl(x,y,s,col,dx,dy){return '<text x="'+(PX(x)+(dx||8))+'" y="'+(PY(y)+(dy||-8))+'" style="font-size:13px;font-weight:700;font-family:Nunito,sans-serif;fill:'+col+';paint-order:stroke;stroke:#fff;stroke-width:3px">'+s+'</text>'}
+
+/* ================= Генератор ================= */
+const onP=(t,x,y)=>y===t.a*(x-t.h)*(x-t.h)+t.v;
+const onH=(t,x,y)=>x!==0&&x*y===t.k;
+const inV=(x,y)=>x>=VP.x0&&x<=VP.x1&&y>=VP.y0&&y<=VP.y1;
+function parPts(t){const r=[];for(let x=VP.x0;x<=VP.x1;x++){const y=fP(t)(x);if(inV(x,y))r.push([x,y])}return r}
+function hypPts(k){const r=[];for(let x=VP.x0;x<=VP.x1;x++){if(x===0||k%x)continue;const y=k/x;if(inV(x,y))r.push([x,y])}return r}
+
+/* корені рівняння a(x−h)² + v = k/x */
+function rootsPH(a,h,v,k){
+  const g=x=>a*(x-h)*(x-h)+v-k/x, R=[];
+  [[-16,-0.0005],[0.0005,16]].forEach(function(iv2){
+    const st=0.005;let xa=iv2[0],ga=g(xa);
+    for(let x=iv2[0]+st;x<=iv2[1]+1e-9;x+=st){
+      const gb=g(x);
+      if(ga===0){R.push(xa)}
+      else if(ga*gb<0){let lo=xa,hi=x;for(let j=0;j<60;j++){const m=(lo+hi)/2;if(g(lo)*g(m)<=0)hi=m;else lo=m}R.push((lo+hi)/2)}
+      xa=x;ga=gb;
+    }
+  });
+  return {roots:R,g:g};
+}
+function okPH(c){
+  const r=rootsPH(c.a,c.h,c.v,c.k),R=r.roots,g=r.g;
+  for(let i=0;i<R.length;i++){
+    const x=R[i],y=c.k/x;
+    if(Math.abs(x)>7.6||Math.abs(y)>7.6||Math.abs(x)<0.35)return 0;
+    const d=(g(x+1e-4)-g(x-1e-4))/2e-4;if(Math.abs(d)<1.2)return 0;
+    if(i&&Math.abs(R[i]-R[i-1])<0.7)return 0;
+  }
+  /* немає «майже дотику» у видимій частині */
+  for(let x=-8;x<=8;x+=0.01){
+    if(Math.abs(x)<0.3)continue;
+    if(R.some(z=>Math.abs(z-x)<0.45))continue;
+    const y=c.k/x;if(Math.abs(y)>9)continue;
+    if(Math.abs(g(x))<0.8)return 0;
+  }
+  return R.length;
+}
+const POOL={1:[],3:[]};
+(function(){
+  for(const a of [1,-1])for(let h=-4;h<=4;h++)for(let v=-7;v<=7;v++)for(const k of [4,6,-4,-6]){
+    if(Math.abs(v+4*a)>7||Math.abs(v+a)>7)continue;
+    if(h===0)continue;
+    const c={a:a,h:h,v:v,k:k},n=okPH(c);
+    if(n===1||n===3)POOL[n].push(c);
+  }
+})();
+
+function optsFrom(right,cands,n){
+  const out=[right];
+  cands.forEach(c=>{if(out.length<n&&out.indexOf(c)<0)out.push(c)});
+  return out;
+}
+function mkSel(label,right,cands,n,sortNum){
+  let o=optsFrom(right,cands,n||4);
+  o=sortNum?o.slice().sort((p,q)=>toNum(p)-toNum(q)):shuffle(o);
+  return {kind:'s',label:label,opts:o,ci:o.indexOf(right)};
+}
+
+function genTasks(){
+  const T=[];
+  /* ---- 1. Побудова графіка (11.11 / 11.14) ---- */
+  let t1;
+  for(let g=0;g<500;g++){
+    const a=pick([1,-1]),d=pick([1,2,2]),h=ri(-4,4),v=-a*d*d;
+    if(h===0||Math.abs(h)===Math.abs(v)||h===d||h===-d)continue;
+    t1={a:a,h:h,v:v,d:d,b:-2*a*h,c:a*h*h+v};break;
+  }
+  t1.type='build';t1.mode='p';t1.w=20;
+  t1.fs='f(x) = '+poly(t1.a,t1.b,t1.c);
+  t1.text='<span class="nm1">як 11.11</span><br>Побудуйте графік функції '+M(t1.fs)+'.';
+  t1.qtext='Побудувати графік '+t1.fs+' (вершина і по 2 точки з кожного боку)';
+  T.push(t1);
+  /* ---- 2. Властивості за графіком (11.14) ---- */
+  {
+    const a=t1.a,h=t1.h,v=t1.v,r1=h-t1.d,r2=h+t1.d;
+    const up=a>0;
+    const rng=up?'['+N(v)+'; +∞)':'(−∞; '+N(v)+']';
+    const inc=up?'['+N(h)+'; +∞)':'(−∞; '+N(h)+']';
+    const pos=up?'(−∞; '+N(r1)+') ∪ ('+N(r2)+'; +∞)':'('+N(r1)+'; '+N(r2)+')';
+    const t={type:'form',w:15,plot:{par:t1},a:a,h:h,v:v};
+    t.parts=[
+      mkSel('1) область значень функції:',rng,[up?'(−∞; '+N(v)+']':'['+N(v)+'; +∞)',up?'['+N(h)+'; +∞)':'(−∞; '+N(h)+']',up?'('+N(v)+'; +∞)':'(−∞; '+N(v)+')','(−∞; +∞)']),
+      mkSel('2) проміжок зростання функції:',inc,[up?'(−∞; '+N(h)+']':'['+N(h)+'; +∞)',up?'['+N(v)+'; +∞)':'(−∞; '+N(v)+']',up?'(−∞; '+N(v)+']':'['+N(v)+'; +∞)','['+N(r1)+'; '+N(r2)+']']),
+      mkSel('3) множину розв’язків нерівності '+M('f(x) > 0')+':',pos,[up?'('+N(r1)+'; '+N(r2)+')':'(−∞; '+N(r1)+') ∪ ('+N(r2)+'; +∞)',up?'(−∞; '+N(r1)+'] ∪ ['+N(r2)+'; +∞)':'['+N(r1)+'; '+N(r2)+']','('+N(r2)+'; +∞)','(−∞; '+N(r1)+')'])
+    ];
+    t.text='<span class="nm1">як 11.14</span><br>Користуючись побудованим графіком функції '+M(t1.fs)+', знайдіть:';
+    t.lines=[['{0}'],['{1}'],['{2}']];
+    t.qtext='За графіком '+t1.fs+': область значень; проміжок зростання; розв’язки f(x) > 0';
+    t.sol=[
+      'Вершина параболи '+pt2(h,v)+', вітки напрямлені '+(up?'вгору':'вниз')+'; нулі функції: '+N(r1)+' і '+N(r2)+'.',
+      'Область значень: '+rng+'.','Функція зростає на проміжку '+inc+'.',
+      M('f(x) > 0')+' там, де графік вище від осі '+M('x')+': '+pos+'.'
+    ];
+    T.push(t);
+  }
+  /* ---- 3. Два графіки в одній системі (11.18) ---- */
+  const cnt=rnd()<0.5?1:3, c3=Object.assign({},pick(POOL[cnt]));
+  c3.b=-2*c3.a*c3.h;c3.c=c3.a*c3.h*c3.h+c3.v;
+  c3.type='build';c3.mode='ph';c3.w=20;
+  c3.ps='y = '+poly(c3.a,c3.b,c3.c);
+  c3.n=rootsPH(c3.a,c3.h,c3.v,c3.k).roots.length;
+  c3.text='<span class="nm1">як 11.18</span><br>Побудуйте в одній системі координат графіки функцій '+M(c3.ps)+' і '+M('y = '+hypH(c3.k))+'.';
+  c3.qtext='Побудувати в одній системі графіки '+c3.ps+' і y = '+hypP(c3.k);
+  T.push(c3);
+  /* ---- 4. Кількість коренів ---- */
+  {
+    const eqH=iv(poly(c3.a,c3.b,c3.c))+' = '+hypH(c3.k);
+    const words=['жодного','один','два','три','чотири'];
+    const t={type:'form',w:10,plot:{par:c3,hyp:c3.k}};
+    t.parts=[{kind:'s',label:'Кількість коренів:',opts:words.slice(),ci:c3.n}];
+    t.text='<span class="nm1">як 11.18</span><br>Користуючись побудованими графіками функцій '+M(c3.ps)+' і '+M('y = '+hypH(c3.k))+', визначте кількість коренів рівняння <span class="math">'+eqH+'</span>.';
+    t.lines=[['{0}']];
+    t.qtext='Кількість коренів рівняння '+poly(c3.a,c3.b,c3.c)+' = '+hypP(c3.k)+' (за графіками)';
+    t.sol=['Графіки перетинаються в '+c3.n+' '+pl(c3.n,'точці','точках','точках')+', тому рівняння має '+words[c3.n]+' '+pl(c3.n,'корінь','корені','коренів')+'.'];
+    T.push(t);
+  }
+  /* ---- 5. Вершина і найбільше/найменше значення на проміжках (11.22) ---- */
+  {
+    let a,h,v;
+    do{a=pick([-1,-1,1]);h=ri(-6,6);v=ri(-12,14)}while(Math.abs(h)<2||v===0||Math.abs(v)===Math.abs(h));
+    const b=-2*a*h,c=a*h*h+v,f=x=>a*x*x+b*x+c,mx=a<0;
+    const word=mx?'найбільше':'найменше';
+    const I=[];
+    {const l=h-ri(1,3),r=h+ri(1,3);I.push({l:l,r:r,k:'in',ans:v})}
+    {const r=h-ri(1,3),l=r-ri(1,2);I.push({l:l,r:r,k:'left',ans:f(r)})}
+    {const l=h+ri(1,3),r=l+ri(1,2);I.push({l:l,r:r,k:'right',ans:f(l)})}
+    const Is=shuffle(I);
+    const t={type:'form',w:20,a:a,h:h,v:v,b:b,c:c};
+    t.parts=[{kind:'n',ans:h},{kind:'n',ans:v}];
+    Is.forEach(function(it,j){
+      const cands=it.k==='in'?[f(it.l),f(it.r),-v,f(it.l)+(f(it.l)===f(it.r)?2:0),v+(mx?2:-2),f(h+1)]:[it.k==='left'?f(it.l):f(it.r),v,f(it.k==='left'?it.l-1:it.r+1),-it.ans,it.ans+(mx?1:-1)];
+      const s=mkSel((j+1)+') на проміжку '+segI(it.l,it.r)+':',N(it.ans),cands.map(N),4,true);
+      t.parts.push(s);
+    });
+    const fs='y = '+poly(a,b,c);
+    t.text='<span class="nm1">як 11.22</span><br>Знайдіть координати вершини параболи '+M(fs)+' і '+word+' значення функції на кожному з проміжків.';
+    t.lines=[['<span class="lb">Вершина:</span> ',iv('x')+'₀ =','{0}',' &nbsp; ',iv('y')+'₀ =','{1}'],['<span class="lb">'+(mx?'Найбільше':'Найменше')+' значення</span>'],['{2}'],['{3}'],['{4}']];
+    t.hasNum=true;
+    t.qtext='Вершина параболи '+fs+' і '+word+' значення на '+Is.map(it=>segI(it.l,it.r)).join(', ');
+    t.sol=[x0Line(a,b),iv('y')+'₀ = '+iv(subst(a,b,c,h)),'Вершина: '+pt2(h,v)+'; вітки напрямлені '+(mx?'вниз':'вгору')+'.'].concat(Is.map(function(it){
+      if(it.k==='in')return segI(it.l,it.r)+': '+iv('x')+'₀ = '+N(h)+' належить проміжку, тому '+word+' значення '+iv('y')+'₀ = '+N(v)+'.';
+      const z=it.k==='left'?it.r:it.l;
+      return segI(it.l,it.r)+': проміжок '+(it.k==='left'?'ліворуч':'праворуч')+' від вершини, функція на ньому '+((it.k==='left')===mx?'зростає':'спадає')+', тому '+word+' значення в точці '+N(z)+': '+iv('y')+'('+N(z)+') = '+N(it.ans)+'.';
+    }));
+    T.push(t);
+  }
+  /* ---- 6. Знайти p і q (11.23) ---- */
+  {
+    let p,q,x1,x2,y1,y2;
+    do{p=ri(-5,5);q=ri(-6,6);x1=-ri(1,3);x2=ri(1,3);y1=x1*x1+p*x1+q;y2=x2*x2+p*x2+q}while(p===0||q===0||Math.abs(y1)>25||Math.abs(y2)>25||y1===y2);
+    const r1=y1-x1*x1,r2=y2-x2*x2,c3_=x2-x1,r3=r2-r1;
+    const L1=pick(['M','A','C']),L2={M:'K',A:'B',C:'D'}[L1];
+    const t={type:'form',w:15,p:p,q:q};
+    t.parts=[{kind:'n',ans:x1},{kind:'n',ans:r1},{kind:'n',ans:x2},{kind:'n',ans:r2},{kind:'n',ans:c3_},{kind:'n',ans:r3},{kind:'n',ans:p},{kind:'n',ans:q}];
+    t.check=function(A){
+      const v=A.map(toNum),ok=t.parts.map((s,k)=>v[k]===s.ans);
+      if(v[4]===-c3_&&v[5]===-r3){ok[4]=true;ok[5]=true}
+      return ok;
+    };
+    t.text='<span class="nm1">як 11.23</span><br>При яких значеннях '+M('p')+' і '+M('q')+' графік функції '+M('y = x² + px + q')+' проходить через точки '+M(L1+' '+pt2(x1,y1))+' і '+M(L2+' '+pt2(x2,y2))+'? Розв’яжіть по кроках.';
+    const P_=iv(' · p + q =');
+    t.lines=[
+      ['<span class="lb">1) Підставте координати точки '+iv(L1)+':</span>'],['{0}',P_,'{1}'],
+      ['<span class="lb">2) Підставте координати точки '+iv(L2)+':</span>'],['{2}',P_,'{3}'],
+      ['<span class="lb">3) Від другого рівняння відніміть перше:</span>'],['{4}',iv(' · p ='),'{5}'],
+      ['<span class="lb">4) Відповідь:</span> ',iv('p ='),'{6}',' &nbsp; ',iv('q ='),'{7}']
+    ];
+    t.hasNum=true;
+    t.qtext='Знайти p і q: y = x² + px + q проходить через '+L1+pt2(x1,y1)+' і '+L2+pt2(x2,y2)+' (по кроках)';
+    t.sol=[
+      iv(L1+' '+pt2(x1,y1)+': '+N(y1)+' = '+par(x1)+'² + p · '+par(x1)+' + q, тобто '+N(x1)+' · p + q = '+N(r1)),
+      iv(L2+' '+pt2(x2,y2)+': '+N(y2)+' = '+par(x2)+'² + p · '+par(x2)+' + q, тобто '+N(x2)+' · p + q = '+N(r2)),
+      iv('Віднімаємо: ('+N(x2)+' − '+par(x1)+') · p = '+N(r2)+' − '+par(r1)+', '+N(c3_)+' · p = '+N(r3)+', p = '+N(p)),
+      iv('q = '+N(r1)+' − '+par(x1)+' · '+par(p)+' = '+N(q)),
+      'Відповідь: '+iv('p = '+N(p)+', q = '+N(q))+'.'
+    ];
+    T.push(t);
+  }
+  /* правильні відповіді текстом для журналу */
+  T.forEach(function(t){
+    if(t.type==='build'){
+      const pp=parPts(t).filter(z=>!(z[0]===t.h&&z[1]===t.v)).filter(z=>Math.abs(z[0]-t.h)<=2).map(z=>pt2(z[0],z[1]));
+      t.ctext='вершина '+pt2(t.h,t.v)+'; точки параболи: '+pp.join(', ')+(t.mode==='ph'?'; точки гіперболи: '+hypPts(t.k).map(z=>pt2(z[0],z[1])).join(', '):'');
+    }else{
+      t.ctext=t.parts.map(s=>s.kind==='s'?s.opts[s.ci]:N(s.ans)).join(' | ');
+    }
+  });
+  return T;
+}
+function buildTasks(seed){rnd=mulberry32(seed);return genTasks()}
+
+/* ================= Стан ================= */
+let S={screen:'start',cur:0,tasks:[],ans:[],done:[],marks:[],score:0,seed:0,sur:'',nam:'',fi:0,fb:'',fbc:'',finished:false,used:false};
+let W={t0:Date.now(),leaves:0,awaySec:0,awayAt:0,log:[],durs:[]};
+function resetWatch(){W={t0:Date.now(),leaves:0,awaySec:0,awayAt:0,log:[],durs:[]}}
+function inTest(){return S.screen==='task'&&!S.finished}
+/* понад половину кількості запитань: попередження; наступний вихід завершує тест (незавершений) */
+function endAt(){return Math.floor(S.tasks.length/2)+2}
+function warnAt(){return endAt()-1}
+function leave(){if(!inTest()||W.awayAt)return;W.awayAt=Date.now();W.leaves++;W.log.push(S.cur+1);if(W.leaves>=endAt())terminateTest()}
+function back(){if(!W.awayAt)return;const d=Math.round((Date.now()-W.awayAt)/1000);W.awaySec+=d;W.durs.push(d);W.awayAt=0}
+function returned(){const had=!!W.awayAt;back();if(had&&inTest())showNotice()}
+const NH=document.getElementById('noticeHost');
+function showNotice(){
+  const n=W.leaves,warn=n>=warnAt();
+  NH.innerHTML='<div class="modal on" style="z-index:2147483645"><div class="nbox"><b style="font-size:19px">Увага!</b>'+
+    '<p>Під час тестування не можна виходити з екрана тестування, інакше тест може завершитися, і доведеться проходити все спочатку.</p>'+
+    (warn?'<p class="nw">Ви вже виходили з вікна тесту '+n+' '+pl(n,'раз','рази','разів')+', це понад половину кількості запитань. Наступного разу тестування завершиться, а тест залишиться незавершеним.</p>':'')+
+    '<div class="row2"><button class="btn" id="ntOk">Зрозуміло</button></div></div></div>';
+  document.getElementById('ntOk').onclick=function(){NH.innerHTML=''};
+}
+function terminateTest(){saveRecord(false);S.ended=true;NH.innerHTML='';show('ended')}
+document.addEventListener('visibilitychange',function(){document.hidden?leave():returned()});
+window.addEventListener('blur',leave);window.addEventListener('focus',returned);
+
+function newSeed(){const q=/[?&]v=(\d+)/.exec(location.search);if(q&&!S.used){S.used=true;return +q[1]}S.used=true;return Math.floor(Math.random()*2147483647)+1}
+function newAns(t){
+  if(t.type==='build')return {st:'v',pts:[],miss:0,missPts:[],flash:null,fmsg:''};
+  return t.parts.map(s=>s.kind==='n'?'':null);
+}
+function build(){
+  S.seed=newSeed();S.tasks=buildTasks(S.seed);
+  S.ans=S.tasks.map(newAns);
+  S.done=S.tasks.map(()=>false);S.marks=S.tasks.map(()=>0);S.pts=S.tasks.map(()=>0);
+  S.cur=0;S.finished=false;S.ended=false;S.score=0;S.fb='';S.fi=0;NH.innerHTML='';resetWatch();
+}
+function partsOk(i){
+  const t=S.tasks[i],A=S.ans[i];
+  if(t.check)return t.check(A);
+  return t.parts.map(function(s,k){return s.kind==='s'?A[k]===s.ci:toNum(A[k])===s.ans});
+}
+/* бали за побудову: вершина, кожна потрібна точка; мінус 1 бал за кожну неправильну точку */
+const BW={p:{v:8,p:3,h:0},ph:{v:6,p:2,h:1}};
+function buildInfo(i){
+  const t=S.tasks[i],A=S.ans[i],w=BW[t.mode];
+  const own=c=>A.pts.filter(z=>z.c===c&&!z.auto);
+  const side=(c,ref,cap)=>{const o=own(c);return Math.min(cap,o.filter(z=>z.x<ref).length)+Math.min(cap,o.filter(z=>z.x>ref).length)};
+  const v=own('v').length?1:0, np=side('p',t.h,2), nh=t.mode==='ph'?side('h',0,3):0;
+  const raw=v*w.v+np*w.p+nh*w.h;
+  return {v:v,np:np,nh:nh,raw:raw,pts:Math.max(0,raw-A.miss)};
+}
+/* бали за завдання: побудова — за кроками; поля й списки — пропорційно кількості правильних */
+function ptsOf(i){
+  const t=S.tasks[i];
+  if(t.type==='build')return buildInfo(i).pts;
+  const ok=partsOk(i),n=ok.filter(Boolean).length;
+  return Math.round(t.w*n/ok.length*2)/2;
+}
+/* «Відповісти» доступна, коли графік добудовано або заповнено хоч одне поле */
+function canAnswer(i){
+  const t=S.tasks[i],A=S.ans[i];
+  if(t.type==='build')return A.st==='done';
+  return t.parts.some((s,k)=>s.kind==='s'?A[k]!==null:String(A[k]).trim()!=='');
+}
+function allAnswered(i){
+  const t=S.tasks[i],A=S.ans[i];
+  if(t.type==='build')return A.st==='done';
+  return t.parts.every((s,k)=>s.kind==='s'?A[k]!==null:String(A[k]).trim()!=='');
+}
+function ansText(i){
+  const t=S.tasks[i],A=S.ans[i];
+  if(t.type==='build'){
+    const b=buildInfo(i);
+    return 'вершина: '+(b.v?'сам(а)':'показано')+'; точок параболи сам(а): '+b.np+' з 4'+(t.mode==='ph'?'; точок гіперболи сам(а): '+b.nh+' з 6':'')+'; неправильних точок: '+A.miss+(A.miss?' ('+A.missPts.map(z=>pt2(z[0],z[1])).join(', ')+')':'');
+  }
+  return t.parts.map(function(s,k){const a=A[k];
+    if(s.kind==='s')return a===null?'—':s.opts[a];
+    return String(a).trim()===''?'—':String(a).trim();}).join(' | ');
+}
+
+/* ================= Побудова точками ================= */
+function sides(t,A,c){let L=0,R=0;A.pts.forEach(z=>{if(z.c!==c)return;const ref=c==='h'?0:t.h;if(z.x<ref)L++;else if(z.x>ref)R++});return [L,R]}
+function tapNode(x,y){
+  const i=S.cur,t=S.tasks[i],A=S.ans[i];
+  if(S.done[i]||A.st==='done'||A.st==='pdone')return;
+  /* точка цього ж графіка вже стоїть — нічого не робимо (спільна точка двох графіків ставиться для кожного) */
+  const same=A.st==='h'?(z=>z.c==='h'):(z=>z.c!=='h');
+  if(A.pts.some(z=>z.x===x&&z.y===y&&same(z))){A.fmsg='';A.flash=null;drawBuild();return}
+  let ok=false;
+  if(A.st==='v'){ok=x===t.h&&y===t.v;if(ok){A.pts.push({x:x,y:y,c:'v'});A.st='p'}}
+  else if(A.st==='p'){ok=onP(t,x,y);if(ok){A.pts.push({x:x,y:y,c:'p'});const s=sides(t,A,'p');if(s[0]>=2&&s[1]>=2)A.st=t.mode==='p'?'done':'pdone'}}
+  else if(A.st==='h'){ok=onH(t,x,y);if(ok){A.pts.push({x:x,y:y,c:'h'});const s=sides(t,A,'h');if(s[0]>=3&&s[1]>=3)A.st='done'}}
+  if(ok){A.fmsg='';A.flash=null}
+  else{
+    if(!A.missPts.some(z=>z[0]===x&&z[1]===y)){A.miss++;A.missPts.push([x,y])}
+    A.fmsg='✗ Точка '+pt2(x,y)+(A.st==='v'?' не є вершиною параболи.':' не лежить на графіку.');
+    const fl={x:x,y:y};A.flash=fl;
+    setTimeout(function(){if(A.flash===fl){A.flash=null;if(S.screen==='task'&&S.cur===i)drawBuild()}},900);
+  }
+  drawBuild();updBtn();
+}
+function helpStep(){
+  const i=S.cur,t=S.tasks[i],A=S.ans[i];
+  if(S.done[i])return;
+  const has=(x,y,c)=>A.pts.some(z=>z.x===x&&z.y===y&&z.c===c);
+  if(A.st==='v'){A.pts.push({x:t.h,y:t.v,c:'v',auto:1});A.st='p'}
+  else if(A.st==='p'){
+    [-1,1].forEach(function(sg){
+      let n=A.pts.filter(z=>z.c==='p'&&(z.x-t.h)*sg>0).length;
+      for(let d=1;n<2&&d<=8;d++){const x=t.h+sg*d,y=fP(t)(x);if(inV(x,y)&&!has(x,y,'p')){A.pts.push({x:x,y:y,c:'p',auto:1});n++}}
+    });
+    A.st=t.mode==='p'?'done':'pdone';
+  }else if(A.st==='h'){
+    const hp=hypPts(t.k).sort((a,b)=>Math.abs(a[0])-Math.abs(b[0]));
+    [-1,1].forEach(function(sg){
+      let n=A.pts.filter(z=>z.c==='h'&&z.x*sg>0).length;
+      hp.forEach(function(z){if(n<3&&z[0]*sg>0&&!has(z[0],z[1],'h')){A.pts.push({x:z[0],y:z[1],c:'h',auto:1});n++}});
+    });
+    A.st='done';
+  }
+  A.fmsg='';A.flash=null;drawBuild();updBtn();
+}
+function helpHTML(i){
+  const A=S.ans[i];if(S.screen!=='task'||S.done[i])return '';
+  const lab=A.st==='v'?'Не можу знайти вершину — показати':(A.st==='p'?'Не можу — показати точки параболи':(A.st==='h'?'Не можу — показати точки гіперболи':''));
+  return lab?'<button class="btn gh hb" id="help">'+lab+'</button><div class="hint">За показані точки бали не нараховуються, але можна продовжити роботу.</div>':'';
+}
+function buildDyn(i,review){
+  const t=S.tasks[i],A=S.ans[i];let c='',d='';
+  const hasV=A.pts.some(z=>z.c==='v');
+  if(hasV&&(A.st==='p'||review===false&&A.st==='p'))c+='<line x1="'+PX(t.h)+'" y1="0" x2="'+PX(t.h)+'" y2="'+PY(VP.y0)+'" stroke="'+CV+'" stroke-width="1.6" stroke-dasharray="6 5"/>';
+  if(A.st==='pdone'||A.st==='h'||A.st==='done')c+=curve(fP(t),CP,3.2);
+  if(t.mode==='ph'&&A.st==='done')c+=curve(x=>t.k/x,CH,3.2);
+  A.pts.forEach(z=>{const col=z.c==='v'?CV:(z.c==='h'?CH:CP),rr=z.c==='v'?6.5:5.5;
+    d+=z.auto?'<circle cx="'+PX(z.x)+'" cy="'+PY(z.y)+'" r="'+(rr-1)+'" fill="#fff" stroke="'+col+'" stroke-width="2.6" stroke-dasharray="3 2"/>':dotS(z.x,z.y,col,rr)});
+  if(review)A.missPts.forEach(z=>{d+=crossS(z[0],z[1],5)});
+  else if(A.flash)d+=crossS(A.flash.x,A.flash.y,8);
+  if(hasV)d+=lbl(t.h,t.v,'вершина',CV,9,t.a>0?16:-9);
+  return [c,d];
+}
+function statusHTML(i){
+  const t=S.tasks[i],A=S.ans[i];
+  if(A.st==='v')return '<b>Крок 1.</b> Знайдіть вершину параболи й поставте її на площині.';
+  if(A.st==='p'){const s=sides(t,A,'p');return '<b>Крок 2.</b> Поставте по дві точки параболи з кожного боку від її осі (пунктир). Ліворуч: '+Math.min(s[0],2)+' з 2 · праворуч: '+Math.min(s[1],2)+' з 2';}
+  if(A.st==='pdone')return '<span class="ok">✓ Перший графік побудовано.</span> Натисніть «Будую другий графік».';
+  if(A.st==='h'){const s=sides(t,A,'h');return '<b>Крок 3.</b> Поставте по три точки гіперболи '+M('y = '+hypH(t.k))+' на кожній вітці. Ліва: '+Math.min(s[0],3)+' з 3 · права: '+Math.min(s[1],3)+' з 3';}
+  return '<span class="ok">✓ '+(t.mode==='ph'?'Обидва графіки побудовано.':'Графік побудовано.')+'</span>'+(S.done[i]?'':' Натисніть «Відповісти».');
+}
+function stageHTML(i,locked){
+  const t=S.tasks[i],A=S.ans[i];if(t.mode!=='ph')return '';
+  const onH_=A.st==='h'||A.st==='done';
+  return '<div class="stage"><button class="stg '+(onH_||A.st==='pdone'?'dn':'on')+'" disabled>1) Будую перший графік</button>'+
+    '<button class="stg '+(A.st==='done'?'dn':(onH_?'on':''))+'" id="g2"'+(A.st==='pdone'&&!locked?'':' disabled')+'>2) Будую другий графік</button></div>';
+}
+function drawBuild(){
+  const i=S.cur;if(S.tasks[i].type!=='build')return;
+  const r=buildDyn(i,S.screen==='review');
+  const dy=$('#dyn'),dt=$('#dots');if(dy)dy.innerHTML=r[0];if(dt)dt.innerHTML=r[1];
+  const ps=$('#pst');if(ps)ps.innerHTML=statusHTML(i);
+  const fl=$('#flash');if(fl)fl.textContent=S.screen==='task'?S.ans[i].fmsg:'';
+  const sg=$('#stg');if(sg)sg.innerHTML=stageHTML(i,S.screen!=='task'||S.done[i]);
+  const hb=$('#hbox');if(hb)hb.innerHTML=helpHTML(i);
+  fitPlane();
+}
+function staticPlot(t){
+  let c='',d='';
+  const P=t.plot.par;
+  c+=curve(fP(P),CP,3.2);
+  if(t.plot.hyp)c+=curve(x=>t.plot.hyp/x,CH,3.2);
+  if(!t.plot.hyp){
+    parPts(P).filter(z=>Math.abs(z[0]-P.h)<=2).forEach(z=>{d+=dotS(z[0],z[1],z[0]===P.h?CV:CP,z[0]===P.h?6:4.5)});
+  }
+  return [c,d];
+}
+
+/* ================= Відображення ================= */
+const card=$('#card'),head=$('#head'),nav=$('#nav'),kp=$('#kp'),fbEl=$('#fb');
+function cellsRow(review){
+  let h='<div class="cells">';
+  S.tasks.forEach(function(t,i){
+    let c='cell';
+    if(review||S.done[i])c+=S.marks[i]>=1?' right':(S.marks[i]>0?' half':' wrong');
+    if(i===S.cur)c+=' cur';
+    h+=review?'<button class="'+c+'" data-go="'+i+'">'+(i+1)+'</button>':'<div class="'+c+'">'+(i+1)+'</div>';
+  });
+  return h+'</div>';
+}
+function partHTML(i,k,mode){
+  const t=S.tasks[i],s=t.parts[k],a=S.ans[i][k];
+  let cls='';
+  if(mode==='review'){cls=partsOk(i)[k]?' right':' wrong'}
+  if(s.kind==='s'){
+    return (s.label?'<span>'+s.label+'</span> ':'')+'<select class="sl'+cls+'" data-k="'+k+'"'+(mode!=='live'?' disabled':'')+'><option value="">— оберіть —</option>'+
+      s.opts.map((o,j)=>'<option value="'+j+'"'+(a===j?' selected':'')+'>'+o+'</option>').join('')+'</select>';
+  }
+  return '<input id="ans'+k+'" data-k="'+k+'" class="vi'+cls+'" autocomplete="off" autocapitalize="off" spellcheck="false" '+(coarse()?'inputmode="none"':'inputmode="text"')+' value="'+String(a).replace(/"/g,'&quot;')+'" '+(mode!=='live'?'readonly':'')+'>';
+}
+function linesHTML(i,mode){
+  const t=S.tasks[i];
+  return t.lines.map(function(L){
+    return '<div class="ln">'+L.map(function(seg){const m=/^\{(\d+)\}$/.exec(seg);return m?partHTML(i,+m[1],mode):'<span>'+seg+'</span>'}).join('')+'</div>';
+  }).join('');
+}
+function reviewBox(i){
+  const t=S.tasks[i],m=S.marks[i],pp=S.pts[i];
+  let h=m>=1?'<div class="corrbox">✓ Правильно ('+t.w+' з '+t.w+' балів)</div>':(m>0?'<div class="halfbox">Частково правильно: '+fmtN(pp)+' з '+t.w+' балів</div>':'<div class="badbox">✗ Помилка (0 з '+t.w+' балів)</div>');
+  if(t.type==='build'){
+    const A=S.ans[i];
+    const bi=buildInfo(i),w=BW[t.mode];
+    h+='<div class="solbox"><div>Вершина: '+(bi.v?'поставлено самостійно (+'+w.v+')':'показано (0)')+'. Точок параболи самостійно: '+bi.np+' з 4 (по '+w.p+' '+pl(w.p,'бал','бали','балів')+')'+(t.mode==='ph'?'. Точок гіперболи самостійно: '+bi.nh+' з 6 (по 1 балу)':'')+'.</div>'+
+       '<div>Неправильних точок: '+A.miss+(A.miss?' — '+A.missPts.map(z=>pt2(z[0],z[1])).join(', ')+' (червоні хрестики), мінус '+A.miss+' '+pl(A.miss,'бал','бали','балів'):'')+'. Показані точки — порожні кружечки.</div>'+
+       '<div>Вершина: '+x0Line(t.a,t.b)+', '+iv('y')+'₀ = '+iv(subst(t.a,t.b,t.c,t.h))+'.</div>'+
+       '<div>Точки параболи: '+parPts(t).filter(z=>Math.abs(z[0]-t.h)<=2).map(z=>pt2(z[0],z[1])).join(', ')+'.</div>'+
+       (t.mode==='ph'?'<div>Точки гіперболи: '+hypPts(t.k).map(z=>pt2(z[0],z[1])).join(', ')+'.</div>':'')+
+       '</div>';
+  }else{
+    const ok=partsOk(i),bad=[];
+    t.parts.forEach(function(s,k){if(!ok[k])bad.push(s.kind==='s'?(s.label?plain(s.label)+' ':'')+'правильно: '+s.opts[s.ci]:'клітинка '+(k+1)+': правильно '+N(s.ans))});
+    if(bad.length)h+='<div class="badbox" style="font-weight:700">'+bad.map(b=>'<div>'+b+'</div>').join('')+'</div>';
+    h+='<div class="solbox">'+t.sol.map(x=>'<div>'+x+'</div>').join('')+'</div>';
+  }
+  return h;
+}
+function taskHTML(i,mode){
+  const t=S.tasks[i];
+  if(t.type==='build'){
+    return '<div class="tk"><div class="i1"><div class="q">'+t.text+'</div><div id="stg"></div><div class="pst" id="pst"></div><div class="flash" id="flash"></div><div id="hbox"></div>'+
+      (mode==='live'?'<div class="hint tkh">Торкніться вузла сітки, щоб поставити точку. Правильна точка залишиться, неправильна зникне й зарахується як помилка.</div>':'')+
+      '</div><div class="plcol">'+planeSVG(mode==='live')+'</div><div class="i2">'+(mode==='review'?reviewBox(i):'')+'</div></div>';
+  }
+  if(t.plot){
+    return '<div class="tk"><div class="i1"><div class="q">'+t.text+'</div></div><div class="plcol">'+planeSVG(false)+'</div><div class="i2">'+linesHTML(i,mode)+(mode==='review'?reviewBox(i):'')+'</div></div>';
+  }
+  return '<div class="q">'+t.text+'</div>'+linesHTML(i,mode)+(mode==='review'?reviewBox(i):'');
+}
+function afterRender(){
+  const t=S.tasks[S.cur];if(!t)return;
+  if(t.type==='build')drawBuild();
+  else if(t.plot){const r=staticPlot(t);$('#dyn').innerHTML=r[0];$('#dots').innerHTML=r[1];fitPlane()}
+}
+/* на вузькому екрані площина займає лише вільне місце картки, щоб усе було видно без прокрутки */
+function fitPlane(){
+  const sv=$('#svg');if(!sv)return;
+  if(window.innerWidth>=760){sv.style.maxHeight='';return}
+  let other=0;['.i1','.i2'].forEach(function(q){const e=$(q,card);if(e)other+=e.getBoundingClientRect().height});
+  const av=card.clientHeight-other-34;
+  sv.style.maxHeight=Math.max(230,Math.floor(av))+'px';
+}
+window.addEventListener('resize',function(){if(S.screen==='task'||S.screen==='review')fitPlane()});
+const PRAISE=['Молодець! Правильно!','Чудово, так і далі!','Відмінно, правильно!','Супер, ви на правильному шляху!','Правильно! Продовжуйте в тому ж дусі!'];
+function keypadHTML(){
+  const keys=['1','2','3','⌫','4','5','6','−','7','8','9','→','0'];
+  return '<div class="kp">'+keys.map(k=>'<button data-kk="'+k+'"'+(k==='0'?' style="grid-column:span 4"':'')+'>'+k+'</button>').join('')+'</div>';
+}
+function render(){
+  kp.innerHTML='';fbEl.innerHTML='';
+  if(S.screen==='start'){
+    head.innerHTML='';
+    card.innerHTML='<h1>Домашня робота. Графік квадратичної функції (9 клас)</h1>'+
+      '<label class="fld"><span>Прізвище</span><input id="sur" autocomplete="off" value="'+S.sur.replace(/"/g,'&quot;')+'"></label>'+
+      '<label class="fld"><span>Ім’я</span><input id="nam" autocomplete="off" value="'+S.nam.replace(/"/g,'&quot;')+'"></label>'+
+      '<div class="msg" id="smsg"></div>';
+    nav.innerHTML='<span></span><button class="btn" id="go">Почати</button>';
+    setTimeout(function(){const s=$('#sur');if(s&&!document.activeElement.id)s.focus()},50);
+  }else if(S.screen==='task'){
+    const i=S.cur,done=S.done[i];
+    head.innerHTML='<div class="topbar"><span>Завдання '+(i+1)+' з '+S.tasks.length+'</span></div>'+cellsRow(false)+'<div style="height:6px"></div>';
+    card.innerHTML=taskHTML(i,done?'locked':'live');
+    afterRender();
+    if(done){
+      fbEl.innerHTML='<div class="fbk '+S.fbc+'">'+S.fb+'</div>';
+      nav.innerHTML='<span></span><button class="btn" id="next">'+(i===S.tasks.length-1?'Результат →':'Далі →')+'</button>';
+    }else{
+      nav.innerHTML='<span class="hint" id="emptyNote" style="margin:0"></span><button class="btn" id="answer"'+(canAnswer(i)?'':' disabled')+'>Відповісти</button>';
+      if(coarse()&&S.tasks[i].hasNum)kp.innerHTML=keypadHTML();
+      setActive();
+    }
+  }else if(S.screen==='ended'){
+    head.innerHTML='';
+    card.innerHTML='<div class="endc"><h1>Тестування завершено</h1><p style="font-weight:700;line-height:1.5">Тестування завершено, бо ви забагато разів виходили з вікна тесту. Тест залишився незавершеним, і доведеться пройти його спочатку.</p><div style="display:flex;justify-content:center;margin-top:14px"><button class="btn" id="again">Пройти ще раз</button></div></div>';
+    nav.innerHTML='';
+  }else if(S.screen==='review'){
+    head.innerHTML='<div class="topbar"><span>Завдання '+(S.cur+1)+' з '+S.tasks.length+'</span></div>'+cellsRow(true)+'<div style="height:6px"></div>';
+    card.innerHTML=taskHTML(S.cur,'review');
+    afterRender();
+    nav.innerHTML='<button class="btn gh" id="prev"'+(S.cur===0?' disabled':'')+'>← Назад</button><button class="btn gh" id="toRes">← До результату</button><button class="btn" id="nextr"'+(S.cur===S.tasks.length-1?' disabled':'')+'>Далі →</button>';
+  }else if(S.screen==='result'){
+    head.innerHTML='';
+    const pc=Math.round(S.score);
+    card.innerHTML='<div class="res"><h1>Результат</h1><div class="nm">'+S.sur+' '+S.nam+'</div><div class="big">'+fmtN(S.score)+' з 100 балів</div><div class="pc">'+pc+' %</div>'+
+      (W.leaves>=3?'<div class="warnc">💡 <b>Ви забагато виходили з вікна тесту</b> (разів: '+W.leaves+'), тому є підозра, що завдання виконано недоброчесно.<br>Недоброчесне виконання не дає знань, а лише створює ілюзію гарної оцінки.</div>':'')+
+      '<div class="shot">Зробіть скриншот цього екрана та прикріпіть його до Д/з</div>'+
+      '<div class="btns"><button class="btn gh" id="errs">Дивитись помилки</button><button class="btn" id="again">Пройти ще раз</button></div></div>';
+    nav.innerHTML='';
+  }
+}
+function numIdx(){const t=S.tasks[S.cur],r=[];if(t.parts)t.parts.forEach((s,k)=>{if(s.kind==='n')r.push(k)});return r}
+function setActive(){
+  const ns=numIdx();if(!ns.length){S.fi=-1;return}
+  const A=S.ans[S.cur];S.fi=ns.find(k=>String(A[k]).trim()==='');if(S.fi===undefined)S.fi=ns[0];
+  $$('.vi').forEach(el=>el.classList.toggle('act',+el.dataset.k===S.fi));
+  if(!coarse()){const el=$('#ans'+S.fi);if(el)el.focus()}
+}
+function updBtn(){
+  const b=$('#answer');if(b)b.disabled=!canAnswer(S.cur);
+  const n=$('#emptyNote');if(n)n.textContent=(S.tasks[S.cur].type!=='build'&&canAnswer(S.cur)&&!allAnswered(S.cur))?'Незаповнені поля зарахуються як помилка.':'';
+}
+function show(scr,cur){S.screen=scr;if(cur!==undefined)S.cur=cur;render();card.scrollTop=0}
+
+/* ================= Події ================= */
+function nodeAt(e){
+  const svg=$('#svg');if(!svg)return null;
+  const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+  const loc=pt.matrixTransform(svg.getScreenCTM().inverse());
+  const x=Math.round(loc.x/U+VP.x0),y=Math.round(VP.y1-loc.y/U);
+  return {x:x,y:y,inb:inV(x,y)};
+}
+document.addEventListener('pointerdown',function(e){
+  const sv=e.target.closest&&e.target.closest('svg.plane.live');
+  if(sv&&S.screen==='task'&&!S.done[S.cur]&&S.tasks[S.cur].type==='build'){
+    e.preventDefault();const n=nodeAt(e);if(n&&n.inb)tapNode(n.x,n.y);return;
+  }
+  const b=e.target.closest('[data-kk]');if(!b||S.screen!=='task'||S.done[S.cur])return;
+  e.preventDefault();
+  const k=b.dataset.kk,ns=numIdx();if(!ns.length)return;
+  if(S.fi<0||ns.indexOf(S.fi)<0)S.fi=ns[0];
+  if(k==='→'){S.fi=ns[(ns.indexOf(S.fi)+1)%ns.length];$$('.vi').forEach(x=>x.classList.toggle('act',+x.dataset.k===S.fi));return}
+  let v=String(S.ans[S.cur][S.fi]);
+  if(k==='⌫')v=v.slice(0,-1);
+  else if(k==='−'){v=v.charAt(0)==='−'?v.slice(1):'−'+v}
+  else if(v.replace('−','').length<4)v+=k;
+  S.ans[S.cur][S.fi]=v;
+  const inp=$('#ans'+S.fi);if(inp){inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}))}
+  updBtn();
+});
+card.addEventListener('input',function(e){
+  const el=e.target.closest('.vi');if(!el||S.screen!=='task'||S.done[S.cur])return;
+  S.ans[S.cur][+el.dataset.k]=el.value;updBtn();
+});
+card.addEventListener('change',function(e){
+  const el=e.target.closest('select.sl');if(!el||S.screen!=='task'||S.done[S.cur])return;
+  S.ans[S.cur][+el.dataset.k]=el.value===''?null:+el.value;updBtn();
+});
+card.addEventListener('focusin',function(e){
+  const el=e.target.closest('.vi');if(!el||S.screen!=='task')return;
+  S.fi=+el.dataset.k;$$('.vi').forEach(x=>x.classList.toggle('act',x===el));
+});
+card.addEventListener('click',function(e){
+  const v=e.target.closest('.vi');
+  if(v&&S.screen==='task'&&!S.done[S.cur]){S.fi=+v.dataset.k;$$('.vi').forEach(x=>x.classList.toggle('act',x===v))}
+});
+document.addEventListener('click',function(e){
+  const t=e.target;let b;
+  if((b=t.closest('[data-go]'))&&S.screen==='review'){show('review',+b.dataset.go);return}
+  if(t.id==='go'){
+    const s=$('#sur'),n=$('#nam');S.sur=s.value.trim();S.nam=n.value.trim();
+    s.classList.toggle('err',!S.sur);n.classList.toggle('err',!S.nam);
+    if(!S.sur||!S.nam){$('#smsg').textContent='Введіть прізвище та ім’я, щоб почати';return}
+    build();show('task',0);return;
+  }
+  if(t.id==='help'){helpStep();return}
+  if(t.id==='g2'){const A=S.ans[S.cur];if(A.st==='pdone'&&!S.done[S.cur]){A.st='h';A.fmsg='';drawBuild()}return}
+  if(t.id==='answer'){doAnswer();return}
+  if(t.id==='next'){if(S.cur===S.tasks.length-1)show('result');else show('task',S.cur+1);return}
+  if(t.id==='prev'){show('review',S.cur-1);return}
+  if(t.id==='nextr'){show('review',S.cur+1);return}
+  if(t.id==='errs'){const f0=S.marks.findIndex(m=>m<1);show('review',f0<0?0:f0);return}
+  if(t.id==='toRes'){show('result');return}
+  if(t.id==='again'){build();show('task',0);return}
+});
+document.addEventListener('keydown',function(e){
+  if(S.screen==='start'){if(e.key==='Enter'&&$('#go'))$('#go').click();return}
+  if(S.screen==='task'&&e.key==='Enter'){
+    if(S.done[S.cur]){const n=$('#next');n&&n.click()}
+    else if(allAnswered(S.cur)||(S.tasks[S.cur].type==='build'&&canAnswer(S.cur))){const a=$('#answer');a&&!a.disabled&&a.click()}
+    else if(e.target.classList&&e.target.classList.contains('vi')){const ns=numIdx();const nx=ns[ns.indexOf(+e.target.dataset.k)+1];if(nx!==undefined){const el=$('#ans'+nx);el&&el.focus()}}
+    return;
+  }
+  if(S.screen==='review'&&e.target.tagName!=='INPUT'){
+    if(e.key==='ArrowRight'){const n=$('#nextr');n&&!n.disabled&&n.click()}
+    if(e.key==='ArrowLeft'){const p=$('#prev');p&&!p.disabled&&p.click()}
+  }
+});
+
+/* ================= Відповідь і запис ================= */
+function doAnswer(){
+  const i=S.cur;if(S.done[i]||!canAnswer(i))return;
+  S.done[i]=true;S.pts[i]=ptsOf(i);S.marks[i]=Math.round(S.pts[i]/S.tasks[i].w*100)/100;
+  if(S.marks[i]>=1){S.fb=PRAISE[Math.floor(Math.random()*PRAISE.length)];S.fbc='ok'}
+  else if(S.marks[i]>0){S.fb='Частково правильно.';S.fbc='half'}
+  else{S.fb='Помилка.';S.fbc='no'}
+  if(i===S.tasks.length-1)saveRecord(true);
+  render();
+}
+function saveRecord(fin){
+  back();S.finished=true;
+  const marks=S.tasks.map((t,i)=>S.done[i]?S.marks[i]:0),pts=S.tasks.map((t,i)=>S.done[i]?S.pts[i]:0);
+  S.score=Math.round(pts.reduce((a,b)=>a+b,0)*10)/10;
+  const now=Date.now();
+  saveResult({
+    id:now+'_'+Math.random().toString(36).slice(2,8),
+    name:S.sur+' '+S.nam,surname:S.sur,firstName:S.nam,
+    ts:now,date:new Date(now).toISOString(),
+    score:S.score,max:100,percent:Math.round(S.score),
+    tasks:marks.slice(),pts:pts.slice(),weights:S.tasks.map(t=>t.w),rightCount:marks.filter(m=>m===1).length,
+    qtext:S.tasks.map(t=>t.qtext),
+    answers:S.tasks.map((t,i)=>S.done[i]?ansText(i):''),
+    correct:S.tasks.map(t=>t.ctext),
+    durationSec:Math.round((now-W.t0)/1000),leaves:W.leaves,awaySec:W.awaySec,
+    leaveTasks:W.log.slice(),leaveSecs:W.durs.slice(),
+    finished:fin?1:0,answeredCount:S.done.filter(Boolean).length,endReason:fin?'':'exits',
+    variant:S.seed,test:TEST_NAME
+  });
+}
+
+/* ================= Журнал учителя ================= */
+let JROWS=[];
+function mmss(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function openJ(){$('#jlock').style.display='block';$('#jmain').style.display='none';$('#jerr').textContent='';$('#jpw').value='';$('#jm').classList.add('on');setTimeout(()=>$('#jpw').focus(),50)}
+function closeJ(){$('#jm').classList.remove('on')}
+$('#keyb').onclick=openJ;
+$('#jcancel').onclick=closeJ;
+$('#jx').onclick=function(){closeJ();teacherLogout();$('#jlock').style.display='block';$('#jmain').style.display='none'};
+function unlockJ(){
+  teacherLogin($('#jpw').value).then(function(ok){if(ok){$('#jlock').style.display='none';$('#jmain').style.display='block';$('#jpw').value='';refreshJ()}else{$('#jerr').textContent='Неправильний пароль'}});
+}
+$('#jok').onclick=unlockJ;$('#jpw').addEventListener('keydown',function(e){if(e.key==='Enter')unlockJ()});
+async function refreshJ(){
+  $('#jtab').textContent='Завантаження…';$('#jconf').textContent='';
+  try{JROWS=await loadResults()}catch(e){$('#jtab').innerHTML='<div class="msg">Не вдалося підключитися до бази результатів</div>';return}
+  drawJ();
+}
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function drawJ(){
+  if(!JROWS.length){$('#jtab').textContent='Поки що немає записів.';return}
+  const mx=Math.max.apply(null,JROWS.map(r=>(r.tasks||[]).length));
+  let h='<table class="jt"><tr><th>№</th><th class="l">Прізвище та ім’я</th><th>Дата</th><th>Час</th><th>Виходів</th><th>Бал</th>';
+  for(let i=1;i<=mx;i++)h+='<th>'+i+'</th>';h+='</tr>';
+  JROWS.forEach(function(r,k){
+    const d=r.date?new Date(r.date):null,ds=d?d.toLocaleDateString('uk-UA')+' '+d.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'}):'—';
+    const hasT=typeof r.durationSec==='number',fast=hasT&&r.durationSec<120,hasL=typeof r.leaves==='number';
+    h+='<tr><td>'+(k+1)+'</td><td class="l nm" data-det="'+k+'">'+esc(r.name||'—')+'</td><td>'+ds+'</td><td'+(fast?' class="r" title="Дуже швидко"':'')+'>'+(hasT?mmss(r.durationSec):'—')+'</td><td'+(hasL&&r.leaves>=3?' class="r"':'')+'>'+(hasL?r.leaves+' ('+mmss(r.awaySec||0)+')':'—')+'</td><td><b>'+String(r.score).replace('.',',')+'</b> з '+(r.max||100)+(r.finished===0?'<br><span class="r">не завершено ('+(r.answeredCount||0)+' з '+((r.tasks||[]).length)+')</span>':'')+'</td>';
+    for(let i=0;i<mx;i++){const v=(r.tasks||[])[i];h+='<td class="'+(v===undefined?'':v>=1?'y':(v>0?'h':'n'))+'">'+(v===undefined?'':v>=1?'✓':(v>0?((r.pts||[])[i]!==undefined?fmtN(r.pts[i]):'½'):'✗'))+'</td>'}
+    const W_=r.weights||[];
+    let lvd='';if(r.leaves&&(r.leaveTasks||[]).length){const by={};(r.leaveTasks||[]).forEach(function(n){by[n]=(by[n]||0)+1});lvd=' (де саме: '+Object.keys(by).map(function(n){return 'завд. '+n+' — '+by[n]+' р.'}).join(', ')+')'+((r.leaveSecs||[]).length?'; тривалість виходів, с: '+r.leaveSecs.join(', '):'')}
+    h+='</tr><tr id="det'+k+'" style="display:none"><td colspan="'+(6+mx)+'" class="det">'+(r.finished===0?'<div class="dr bad"><b class="da">Тест НЕ завершено:</b> тестування закрито після забагатьох виходів з вікна; дано відповідей: '+(r.answeredCount||0)+' з '+((r.tasks||[]).length)+'.</div>':'')+'<div class="dh">Оцінка: '+String(r.score).replace('.',',')+' з '+(r.max||100)+' ('+(typeof r.percent==='number'?r.percent:Math.round(r.score))+' %)'+(hasL?' · Виходів: '+r.leaves+', поза вікном: '+mmss(r.awaySec||0)+lvd:'')+'</div>'+
+      (r.qtext||[]).map(function(q,i){
+        const m=(r.tasks||[])[i],w=W_[i],bad=!(m>=1);
+        return '<div class="dr '+(bad?'bad':'good')+'"><b class="dn">'+(i+1)+'.</b> '+esc(q)+'<br><span class="da">Відповідь: '+((r.answers||[])[i]?esc((r.answers||[])[i]):'без відповіді')+'</span> · Правильно: '+esc((r.correct||[])[i]||'—')+
+          ' · <span class="dm">'+(bad?(m>0?'½ ':'✗ '):'✓ ')+(w!==undefined&&m!==undefined?'балів: '+fmtN((r.pts||[])[i]!==undefined?r.pts[i]:Math.round(w*m*10)/10)+' з '+w:'')+'</span></div>';
+      }).join('')+'</td></tr>';
+  });
+  $('#jtab').innerHTML=h+'</table>';
+}
+$('#jtab').addEventListener('click',function(e){const n=e.target.closest('[data-det]');if(n){const r=$('#det'+n.dataset.det);r.style.display=r.style.display==='none'?'table-row':'none'}});
+$('#jref').onclick=refreshJ;
+$('#jcsv').onclick=function(){
+  const mx=Math.max.apply(null,[0].concat(JROWS.map(r=>(r.tasks||[]).length)));
+  const hd=['Прізвище та ім’я','Дата','Час (хв:с)','Виходів з вікна','Поза вікном (хв:с)','Бал (з 100)','Відсоток','Статус'];for(let i=1;i<=mx;i++)hd.push('завд. '+i);
+  const lines=[hd.join(';')].concat(JROWS.map(function(r){
+    const row=[r.name||'',r.date?new Date(r.date).toLocaleString('uk-UA'):'',typeof r.durationSec==='number'?mmss(r.durationSec):'',typeof r.leaves==='number'?r.leaves:'',typeof r.awaySec==='number'?mmss(r.awaySec):'',String(r.score).replace('.',','),typeof r.percent==='number'?r.percent:'',r.finished===0?'не завершено':'завершено'];
+    for(let i=0;i<mx;i++){const v=(r.tasks||[])[i];row.push(v===undefined?'':v>=1?'+':(v>0?((r.pts||[])[i]!==undefined?fmtN(r.pts[i])+' б.':'0,5'):'-'))}
+    return row.join(';');
+  }));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\n')],{type:'text/csv;charset=utf-8'}));a.download='Графік_квадратичної_функції_ДЗ_9клас_результати.csv';a.click();
+};
+$('#jclr').onclick=function(){
+  $('#jconf').innerHTML='Видалити всі записи ('+JROWS.length+')? <button class="btn" id="cy" style="min-height:36px;background:var(--bad)">Так, видалити</button> <button class="btn gh" id="cn" style="min-height:36px">Скасувати</button>';
+  $('#cn').onclick=function(){$('#jconf').textContent=''};
+  $('#cy').onclick=async function(){
+    try{await clearResults();JROWS=[];drawJ();$('#jconf').textContent=''}catch(e){$('#jconf').textContent='Не вдалося очистити записи. Перевірте правила бази Firebase'}
+  };
+};
+
+/* ================= Старт (і самоперевірка для розробника) ================= */
+if(/[?&]selftest/.test(location.search))window.__ST={endAt:endAt,warnAt:warnAt,buildTasks:buildTasks,POOL:POOL,rootsPH:rootsPH,partsOk:partsOk,onP:onP,onH:onH,parPts:parPts,hypPts:hypPts,PX:PX,PY:PY,get S(){return S}};
+render();
+})();
+</script>
+</body>
+</html>
