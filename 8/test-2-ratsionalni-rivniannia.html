@@ -577,7 +577,7 @@ fb().catch(()=>{});
 const $=s=>document.querySelector(s);
 const app=$('#app'),kb=$('#kb');
 const TITLE='Тест. Раціональні рівняння (8 клас)';
-const MAXTRY=3;
+const MAXTRY=2;
 const COARSE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
 const PRAISE=['Молодець! Правильно!','Чудово, так і далі!','Відмінно, правильно!','Супер, ви на правильному шляху!','Правильно, молодець!'];
 let sur='',nam='',S=null;
@@ -585,7 +585,7 @@ function seedFromUrl(){const m=/[?&]v=(\d+)/.exec(location.search);return m?pars
 function newQuiz(seed){
   const Q=gen(seed);
   S={seed:seed,Q:Q,ans:Q.map(q=>q.steps.map(()=>null)),
-     stt:Q.map(q=>q.steps.map(()=>({done:false,tries:0,shown:false,pts:0,msg:'',pr:''}))),
+     stt:Q.map(q=>q.steps.map(()=>({done:false,tries:0,shown:false,failed:false,pts:0,msg:'',pr:''}))),
      i:0,stage:'q',saved:false,rec:null,ei:0,pi:0,justOpened:null};
   resetWatch();
 }
@@ -660,22 +660,21 @@ function stepCtl(st,j,a,dis){
 function footLive(i,j){
   const r=S.stt[i][j];
   if(r.done){
-    if(r.shown)return `<div class="sf wt">Правильну відповідь показано · 0 балів</div>`;
-    return `<div class="sf okt">✓ ${r.pr}${r.tries?' · зі спроби '+(r.tries+1)+' (половина балів)':''}</div>`;
+    if(r.failed)return `<div class="sf badt">✗ Помилка · 0 балів за цей крок. Рухаємося далі.</div>`;
+    return `<div class="sf okt">✓ ${r.pr}${r.tries?' · з другої спроби (половина балів)':''}</div>`;
   }
-  const msg=r.msg==='bad'?'Помилка. Перевірте й спробуйте ще раз.':(r.msg==='fill'?'Заповніть усі поля.':'');
-  return `<div class="foot"><button class="btn sm" data-chk="${j}">Перевірити крок</button>`+
-    (r.tries>=MAXTRY?`<button class="btn sm sec" data-show="${j}">Показати правильну відповідь</button>`:'')+
+  const msg=r.msg==='bad'?'Помилка. Перевірте й спробуйте ще раз (за другу спробу половина балів).':(r.msg==='fill'?'Заповніть усі поля.':'');
+  return `<div class="foot"><button class="btn sm" data-chk="${j}">${r.tries?'Друга спроба':'Перевірити крок'}</button>`+
     `<span class="msg">${msg}</span></div>`;
 }
 function footView(i,j){
   const st=S.Q[i].steps[j],r=S.stt[i][j],w=S.Q[i].ws[j];
   let s,c;
-  if(r.done&&!r.shown&&r.tries===0){s='✓ З першої спроби · '+w+' '+bal(w);c='okt'}
-  else if(r.done&&!r.shown){s='½ Зі спроби '+(r.tries+1)+' · '+fmt(w/2)+' '+bal(w/2);c='wt'}
-  else if(r.shown){s='✗ Правильну відповідь було показано · 0 балів';c='badt'}
+  if(r.done&&!r.failed&&r.tries===0){s='✓ З першої спроби · '+w+' '+bal(w);c='okt'}
+  else if(r.done&&!r.failed){s='½ З другої спроби · '+fmt(w/2)+' '+bal(w/2);c='wt'}
+  else if(r.failed){s='✗ Помилка · 0 балів';c='badt'}
   else {s='✗ Не виконано · 0 балів';c='badt'}
-  const showCorr=!(r.done&&!r.shown&&r.tries===0);
+  const showCorr=!(r.done&&!r.failed&&r.tries===0);
   return `<div class="sf ${c}">${s}${showCorr?`<div class="cr"><span>Правильно:</span><span>${corrHTML(st)}</span></div>`:''}</div>`;
 }
 function qHTML(i,view){
@@ -687,14 +686,14 @@ function qHTML(i,view){
     const w=q.ws[j];
     if(!view&&!open){locked++;return}
     let cls='stp';
-    if(view)cls+=(r.done&&!r.shown)?(r.tries?' half':' ok'):' bad';
-    else if(r.done)cls+=r.shown?' shown':' ok';
+    if(view)cls+=(r.done&&!r.failed)?(r.tries?' half':' ok'):' bad';
+    else if(r.done)cls+=r.failed?' bad':(r.tries?' half':' ok');
     else cls+=' cur';
     if(!view&&S.justOpened===q.n+'_'+j)cls+=' new';
     const dis=view||r.done;
     h+=`<div class="${cls}" data-st="${j}"><div class="sn">Крок ${j+1} із ${q.steps.length} <span>· ${w} ${bal(w)}</span></div><div class="sq">${st.q}</div><div class="sc">${stepCtl(st,j,S.ans[i][j],dis)}</div><div class="fw">${view?footView(i,j):footLive(i,j)}</div></div>`;
   });
-  if(locked)h+=`<div class="lockn">🔒 Ще ${locked} ${locked===1?'крок відкриється':(locked<5?'кроки відкриються':'кроків відкриються')} після правильної відповіді на попередній.</div>`;
+  if(locked)h+=`<div class="lockn">Попереду ще ${locked} ${locked===1?'крок':(locked<5?'кроки':'кроків')}.</div>`;
   h+=`</div>`;
   if(!view&&taskDone(i))h+=`<div class="praise">Завдання виконано! Набрано ${fmt(taskPts(i))} з ${q.w} балів.</div>`;
   if(!view&&!taskDone(i))h+=`<div class="hint">Вирази вводьте кнопками внизу: <i>x</i>, <i>x</i>², дужки, знаки (на комп'ютері можна з клавіатури, <i>x</i>² як x^2). Знак множення між множниками можна не ставити, наприклад (x−2)(x+3). У дробі чисельник пишіть у верхнє віконце, знаменник у нижнє.</div>`;
@@ -730,7 +729,7 @@ function render(){
 function renderStart(){
   showKb(false);
   app.innerHTML=`<div class="card"><div class="start"><h2>${TITLE}</h2>
-   <div class="rules">Домашнє завдання: 4 рівняння, як ми розв'язували в класі. Розв'язуйте кожне покроково: наступний крок відкривається, коли попередній виконано правильно. Усього 100 балів, по 25 за рівняння. Правильна відповідь з першої спроби дає повні бали за крок, після помилки лише половину. Повернутися до попереднього рівняння не можна.</div>
+   <div class="rules">4 рівняння, по 25 балів. На кожен крок є дві спроби: з першої спроби ви отримуєте всі бали за крок, з другої половину.</div>
    <label for="sur">Прізвище</label><input id="sur" autocomplete="off" value="${esc(sur)}">
    <label for="nam">Ім'я</label><input id="nam" autocomplete="off" value="${esc(nam)}">
    <div class="msg" id="msg"></div><button class="btn" id="go" style="width:100%;margin-top:.4rem">Почати</button></div></div>`;
@@ -794,7 +793,13 @@ function checkStep(j){
     afterStep(i);
     renderQ(true);
   }else{
-    r.tries++;r.msg='bad';refreshFoot(j);
+    r.tries++;
+    if(r.tries>=MAXTRY){ /* дві помилки: крок закрито з 0 балів, відкривається наступний */
+      r.done=true;r.failed=true;r.pts=0;r.msg='';
+      S.justOpened=j+1<S.Q[i].steps.length?S.Q[i].n+'_'+(j+1):null;
+      afterStep(i);renderQ(true);return;
+    }
+    r.msg='bad';refreshFoot(j);
     const stp=app.querySelector(`.stp[data-st="${j}"]`);if(stp){stp.classList.add('bad');setTimeout(()=>stp.classList.remove('bad'),700)}
   }
 }
@@ -816,11 +821,11 @@ function finish(complete){
   const tp=Q.map((q,i)=>taskPts(i));
   const score=round1(tp.reduce((a,b)=>a+b,0));
   const marks=Q.map((q,i)=>markOf(i));
-  const stepTask=[],stepNo=[],stepQ=[],stepA=[],stepC=[],stepTries=[],stepShown=[],stepPts=[],stepW=[],stepRes=[];
+  const stepTask=[],stepNo=[],stepQ=[],stepA=[],stepC=[],stepTries=[],stepShown=[],stepFailed=[],stepPts=[],stepW=[],stepRes=[];
   Q.forEach((q,i)=>q.steps.forEach((st,j)=>{const r=S.stt[i][j];
     stepTask.push(i+1);stepNo.push(j+1);stepQ.push(strip(st.q));stepA.push(r.done?ansText(st,S.ans[i][j]):'');stepC.push(corrText(st));
-    stepTries.push(r.tries);stepShown.push(r.shown?1:0);stepPts.push(round1(r.pts));stepW.push(q.ws[j]);
-    stepRes.push(!r.done?0:(r.shown?0:(r.tries?0.5:1)));}));
+    stepTries.push(r.tries);stepShown.push(r.shown?1:0);stepFailed.push(r.failed?1:0);stepPts.push(round1(r.pts));stepW.push(q.ws[j]);
+    stepRes.push(!r.done?0:((r.shown||r.failed)?0:(r.tries?0.5:1)));}));
   const rec={
     id:now+'_'+Math.random().toString(36).slice(2,8),
     name:sur+' '+nam,surname:sur,firstName:nam,ts:now,date:new Date(now).toISOString(),
@@ -829,7 +834,7 @@ function finish(complete){
     qtext:Q.map(q=>'№'+q.src+': '+q.text),
     answers:Q.map((q,i)=>q.steps.map((st,j)=>S.stt[i][j].done?(j+1)+') '+ansText(st,S.ans[i][j]):'').filter(Boolean).join(' || ')),
     correct:Q.map(q=>q.steps.map((st,j)=>(j+1)+') '+corrText(st)).join(' || ')),
-    stepTask,stepNo,stepQ,stepA,stepC,stepTries,stepShown,stepPts,stepW,stepRes,
+    stepTask,stepNo,stepQ,stepA,stepC,stepTries,stepShown,stepFailed,stepPts,stepW,stepRes,
     durationSec:Math.round((now-W.t0)/1000),leaves:W.leaves,awaySec:W.awaySec,leaveTasks:W.log.slice(),leaveSecs:W.durs.slice(),
     finished:complete?1:0,answeredCount:Q.filter((q,i)=>taskDone(i)).length,endReason:complete?'':'exits',
     variant:S.seed,test:TEST_NAME
@@ -998,7 +1003,8 @@ function detHTML(r){
         const res=r.stepRes[k],tries=r.stepTries[k],shown=r.stepShown[k],a=r.stepA[k];
         let st,cl;
         if(res===1){st='<span class="yes">✓ з 1-ї спроби</span>';cl=''}
-        else if(res===0.5){st='½ зі спроби '+(tries+1);cl='hf'}
+        else if(res===0.5){st='½ з другої спроби';cl='hf'}
+        else if(r.stepFailed&&r.stepFailed[k]){st='<span class="no">✗ помилка в обох спробах (у журналі — друга відповідь)</span>';cl='bd'}
         else if(shown){st='<span class="no">✗ після '+tries+' помилок показано правильну відповідь</span>';cl='bd'}
         else {st='<span class="no">✗ не виконано</span>';cl='bd'}
         h+=`<div class="ds ${cl}"><b>Крок ${r.stepNo[k]}</b> (${fmt(r.stepPts[k])} з ${r.stepW[k]} б.): ${esc(r.stepQ[k])}<br>— відповідь: <span class="ua"><b>${esc(a||'без відповіді')}</b></span>; правильно: <b>${esc(r.stepC[k])}</b> · ${st}</div>`;
