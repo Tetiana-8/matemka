@@ -265,24 +265,27 @@ function gSec(){
     st:[{h:pi(k)+' = '+FR('π · '+Ri+'<sup>2</sup> · '+a,'360'),c:'A2'},{h:Ri+'<sup>2</sup> = '+FR('360 · '+k,String(a))+' = '+(R*R)+', '+Ri+' = '+R}],show:fCm(R),ans:fCm(R),opts:m.opts,ci:m.ci};
 }
 
-/* ---- 5. Площа сегмента ---- */
+/* ---- 5. Площа сегмента: мала й велика дуга чергуються ---- */
 function expr(p,q,rad,sign){ return pi(p)+' '+sign+' '+((q===1&&rad)?'':q)+rad+' см²'; }
+let segFlip=rnd(2);
 function gSeg(){
-  const a=pick([60,90,120]), R=a===90?pick([4,6,8,10,12,14,16]):pick([6,12,18]), R2=R*R;
-  let p,q,rad,triH,secK;
-  if(a===90){ p=R2/4; q=R2/2; rad=''; triH=FR('1','2')+' · '+R+'<sup>2</sup> · 1 = '+q; }
-  else { p=a===60?R2/6:R2/3; q=R2/4; rad='√3'; triH=FR('1','2')+' · '+R+'<sup>2</sup> · '+FR('√3','2')+' = '+q+'√3'; }
-  const ans=expr(p,q,rad,'−');
-  const cand=[expr(p,q,rad,'+'),pi(p)+' см²',expr(p,2*q,rad,'−'),expr(p,Math.max(1,q/2),rad,'−'),expr(p+q,q,rad,'−'),expr(Math.max(1,p-1),q,rad,'−'),expr(p,q+1,rad,'−'),expr(p+1,q,rad,'−')];
-  const out=[], seen={}; seen[ans]=1; cand.forEach(c=>{ if(out.length<3 && !seen[c] && /\d|π/.test(c)){ seen[c]=1; out.push(c); } });
+  segFlip=1-segFlip; const large=segFlip===1;
+  const a=large?pick([240,270,300]):pick([60,90,120]), b=large?360-a:a;
+  const R=b===90?pick([4,6,8,10,12,14,16]):pick([6,12,18]), R2=R*R, p=R2*a/360;
+  const rad=b===90?'':'√3', q=b===90?R2/2:R2/4, sign=large?'+':'−', opp=large?'−':'+';
+  const ans=expr(p,q,rad,sign), qs=((q===1&&rad)?'':q)+rad;
+  const sinTxt=b===90?'1':FR('√3','2');
+  const triH=FR('1','2')+' · '+R+'<sup>2</sup> · '+sinTxt+' = '+qs;
+  const cand=[expr(p,q,rad,opp),pi(p)+' см²',expr(p,2*q,rad,sign),expr(p,Math.max(1,q/2),rad,sign),expr(p+q,q,rad,sign),expr(Math.max(1,p-1),q,rad,sign),expr(p,q+1,rad,sign),expr(p+1,q,rad,sign)];
+  const out=[], seen={}; seen[ans]=1; cand.forEach(c=>{ if(out.length<3 && !seen[c]){ seen[c]=1; out.push(c); } });
   const opts=shuffle([ans].concat(out));
-  const sinTxt=a===90?'1':'√3/2';
-  return {kind:'Seg',v:0,p:{R:R,a:a},text:'Радіус круга дорівнює '+R+' см. Знайдіть площу сегмента, відсіченого хордою, яка стягує дугу '+a+'°.',
-    f:{mode:'seg',alpha:a,rLab:'R = '+R,aLab:a+'°'},need:['G1','A2','G2'],
-    st:[{h:'<i>S</i><sub>сект</sub> = '+FR('π · '+R+'<sup>2</sup> · '+a,'360')+' = '+pi(p),c:'A2'},
-        {h:'<i>S</i><sub>△</sub> = '+triH,c:'G2'},
-        {h:'<i>S</i><sub>сегм</sub> = <i>S</i><sub>сект</sub> − <i>S</i><sub>△</sub> = '+pi(p)+' − '+((q===1&&rad)?'':q)+rad,c:'G1'}],
-    show:ans,ans:ans,opts:opts,ci:opts.indexOf(ans)};
+  const st=[{h:'<i>S</i><sub>сект</sub> = '+FR('π · '+R+'<sup>2</sup> · '+a,'360')+' = '+pi(p),c:'A2'}];
+  if(large) st.push({h:'360° − '+a+'° = '+b+'°'});
+  st.push({h:'<i>S</i><sub>△</sub> = '+triH,c:large?'G3':'G2'});
+  st.push({h:'<i>S</i><sub>сегм</sub> = <i>S</i><sub>сект</sub> '+sign+' <i>S</i><sub>△</sub> = '+pi(p)+' '+sign+' '+qs,c:large?'G1b':'G1'});
+  return {kind:'Seg',v:large?1:0,p:{R:R,a:a},text:'Радіус круга дорівнює '+R+' см. Знайдіть площу сегмента, обмеженого хордою та дугою '+a+'°.',
+    f:{mode:'seg',alpha:a,rLab:'R = '+R,aLab:a+'°'},need:large?['G1b','A2','G3']:['G1','A2','G2'],
+    st:st,show:ans,ans:ans,opts:opts,ci:opts.indexOf(ans)};
 }
 const GENS=[gC,gS,gL,gSec,gSeg];
 const TABN=['Довжина кола','Площа круга','Довжина дуги','Площа сектора','Площа сегмента','Мікс'];
@@ -296,7 +299,9 @@ const CELLS={
  A2:'<i>S</i><sub>сект</sub> = '+FR('π<i>R</i><sup>2</sup><i>α</i>','360'),
  A3:'<i>S</i><sub>сект</sub> = '+FR('1','2')+'<i>lR</i>',
  G1:'<i>S</i><sub>сегм</sub> = <i>S</i><sub>сект</sub> − <i>S</i><sub>△</sub>',
- G2:'<i>S</i><sub>△</sub> = '+FR('1','2')+'<i>R</i><sup>2</sup> sin <i>α</i>'
+ G2:'<i>S</i><sub>△</sub> = '+FR('1','2')+'<i>R</i><sup>2</sup> sin <i>α</i>',
+ G1b:'<i>S</i><sub>сегм</sub> = <i>S</i><sub>сект</sub> + <i>S</i><sub>△</sub>',
+ G3:'<i>S</i><sub>△</sub> = '+FR('1','2')+'<i>R</i><sup>2</sup> sin (360° − <i>α</i>)'
 };
 function tableHTML(){
   const c=id=>'<td class="pk" data-c="'+id+'"><span class="cc">'+CELLS[id]+'</span></td>';
@@ -307,8 +312,9 @@ function tableHTML(){
    '<tr class="sep"><td colspan="2">Дуга і сектор</td></tr>'+
    row('Довжина дуги в <i>α</i>°','A1')+row('Площа сектора з кутом <i>α</i>°','A2')+row('Площа сектора за довжиною дуги','A3')+
    '<tr class="sep"><td colspan="2">Сегмент</td></tr>'+
-   row('Площа сегмента','G1')+row('Площа трикутника з двома радіусами','G2')+
-   '<tr><td class="nt" colspan="2">sin 60° = '+FR('√3','2')+', sin 90° = 1, sin 120° = '+FR('√3','2')+'</td></tr></table>';
+   row('Площа сегмента, дуга менша від 180°','G1')+row('Площа сегмента, дуга більша за 180°','G1b')+
+   row('Площа трикутника з двома радіусами (<i>α</i> &lt; 180°)','G2')+row('Площа трикутника з двома радіусами (<i>α</i> &gt; 180°)','G3')+
+   '<tr><td class="nt" colspan="2">sin 60° = '+FR('√3','2')+', sin 90° = 1, sin 120° = '+FR('√3','2')+'<br>Якщо дуга більша за 180°, кут трикутника дорівнює 360° − <i>α</i></td></tr></table>';
 }
 
 /* ===== Рисунки ===== */

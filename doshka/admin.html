@@ -19,14 +19,22 @@ table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-top:1px soli
 <div class="card"><h2>Дати доступ</h2><div class="row"><input id="em" type="email" placeholder="імейл людини"><input id="nt" placeholder="примітка (ім'я, оплата…)"><button class="p" id="add">Додати</button></div>
 <p class="mute">Можна вставити кілька імейлів через кому або з нового рядка.</p></div>
 <div class="card"><h2>Хто має доступ (<span id="cnt">0</span>)</h2><table id="tb"></table></div>
+<<<<<<< HEAD
 <div class="card"><h2>Оновити дошку</h2><p class="mute">Оберіть файл board_to_upload.html (або новішу версію дошки). Він стиснеться без втрат і збережеться в Firebase; люди з доступом отримають нову версію при наступному відкритті.</p>
+=======
+<div class="card"><h2>Оновити дошку</h2><p class="mute">Оберіть файл board_to_upload.html (або новішу версію дошки). Він збережеться в Firebase; люди з доступом отримають нову версію при наступному відкритті.</p>
+>>>>>>> f64a746 (Домашня робота 9 кл: задачі 1–2 спрощено (висота = медіана, ділиться 2 : 1))
 <div class="row"><input type="file" id="bf" accept=".html"><button class="p" id="up">Завантажити дошку</button></div></div>
 <p id="m"></p></div></main>
 <script type="module">
 import {firebaseConfig,ADMIN_EMAIL} from './firebase-config.js';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+<<<<<<< HEAD
 import {getFirestore,doc,setDoc,deleteDoc,getDocs,collection,serverTimestamp,Bytes} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+=======
+import {getFirestore,doc,setDoc,deleteDoc,getDocs,collection,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+>>>>>>> f64a746 (Домашня робота 9 кл: задачі 1–2 спрощено (висота = медіана, ділиться 2 : 1))
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const $=s=>document.getElementById(s),say=(t,ok)=>{$('m').textContent=t||'';$('m').className=ok?'ok':'err'};
 $('g').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>say('Не вдалося увійти: '+e.code));
@@ -59,6 +67,7 @@ $('up').onclick=async()=>{
   const f=$('bf').files[0];if(!f)return say('Оберіть файл дошки');
   try{
     const t=await f.text();if(!t.includes('Моя дошка'))return say('Це не схоже на файл дошки');
+<<<<<<< HEAD
     say('Стискаю дошку…',true);
     const raw=new TextEncoder().encode(t);
     const gz=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
@@ -70,5 +79,12 @@ $('up').onclick=async()=>{
     await setDoc(doc(db,'app','board_meta'),{n,z:1,size:raw.length,zsize:gz.length,updated:serverTimestamp()});
     say('Дошку завантажено, стиснуто: '+Math.round(raw.length/1024)+' КБ → '+Math.round(gz.length/1024)+' КБ ('+n+' ч.). Перевірте вхід з Ctrl+F5.',true);
   }catch(e){say('Помилка: '+(e.code||e.message))}
+=======
+    const S=150000,n=Math.ceil(t.length/S);
+    for(let i=0;i<n;i++)await setDoc(doc(db,'app','board_'+i),{t:t.slice(i*S,(i+1)*S)});
+    await setDoc(doc(db,'app','board_meta'),{n,updated:serverTimestamp()});
+    say('Дошку завантажено ('+n+' частин).',true);
+  }catch(e){say('Помилка: '+e.code)}
+>>>>>>> f64a746 (Домашня робота 9 кл: задачі 1–2 спрощено (висота = медіана, ділиться 2 : 1))
 };
 </script></body></html>

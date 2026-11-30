@@ -27,12 +27,21 @@ input{font:inherit;width:100%;padding:10px 12px;border:1px solid #d9e0ee;border-
 <p id="t" hidden></p>
 <div id="f" hidden>
 <button class="p" id="g">Увійти через Google</button>
+<<<<<<< HEAD
+=======
+<a class="more" id="mo">Увійти через пошту</a>
+<div id="em" hidden><input id="e" type="email" placeholder="ваш імейл" autocomplete="email"><button id="l">Надіслати посилання</button></div>
+>>>>>>> f64a746 (Домашня робота 9 кл: задачі 1–2 спрощено (висота = медіана, ділиться 2 : 1))
 </div>
 <p id="msg"></p><button id="o" hidden>Увійти іншим акаунтом</button></div>
 <script type="module">
 import {firebaseConfig} from './firebase-config.js';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+<<<<<<< HEAD
 import {getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+=======
+import {getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+>>>>>>> f64a746 (Домашня робота 9 кл: задачі 1–2 спрощено (висота = медіана, ділиться 2 : 1))
 import {getFirestore,doc,getDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const $=s=>document.getElementById(s),msg=(t,ok)=>{$('msg').textContent=t||'';$('msg').className=ok?'ok':''};
@@ -40,6 +49,15 @@ const say=t=>{$('t').textContent=t;$('t').hidden=!t};
 if(/FBAN|FBAV|Instagram|Viber|Telegram|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent))$('warn').hidden=false;
 const ERR={'auth/popup-blocked':'Браузер заблокував вікно входу. Дозвольте спливаючі вікна й спробуйте ще раз.','auth/popup-closed-by-user':'Вікно входу закрито. Спробуйте ще раз.','auth/cancelled-popup-request':'Спробуйте ще раз.','auth/network-request-failed':'Немає зв’язку з інтернетом.','auth/unauthorized-domain':'Цей сайт не дозволено для входу. Напишіть авторці.','auth/operation-not-supported-in-this-environment':'Відкрийте посилання в Chrome або Safari.','auth/web-storage-unsupported':'Браузер блокує cookie. Увімкніть їх або відкрийте в іншому браузері.'};
 $('g').onclick=()=>{const pr=new GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});signInWithPopup(auth,pr).catch(e=>msg(ERR[e.code]||('Не вдалося увійти: '+e.code)))};
+<<<<<<< HEAD
+=======
+$('mo').onclick=()=>{$('em').hidden=false;$('mo').hidden=true;$('e').focus()};
+$('l').onclick=async()=>{
+  const em=$('e').value.trim().toLowerCase();if(!em)return msg('Введіть імейл');
+  try{await sendSignInLinkToEmail(auth,em,{url:location.origin+location.pathname,handleCodeInApp:true});localStorage.setItem('mdEmail',em);msg('Посилання надіслано. Відкрийте його в цьому ж браузері.',true)}
+  catch(e){msg(ERR[e.code]||('Не вдалося надіслати: '+e.code))}
+};
+>>>>>>> f64a746 (Домашня робота 9 кл: задачі 1–2 спрощено (висота = медіана, ділиться 2 : 1))
 $('o').onclick=()=>signOut(auth).then(()=>location.reload());
 async function boot(user){
   say('Перевіряю доступ…');msg('');
@@ -55,6 +73,7 @@ async function boot(user){
     msg('Спробуйте інший акаунт або напишіть авторці цей імейл.');return;
   }
   try{
+<<<<<<< HEAD
     const m=(await getDoc(doc(db,'app','board_meta'))).data(),n=m.n;
     let html;
     if(m.z){
@@ -67,6 +86,11 @@ async function boot(user){
       const parts=await Promise.all(Array.from({length:n},(_,i)=>getDoc(doc(db,'app','board_'+i))));
       html=parts.map(p=>p.data().t).join('');
     }
+=======
+    const m=await getDoc(doc(db,'app','board_meta'));
+    const n=m.data().n,parts=await Promise.all(Array.from({length:n},(_,i)=>getDoc(doc(db,'app','board_'+i))));
+    const html=parts.map(p=>p.data().t).join('');
+>>>>>>> f64a746 (Домашня робота 9 кл: задачі 1–2 спрощено (висота = медіана, ділиться 2 : 1))
     document.open();document.write(html);document.close();
   }catch(e){
     say('Дошка не завантажилась.');$('f').hidden=true;$('o').hidden=false;
@@ -74,6 +98,13 @@ async function boot(user){
   }
 }
 (async()=>{
+<<<<<<< HEAD
+=======
+  if(isSignInWithEmailLink(auth,location.href)){
+    let em=localStorage.getItem('mdEmail')||prompt('Підтвердіть ваш імейл');
+    try{await signInWithEmailLink(auth,em,location.href);localStorage.removeItem('mdEmail');history.replaceState(null,'',location.pathname)}catch(e){msg('Посилання недійсне або застаріло.')}
+  }
+>>>>>>> f64a746 (Домашня робота 9 кл: задачі 1–2 спрощено (висота = медіана, ділиться 2 : 1))
   onAuthStateChanged(auth,u=>{if(u&&u.email)boot(u);else{say('');$('f').hidden=false}});
 })();
 </script></body></html>
