@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Пряма та обернена пропорційні залежності</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Кольори 6 класу (персиковий / помаранчевий): задано один раз */
+:root{
+  --bg:#FFF9F1; --head:#FFF1E3; --acc:#C2410C; --acch:#9A3412; --acc2:#EA580C;
+  --soft:#FFEDD5; --l1:#FED7AA; --l2:#FDBA74; --ink:#431407; --mut:#7c4a2d;
+  --ok:#1e9e62; --okbg:#e6f7ee; --oktx:#14663f; --okln:#8fd3b0;
+  --bad:#e0464e; --badbg:#fdecee; --badtx:#a3232b;
+  --warnbg:#fff6e5; --warntx:#8a5a00; --warnln:#f3d9a4;
+  --blue:#1d6fd0; --bluebg:#e8f1fc; --vio:#6d3fc8;
+  --tg:#43b978; --ty:#f5c842; --tr:#e5646b;
+}
+*{box-sizing:border-box}
+html{font-size:clamp(13px,min(2.2vh,1.3vw),26px);height:100%}
+body{margin:0;height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font-family:'Nunito',system-ui,'Segoe UI',Arial,sans-serif;font-weight:600}
+button,input{font-family:inherit;touch-action:manipulation}
+#app{display:flex;flex-direction:column;height:100dvh;width:100%}
+#main{flex:1;min-height:0;display:flex;flex-direction:column}
+.stage{display:none;flex:1;min-height:0;overflow:auto;padding:.8rem 1.6rem}
+.stage.cur{display:flex;flex-direction:column}
+.inner{margin:auto;width:100%;max-width:70rem}
+.stage.top .inner{margin:0 auto}
+.stage h2{color:var(--acc);font-size:1.9rem;font-weight:900;margin:0 0 .6rem;text-align:center;line-height:1.2}
+
+/* стартовий екран */
+#s0{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6rem;background:var(--head);text-align:center;padding:1rem;position:relative}
+#s0 .par{font-size:1.6rem;font-weight:800;color:var(--acc2);margin-bottom:-1rem}
+#s0 h1{margin:0;font-size:3.4rem;line-height:1.15;color:var(--acc);font-weight:900;max-width:46rem}
+#gem0{position:absolute;top:.8rem;right:1rem}
+
+/* кнопки */
+.btn{background:var(--acc);color:#fff;border:2px solid var(--acc);border-radius:999px;padding:.35rem 1.2rem;font-weight:800;font-size:1.05rem;cursor:pointer;min-height:44px;white-space:nowrap}
+.btn:hover{background:var(--acch);border-color:var(--acch)}
+.btn.light{background:var(--soft);color:var(--acc);border-color:var(--l2)}
+.btn.light:hover{background:var(--l1)}
+.btn.sm{font-size:.95rem;padding:.15rem .9rem;min-height:38px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.xl{font-size:1.6rem;padding:.5rem 2.2rem}
+.gemb{background:transparent;border:0;cursor:pointer;padding:.2rem;display:flex}
+.gemb svg{width:2.3rem;height:2.3rem}
+.gem .g1{fill:var(--l1);stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round}
+.gem .g2{fill:var(--l2);stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round}
+.gem .g3{fill:var(--soft);stroke:var(--acc);stroke-width:1.5;stroke-linejoin:round}
+
+/* нижня панель */
+#nav{flex:none;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.25rem 1rem;background:var(--head);border-top:1px solid var(--l1)}
+#nav .mid{display:flex;align-items:center;gap:.9rem}
+#tm{width:.6rem;height:2.3rem;border-radius:.3rem;background:#fff;border:1.5px solid var(--l2);position:relative;overflow:hidden;cursor:pointer}
+#tmf{position:absolute;left:0;right:0;bottom:0;background:var(--acc2);height:100%;transition:height 1s linear}
+#cnt{font-size:.95rem;color:var(--mut);font-weight:800;min-width:3.2rem;text-align:center}
+footer{flex:none;text-align:center;font:10px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.05em;color:#6b7280;padding:2px 0 5px;background:var(--head)}
+footer b{color:#374151}
+
+/* стрілка ↓ */
+#dwrap{flex:none;height:0}
+#down{position:fixed;z-index:30;left:50%;top:70%;width:2.9rem;height:2.9rem;border-radius:50%;border:0;background:var(--acc2);color:#fff;font-size:1.6rem;font-weight:900;cursor:pointer;box-shadow:0 3px 8px rgba(194,65,12,.35);animation:bob 1.2s ease-in-out infinite}
+#down:hover{background:var(--acch)}
+#down[hidden]{display:none}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(.25rem)}}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-.2rem)}75%{transform:translateX(.2rem)}}
+
+/* покрокове розкриття */
+.rv{display:none}
+.rv.show{display:block;animation:pop .35s both}
+tr.rv.show{display:table-row;animation:none}
+
+/* змістові кольори */
+.ke{color:var(--acc);font-weight:900}
+.se{color:var(--blue);font-weight:900}
+.x{font-family:'STIX Two Text','Cambria Math','Times New Roman',serif;font-style:italic;font-weight:700;color:var(--vio);font-size:1.12em}
+.mut{color:var(--mut);font-weight:700}
+.c{text-align:center}
+.mt{margin-top:.8rem}
+.bar{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.5rem}
+.bar.mid{justify-content:center}
+.bar[hidden]{display:none}
+
+/* картки, правила */
+.rule{background:var(--soft);border-left:.5rem solid var(--acc2);border-radius:.8rem;padding:.8rem 1.2rem;font-size:1.5rem;font-weight:800;line-height:1.45}
+.rule b{color:var(--acc)}
+.rule.main{border:3px solid var(--acc2);border-left-width:.6rem;font-size:1.8rem;text-align:center;box-shadow:0 4px 14px rgba(234,88,12,.18);margin:.4rem 0 .8rem}
+.rule.main .star{display:block;font-size:1.05rem;color:var(--acc2);font-weight:900;letter-spacing:.08em;margin-bottom:.15rem;text-transform:uppercase}
+.rule.main .ke,.rule.main .se{font-weight:900}
+.note{background:#fff;border:2px dashed var(--l2);border-radius:1rem;padding:.5rem 1.1rem;font-size:1.35rem;font-weight:700;line-height:1.5;text-align:center;margin:.6rem 0}
+.formula{font-size:2rem;font-weight:900;text-align:center;margin:.3rem 0 .5rem}
+
+/* дроби */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .12em;line-height:1.15;font-weight:800}
+.fr>span:first-child{border-bottom:.08em solid currentColor;padding:0 .22em .04em}
+.fr>span:last-child{padding:.04em .22em 0}
+.mxw{display:inline-flex;align-items:center;white-space:nowrap}
+.mx{font-weight:800;margin-right:.05em}
+
+/* таблиці */
+.tbw{display:flex;justify-content:center;margin:.4rem 0}
+.tb{border-collapse:separate;border-spacing:0;font-size:1.35rem;font-weight:800;background:#fff;border:2px solid var(--l2);border-radius:.8rem;overflow:hidden}
+.tb th,.tb td{padding:.25rem .8rem;text-align:center;border-right:1.5px solid var(--l1);border-bottom:1.5px solid var(--l1)}
+.tb tr:last-child th,.tb tr:last-child td{border-bottom:0}
+.tb th:last-child,.tb td:last-child{border-right:0}
+.tb th{background:var(--soft);color:var(--acc);white-space:nowrap}
+.tb tr.k td{background:var(--okbg);color:var(--oktx);font-weight:900}
+.tb td.q{background:var(--warnbg);color:var(--warntx);font-weight:900}
+
+
+/* пояснення за презентацією */
+.cmp2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+@media (max-width:760px){.cmp2{grid-template-columns:1fr}}
+.sq{margin:0 auto;border:3px solid var(--blue);background:var(--bluebg);border-radius:.25rem}
+.chrow{display:grid;grid-template-columns:auto 1fr auto 1fr;align-items:center;gap:.7rem;font-size:1.6rem;font-weight:800;background:#fff;border:2px solid var(--l1);border-radius:.9rem;padding:.3rem 1rem;margin:.4rem 0}
+.chrow .lb{font-size:1.9rem;font-weight:900;min-width:2rem}
+.chrow .v{text-align:right}
+.chrow .v2{text-align:left;font-weight:900}
+.chg{display:inline-flex;align-items:center;gap:.3rem;border:3px solid var(--c);color:var(--c);border-radius:999px;padding:0 .8rem;font-weight:900;font-size:1.4rem;line-height:1.5;white-space:nowrap}
+.chg::after{content:"→"}
+.chrow.rv.show{display:grid}
+.sc{background:#fff;border:2px solid var(--l1);border-radius:1rem;padding:.4rem .9rem;margin:.4rem 0;text-align:center;font-size:1.45rem;font-weight:800;line-height:1.45}
+.sc .ico{display:block;font-size:3.2rem;line-height:1.25;letter-spacing:.1em}
+.sc .big{font-size:1.7rem;font-weight:900}
+.sqs{display:flex;justify-content:center;align-items:flex-end;gap:1.6rem;flex-wrap:wrap;--u:min(1.9rem,6vw);margin:.4rem 0}
+.sqs .sqc{text-align:center;font-weight:900;font-size:1.35rem;line-height:1.45}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;align-items:start}
+@media (max-width:760px){.pair{grid-template-columns:1fr}}
+.pcard{background:#fff;border:2px solid var(--l1);border-radius:1rem;padding:.4rem .8rem .6rem;border-top:.45rem solid var(--acc2)}
+.pcard.i{border-top-color:var(--blue)}
+.pcard.ok{border-color:var(--ok)} .pcard.bad{border-color:var(--bad)}
+.ptag{text-align:center;font-family:'STIX Two Text','Times New Roman',serif;font-style:italic;font-weight:700;font-size:2rem;line-height:1.2;color:var(--acc)}
+.pcard.i .ptag{color:var(--blue)}
+.pcond{font-size:1.2rem;font-weight:700;line-height:1.4;margin:.2rem 0 .4rem;text-align:left}
+.pcond small{display:block;color:var(--mut);font-weight:700}
+.pt{width:100%;font-size:1.25rem}
+.pt th{white-space:normal;line-height:1.2}
+.pt th.c1,.pt td.c1{color:var(--acc)} .pt th.c2,.pt td.c2{color:var(--blue)}
+.pt tr.pwd td{background:#fff;font-weight:900;font-size:1.15rem}
+.pprop{text-align:center;font-size:1.7rem;font-weight:900;margin:.4rem 0 .1rem}
+.pcalc{text-align:center;font-size:1.6rem;font-weight:900;margin:.2rem 0}
+.pcard .stp.fin{margin-top:.3rem}
+.fr.ko{color:var(--acc)} .fr.kb{color:var(--blue)}
+.pdef{font-size:1.3rem;font-weight:700;line-height:1.5;text-align:left}
+.pdef b{color:var(--acc)} .pcard.i .pdef b{color:var(--blue)}
+.pex{margin-top:.5rem;display:grid;gap:.3rem}
+.pex div{background:var(--soft);border-radius:.7rem;padding:.2rem .6rem;font-size:1.2rem;font-weight:800;text-align:left}
+.pcard.i .pex div{background:var(--bluebg)}
+.tb tr.kc td{background:var(--soft);color:var(--acc);font-weight:900}
+.pcard.i .tb tr.kc td{background:var(--bluebg);color:var(--blue)}
+.pcard .tb{width:100%}
+.tb .swh{width:4.4rem;background:#fff;border-left:1.5px solid var(--l1)}
+.tb td.sw{position:relative;width:4.4rem;padding:0;background:#fff}
+.tb td.sw svg{position:absolute;inset:.3rem .2rem;width:calc(100% - .4rem);height:calc(100% - .6rem)}
+.swc.rv{display:table-cell;visibility:hidden;animation:none}
+.swc.rv.show{display:table-cell;visibility:visible;animation:pop .35s both}
+.pone{max-width:44rem;margin:0 auto}
+.pone .pcond{font-size:1.45rem}
+.pone .pt{font-size:1.45rem}
+.chs{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin:.4rem 0}
+.chs .opt{flex:1;min-width:10rem;font-size:1.4rem}
+.pex.big div{font-size:1.45rem;padding:.4rem .8rem;line-height:1.5}
+.pex.big{gap:.5rem}
+.pexh{font-size:1.3rem}
+.pex2{font-size:1.5rem;font-weight:800;line-height:1.7;margin-top:.4rem}
+.pex2 .fr{vertical-align:middle}
+
+/* задача */
+.task{background:#fff;border:2px solid var(--l1);border-left:.45rem solid var(--l2);border-radius:1rem;padding:.7rem 1.2rem}
+.task.ok{border-color:var(--ok)}
+.task.bad{border-color:var(--bad)}
+.task.form{border-color:#d9a91a}
+.cond{font-size:1.55rem;font-weight:800;line-height:1.55}
+.cond.c{text-align:center}
+.ask{font-size:1.5rem;font-weight:900;color:var(--acc);margin-top:.2rem}
+.xa{display:flex;align-items:center;justify-content:center;gap:.45rem;flex-wrap:wrap;font-size:1.5rem;font-weight:800;margin-top:.5rem}
+.xa .pre{color:var(--mut)}
+.in{width:6.2rem;font-size:1.4rem;font-weight:800;text-align:center;border:2px solid var(--l2);border-radius:.6rem;padding:.15rem .2rem;background:#fff;color:var(--ink);min-height:2.3rem}
+.in:focus{outline:3px solid var(--l1);border-color:var(--acc2)}
+.in.w{width:4.4rem} .in.n{width:4.6rem}
+.in::placeholder{font-size:.7em;font-weight:700;color:#a89080}
+.fq{display:inline-flex;flex-direction:column;align-items:center;gap:.1rem}
+.fq .ln{display:block;width:100%;height:3px;background:var(--ink);border-radius:2px}
+.fb{text-align:center;font-size:1.2rem;font-weight:800;min-height:1.4rem;margin-top:.2rem}
+.fb.ok{color:var(--oktx)} .fb.no{color:var(--badtx)} .fb.fm{color:var(--warntx)}
+.ch{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+.opt{background:#fff;border:3px solid var(--l2);border-radius:1rem;font-size:1.5rem;font-weight:800;color:var(--ink);padding:.25rem 1rem;cursor:pointer;min-height:48px}
+.opt:hover{background:var(--soft)}
+.opt.good{background:var(--okbg);border-color:var(--ok);color:var(--oktx)}
+.opt.bad{background:var(--badbg);border-color:var(--bad);color:var(--badtx)}
+.opt:disabled{cursor:default}
+.steps{display:grid;gap:.35rem;justify-items:center;margin-top:.5rem}
+.stp{font-size:1.6rem;font-weight:800;line-height:1.55;text-align:center;padding:.05rem .8rem}
+.stp.fin{color:var(--oktx);background:var(--okbg);border:2px solid var(--okln);border-radius:.7rem;padding:.1rem 1rem}
+.stp.fin .fr{color:var(--oktx)}
+
+/* сторінка вправи підручника */
+.exh{font-size:1.5rem;font-weight:800;text-align:center;margin:0 0 .4rem;line-height:1.5;color:#166534}
+.exh b{color:#166534}
+.phost .cond{color:#111}
+.pchips{display:flex;justify-content:center;gap:.4rem;margin-bottom:.5rem;flex-wrap:wrap}
+.pch{min-width:3rem;height:2.4rem;border-radius:999px;border:2px solid var(--l2);background:#fff;color:var(--acc);font-weight:900;font-size:1.1rem;cursor:pointer;padding:0 .6rem}
+.pch.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.pch.done::after{content:" ✓";color:var(--ok)}
+.pch.on.done::after{color:#fff}
+
+/* запитання з варіантами */
+.qt{text-align:center;font-size:1.9rem;font-weight:800;line-height:1.5;margin:.3rem 0 .8rem}
+.qt .big{font-size:2.6rem;font-weight:900;text-align:center;line-height:1.5}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;max-width:58rem;margin:.4rem auto}
+.opts.c3{grid-template-columns:repeat(3,1fr);max-width:48rem}
+.opts.c2{grid-template-columns:repeat(2,1fr);max-width:40rem}
+.opts.long{grid-template-columns:1fr;max-width:46rem}
+.opts.long .opt{font-size:1.4rem;text-align:left;padding:.35rem 1rem}
+.opts .opt{font-size:1.8rem;padding:.4rem .3rem;min-height:56px}
+.qfb{text-align:center;font-size:1.4rem;font-weight:800;min-height:2rem;margin-top:.5rem}
+.qfb.ok{color:var(--oktx)} .qfb.no{color:var(--badtx)}
+.qno{display:inline-block;font-size:1rem;font-weight:900;color:#fff;background:var(--acc2);border-radius:999px;padding:.05rem .7rem;margin-bottom:.3rem}
+
+/* підсумок */
+.sumbox{display:grid;gap:.6rem}
+.sm1{background:#fff;border:2px solid var(--l1);border-left:.5rem solid var(--acc2);border-radius:.9rem;padding:.5rem 1rem;font-size:1.5rem;font-weight:800;line-height:1.5}
+.sm1 b{color:var(--acc)}
+.fin2{display:grid;gap:.5rem;max-width:58rem;margin:0 auto}
+.fin2 .row{background:#fff;border:2px solid var(--l1);border-radius:.9rem;padding:.4rem 1rem;font-size:1.35rem;font-weight:800;line-height:1.4;cursor:pointer}
+.fin2 .row .ed{display:none;color:var(--acc);margin-top:.2rem}
+.fin2 .row .ed.show{display:block;animation:pop .35s both}
+.pane[hidden]{display:none!important}
+
+/* світлофор */
+.tl{display:flex;flex-direction:column;align-items:center;gap:1rem}
+.tlrow{display:flex;gap:1.6rem;justify-content:center;flex-wrap:wrap}
+.tlb{display:flex;flex-direction:column;align-items:center;gap:.4rem;cursor:pointer;border:0;background:transparent}
+.tlb i{width:5rem;height:5rem;border-radius:50%;display:block;border:4px solid rgba(0,0,0,.12)}
+.tlb span{font-size:1.1rem;font-weight:800;color:var(--ink)}
+.tlb b{font-size:1.8rem;color:var(--acc)}
+.tlb.g i{background:var(--tg)}.tlb.y i{background:var(--ty)}.tlb.r i{background:var(--tr)}
+.lamp{width:6rem;height:6rem;border-radius:50%;background:#e5e7eb;border:4px solid #d1d5db;transition:all .3s}
+.lamp.g{background:var(--tg);border-color:var(--ok)}.lamp.y{background:var(--ty);border-color:#d9a91a}.lamp.r{background:var(--tr);border-color:var(--bad)}
+#tlmsg{font-size:1.4rem;font-weight:800;color:var(--acc);text-align:center;min-height:2rem}
+#conf{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2147483050}
+
+/* методична картка */
+#mc{position:fixed;inset:0;background:rgba(67,20,7,.35);display:none;align-items:center;justify-content:center;z-index:2147483000;padding:1rem}
+#mc.on{display:flex}
+#mc .box{background:#fff;border:3px solid var(--l2);border-radius:1.2rem;max-width:44rem;width:100%;max-height:92dvh;overflow:auto;padding:1.1rem 1.4rem}
+#mc h3{margin:0 0 .3rem;color:var(--acc);font-size:1.3rem}
+#mc p{margin:.1rem 0 .7rem;font-size:1.05rem;line-height:1.4}
+#mc .li{display:flex;justify-content:space-between;gap:1rem;width:100%;text-align:left;background:var(--soft);border:2px solid var(--l1);border-radius:.7rem;padding:.35rem .8rem;margin:.3rem 0;cursor:pointer;font-weight:800;font-size:1.05rem;color:var(--ink)}
+#mc .li:hover{background:var(--l1)}
+#mc .li i{font-style:normal;color:var(--acc);white-space:nowrap}
+
+@media (max-width:760px){
+  .stage{padding:.6rem .7rem}
+  .opts{grid-template-columns:1fr 1fr}
+  .opts.c3{grid-template-columns:1fr}
+  .opts .opt{font-size:1.4rem}
+  #s0 h1{font-size:2.4rem}
+  .qt .big{font-size:1.9rem}
+  .cond{font-size:1.35rem}
+  .stp{font-size:1.35rem;padding:0 .2rem}
+  .task{padding:.6rem .7rem}
+  .tb{font-size:1.05rem}
+  .tb th,.tb td{padding:.2rem .35rem}
+  .chrow{font-size:1.2rem;gap:.35rem;padding:.3rem .6rem}
+  .chg{font-size:1.1rem;padding:0 .4rem}
+  .rule.main{font-size:1.4rem}
+  .formula{font-size:1.7rem}
+  #nav{gap:.4rem;padding:.25rem .5rem}
+  #nav .btn{padding:.2rem .7rem}
+}
+@media (max-height:620px){ .stage h2{font-size:1.5rem;margin-bottom:.4rem} .qt{font-size:1.5rem} }
+@media (prefers-reduced-motion:reduce){ #down{animation:none} .rv.show{animation:none} }
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="s0">
+    <button class="gemb gem" id="gem0" title="Методична картка" aria-label="Методична картка"></button>
+    <div class="par"></div>
+    <h1></h1>
+    <button class="btn xl" id="startBtn">Почати ▶</button>
+  </section>
+  <div id="main" style="display:none">
+    <div id="dwrap"><button id="down" title="Далі" aria-label="Наступний крок" hidden>↓</button></div>
+  </div>
+  <nav id="nav" style="display:none">
+    <button class="btn light" id="back">← Назад</button>
+    <div class="mid">
+      <button class="gemb gem" id="gem1" title="Методична картка" aria-label="Методична картка"></button>
+      <div id="tm" title=""><div id="tmf"></div></div>
+      <span id="cnt"></span>
+    </div>
+    <button class="btn" id="next">Далі →</button>
+  </nav>
+  <footer>Автор розробки <b>Ковтун Тетяна</b></footer>
+</div>
+<div id="mc"><div class="box">
+  <h3>Мета уроку</h3><p id="mgoal"></p>
+  <h3>Ключові компетентності</h3><p id="mcomp"></p>
+  <h3>Перебіг уроку</h3><div id="mcl"></div>
+  <div style="text-align:right;margin-top:.6rem"><button class="btn light sm" id="mcx">Закрити</button></div>
+</div></div>
+<canvas id="conf"></canvas>
+<script>
+'use strict';
+/* ---------- допоміжне ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const fr=(n,d,c='')=>`<span class="fr ${c}"><span>${n}</span><span>${d}</span></span>`;
+const mix=(w,n,d)=>`<span class="mxw"><span class="mx">${w}</span>${fr(n,d)}</span>`;
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t;}return a;};
+const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const NB=' ';
+const r6=x=>Math.round(x*1e6)/1e6;
+const dec=x=>String(r6(x)).replace('.',',');
+const grp=s=>{const [i,f]=String(s).split(',');const g=i.length>=5?i.replace(/\B(?=(\d{3})+(?!\d))/g,NB):i;return f!==undefined?g+','+f:g;};
+const N=x=>grp(dec(x));
+const X='<i class="x">x</i>', Y='<i class="x">y</i>';
+const isNice=(x,d=2)=>Math.abs(x*Math.pow(10,d)-Math.round(x*Math.pow(10,d)))<1e-7;
+const GEM=`<svg viewBox="0 0 48 48"><polygon class="g1" points="12,6 36,6 44,18 24,44 4,18"/><polygon class="g2" points="4,18 44,18 24,44"/><polygon class="g3" points="12,6 18,18 24,6"/><polygon class="g3" points="24,6 30,18 36,6"/></svg>`;
+function toRat(x){ let q=1,p=x; for(let i=0;i<8&&Math.abs(p-Math.round(p))>1e-7;i++){p*=10;q*=10;} p=Math.round(p); const g=gcd(p,q)||1; return [p/g,q/g]; }
+const eqR=(a,b)=>a[0]*b[1]===a[1]*b[0];
+function ratParse(s){
+  s=String(s).replace(/[\s  %]/g,'').replace(',','.');
+  if(!/^\d+(\.\d+)?$/.test(s))return null;
+  const i=s.indexOf('.'); if(i<0)return [parseInt(s,10),1];
+  const f=s.length-i-1; if(f>6)return null;
+  return [parseInt(s.replace('.',''),10),Math.pow(10,f)];
+}
+function frac(p,q){ const g=gcd(p,q); p/=g; q/=g; if(q===1)return String(p); if(p<q)return fr(p,q); return mix(Math.floor(p/q),p%q,q); }
+function plural(n,f1,f2,f5){ n=Math.abs(n); const m=n%10,c=n%100; if(!Number.isInteger(n))return f2; if(m===1&&c!==11)return f1; if(m>=2&&m<=4&&!(c>=12&&c<=14))return f2; return f5; }
+const K=t=>`<span class="ke">${t}</span>`, S=t=>`<span class="se">${t}</span>`;
+const U=(f1,f2,f5)=>n=>n===undefined?f5:plural(n,f1,f2,f5);
+/* таблиця: рядки — масиви (перший елемент — заголовок рядка); {c:[…],cls:'rv k'} — рядок із класами */
+const tb=rows=>`<table class="tb">${rows.map(r=>{const a=Array.isArray(r)?r:r.c, cl=Array.isArray(r)?'':(r.cls||''); return `<tr${cl?` class="${cl}"`:''}><th>${a[0]}</th>${a.slice(1).map(v=>`<td${v==='?'?' class="q"':''}>${v}</td>`).join('')}</tr>`;}).join('')}</table>`;
+const chg=(t,c)=>`<span class="chg" style="--c:${c}">${t}</span>`;
+const CO='#C2410C', CB='#1d6fd0';
+
+/* ---------- каркас: етапи, кроки, навігація ---------- */
+let stages=[], DUR=[], NAMES=[]; const ST=[]; let cur=0;
+const fmtT=s=>String(Math.round(s/60*100)/100).replace('.',',')+' хв';
+function nearScroll(x){ setTimeout(()=>x.scrollIntoView({block:'nearest',behavior:'smooth'}),30); }
+function rvStepper(root){
+  const it=()=>$$('.rv',root).filter(x=>!x.closest('.task'));
+  return {more:()=>it().some(x=>!x.classList.contains('show')),
+          next(){const x=it().find(x=>!x.classList.contains('show'));if(x){x.classList.add('show');nearScroll(x);}},
+          reset(){it().forEach(x=>x.classList.remove('show'));}};
+}
+function placeDown(){
+  const d=$('#down'); if(d.hidden)return;
+  const R=$('#dwrap').getBoundingClientRect(), M=$('#main').getBoundingClientRect(), w=d.offsetWidth, h=d.offsetHeight;
+  d.style.top=(R.top+(R.height-h)/2)+'px'; d.style.left=(M.left+M.width/2-w/2)+'px';
+}
+function updDown(){
+  const m=!!(ST[cur]&&ST[cur].more());
+  $('#down').hidden=!m; $('#dwrap').style.height=m?'3.6rem':'0';
+  if(m)placeDown();
+}
+function bump(){ updDown(); [120,450,800].forEach(t=>setTimeout(updDown,t)); }
+
+let left=0,tmr=null;
+function tmStart(){ clearInterval(tmr); left=DUR[cur]; paintTm(); tmr=setInterval(()=>{ if(left>0)left--; paintTm(); },1000); }
+function paintTm(){
+  $('#tmf').style.height=(DUR[cur]?100*left/DUR[cur]:0)+'%';
+  const m=Math.floor(left/60), s=String(left%60).padStart(2,'0');
+  $('#tm').title='Залишилось '+m+':'+s+' з '+fmtT(DUR[cur]);
+}
+function go(i){
+  cur=Math.max(0,Math.min(stages.length-1,i));
+  stages.forEach((s,k)=>s.classList.toggle('cur',k===cur));
+  $('#cnt').textContent=(cur+1)+' / '+stages.length;
+  $('#back').disabled=cur===0; $('#next').disabled=cur===stages.length-1;
+  if(ST[cur]&&ST[cur].enter)ST[cur].enter();
+  stages[cur].scrollTop=0; tmStart(); bump();
+}
+
+/* ---------- відповіді учнів ---------- */
+function wHTML(w){
+  if(!w||w.k==='none') return '';
+  if(w.k==='ch') return `<div class="xa ch">${w.opts.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}</div><div class="fb"></div>`;
+  const pre=`<span class="pre">${w.pre!==undefined?w.pre:'Відповідь:'}</span>`, post=w.post?`<span>${w.post}</span>`:'';
+  return `<div class="xa">${pre}<input class="in" data-p="v" inputmode="decimal" autocomplete="off">${post}<button class="btn sm chk">Перевірити</button></div><div class="fb"></div>`;
+}
+function check(w,box){
+  const g=p=>$(`[data-p="${p}"]`,box);
+  const raw=g('v').value.trim(); if(!raw)return {s:'empty'};
+  const v=ratParse(raw); if(!v)return {s:'bad',m:'Введіть число.'};
+  return eqR(v,w.ans)?{s:'ok'}:{s:'bad'};
+}
+function setFb(box,r,hint){
+  const fb=$('.fb',box); box.classList.remove('ok','bad','form'); if(!fb)return;
+  if(r.s==='ok'){box.classList.add('ok');fb.className='fb ok';fb.textContent='Правильно!';}
+  else if(r.s==='bad'){box.classList.add('bad');fb.className='fb no';fb.textContent=r.m?r.m:'Неправильно. '+(hint||'Спробуйте ще раз.');}
+  else {fb.className='fb';fb.textContent='';}
+}
+/* ---------- задача з відповіддю і покроковим розв'язанням ---------- */
+function taskHTML(t){
+  const steps=t.steps||[];
+  return `<div class="task${t.cls?' '+t.cls:''}"><div class="cond${t.cc?' c':''}">${t.cond}</div>${t.ask?`<div class="ask">${t.ask}</div>`:''}${wHTML(t.w)}${steps.length?`<div class="bar mid mt sstb"><button class="btn light sm sst">Показати кроки</button></div><div class="steps">${steps.map((s,j)=>`<div class="stp rv${j===steps.length-1?' fin':''}">${s}</div>`).join('')}</div>`:''}</div>`;
+}
+function mkTask(host,t,o={}){
+  host.innerHTML=taskHTML(t); const box=$('.task',host); let started=false;
+  const st=()=>$$('.steps .rv',box);
+  const c={t,box,
+    more:()=>started&&st().some(x=>!x.classList.contains('show')),
+    next(){const x=st().find(x=>!x.classList.contains('show')); if(x){x.classList.add('show');nearScroll(x);} if(started&&!c.more()){ if(o.onDone)o.onDone(c); } },
+    get done(){return started&&!c.more();}
+  };
+  const sb=$('.sst',box);
+  if(sb) sb.onclick=()=>{ started=true; $('.sstb',box).hidden=true; c.next(); bump(); };
+  const w=t.w;
+  if(w&&w.k==='ch'){
+    $$('.opt',box).forEach(b=>b.onclick=()=>{
+      if(c.solved||b.disabled)return;
+      if(+b.dataset.j===w.ok){ b.classList.add('good'); c.solved=true; setFb(box,{s:'ok'}); $$('.opt',box).forEach(x=>x.disabled=true); }
+      else { b.classList.add('bad'); b.disabled=true; setFb(box,{s:'bad',m:'Неправильно. '+(t.hint||'Спробуйте інший варіант.')}); }
+    });
+  } else if(w&&w.k!=='none'){
+    const run=()=>{ const r=check(w,box); setFb(box,r,t.hint); };
+    $('.chk',box).onclick=run;
+    $$('.in',box).forEach(i=>{ i.addEventListener('keydown',e=>{if(e.key==='Enter')run();}); i.addEventListener('input',()=>setFb(box,{s:'empty'})); });
+  }
+  return c;
+}
+/* етап із задачею, яку можна генерувати знову */
+function genStage(inner,o){
+  inner.innerHTML=`${o.h?`<h2>${o.h}</h2>`:''}<div class="bar mid"><button class="btn light sm newb">Нова задача ↻</button></div><div class="thost"></div>`;
+  const host=$('.thost',inner); let ctrl=null, first=true;
+  const paint=()=>{ const t=o.gen(first); first=false; ctrl=mkTask(host,t); bump(); };
+  $('.newb',inner).onclick=paint;
+  paint();
+  return {more:()=>ctrl.more(),next(){ctrl.next();},reset(){first=true;paint();}};
+}
+/* сторінка вправи підручника: пункти по черзі, кожен — покроково */
+function exStage(inner,ex){
+  const P=ex.parts, many=P.length>1;
+  inner.innerHTML=`<div class="exh"><b>${ex.lab||('№ '+ex.n+'.')}</b> ${ex.head||''}</div>
+    ${many?`<div class="pchips">${P.map((p,i)=>`<button class="pch" data-i="${i}">${p.chip||(i+1)+')'}</button>`).join('')}</div>`:''}
+    <div class="phost"></div><div class="bar mid mt nxp" hidden><button class="btn light sm nxpb"></button></div>`;
+  const host=$('.phost',inner), nx=$('.nxp',inner); let i=0, ctrl=null; const done=P.map(()=>false);
+  function show(k){
+    i=k; nx.hidden=true;
+    ctrl=mkTask(host,P[k].t(),{onDone(){ done[k]=true; paintChips(); if(k<P.length-1){ $('.nxpb',inner).textContent='Далі: '+(P[k+1].chip||(k+2)+')')+' →'; nx.hidden=false; } }});
+    paintChips(); bump();
+  }
+  function paintChips(){ $$('.pch',inner).forEach((b,j)=>{b.classList.toggle('on',j===i);b.classList.toggle('done',done[j]);}); }
+  $$('.pch',inner).forEach(b=>b.onclick=()=>show(+b.dataset.i));
+  $('.nxpb',inner).onclick=()=>show(i+1);
+  show(0);
+  return {more:()=>ctrl.more(),next(){ctrl.next();},
+    fwd(){ if(i<P.length-1){show(i+1);return true;} return false; },
+    prev(){ if(i>0){show(i-1);return true;} return false; },
+    enter(){ if(i!==0)show(0); },
+    reset(){ done.fill(false); show(0); }};
+}
+/* запитання з варіантами (по колу різні типи) */
+function quizStage(inner,o){
+  inner.innerHTML=`${o.h?`<h2>${o.h}</h2>`:''}<div class="bar mid"><button class="btn light sm newq">Нове запитання ↻</button></div><div class="qhost"></div>`;
+  const host=$('.qhost',inner); let k=0, q=null, solved=false, num=0;
+  function render(){
+    host.innerHTML=`<div class="c"><span class="qno">№ ${num}</span></div><div class="qt">${q.txt}</div><div class="opts ${q.cls||''}">${q.opts.map((x,j)=>`<button class="opt" data-j="${j}">${x.h}</button>`).join('')}</div><div class="qfb"></div>`;
+  }
+  host.onclick=e=>{
+    const b=e.target.closest('.opt'); if(!b||b.disabled||solved)return;
+    const x=q.opts[+b.dataset.j], fb=$('.qfb',host);
+    if(x.ok){ solved=true; b.classList.add('good'); fb.className='qfb ok'; fb.textContent='Правильно!'; }
+    else { b.classList.add('bad'); b.disabled=true; fb.className='qfb no'; fb.textContent='Неправильно. Спробуйте інший варіант.'; }
+  };
+  const fresh=()=>{ const T=o.types[k%o.types.length]; k++; num++; q=T(); q.opts=shuf(q.opts); solved=false; render(); };
+  $('.newq',inner).onclick=fresh; fresh();
+  return {more:()=>false,next(){},reset(){k=0;num=0;fresh();}};
+}
+/* підсумок + «Закінчіть речення» */
+function sumStage(inner,items,F){
+  inner.innerHTML=`<div class="pane pS"><h2>Підсумок уроку</h2><div class="sumbox">${items.map(x=>`<div class="sm1 rv">${x}</div>`).join('')}</div></div>
+    <div class="pane pC" hidden><h2>Закінчіть речення</h2><div class="fin2">${F.map(([a,b])=>`<div class="row"><div>${a}</div><div class="ed">${b}</div></div>`).join('')}</div></div>
+    <div class="bar mid mt"><button class="btn toChk">Перевірте себе ▶</button><button class="btn light toSum" hidden>Показати підсумок</button></div>`;
+  const pS=$('.pS',inner), pC=$('.pC',inner); let chk=false; const sst=rvStepper(pS);
+  $('.fin2',inner).onclick=e=>{const r=e.target.closest('.row');if(r)$('.ed',r).classList.add('show');};
+  function view(c){ chk=c; pS.hidden=c; pC.hidden=!c; $('.toChk',inner).hidden=c; $('.toSum',inner).hidden=!c; bump(); }
+  $('.toChk',inner).onclick=()=>view(true); $('.toSum',inner).onclick=()=>view(false);
+  return {more:()=>!chk&&sst.more(),next(){sst.next();},reset(){sst.reset();$$('.ed',inner).forEach(x=>x.classList.remove('show'));view(false);}};
+}
+/* світлофор */
+function lightStage(inner){
+  inner.innerHTML=`<h2>Як ви засвоїли тему?</h2><div class="tl">
+    <div class="tlrow"><button class="tlb g" data-c="g"><i></i><span>Усе зрозуміло</span><b>0</b></button><button class="tlb y" data-c="y"><i></i><span>Є запитання</span><b>0</b></button><button class="tlb r" data-c="r"><i></i><span>Потрібна допомога</span><b>0</b></button></div>
+    <div class="tlrow" style="align-items:center"><button class="btn" id="tlok">ОК</button><button class="btn light" id="tlreset">Скинути</button><div class="lamp" id="lamp"></div></div>
+    <div id="tlmsg"></div>
+    <div class="tlrow"><button class="btn" id="finish">Завершити урок</button><button class="btn light" id="restart">↻ Почати спочатку</button></div></div>`;
+  const cnt={g:0,y:0,r:0}, lamp=$('#lamp',inner), msg=$('#tlmsg',inner);
+  const MSG={g:'Чудово! Тема засвоєна.',y:'Є що уточнити — розберемо разом.',r:'Потрібна допомога — повернемося до теми.'};
+  $$('.tlb',inner).forEach(b=>b.onclick=()=>{const c=b.dataset.c;cnt[c]++;$('b',b).textContent=cnt[c];});
+  $('#tlok',inner).onclick=()=>{ const mx=Math.max(cnt.g,cnt.y,cnt.r); if(!mx)return; const w=cnt.r===mx?'r':(cnt.y===mx?'y':'g'); lamp.className='lamp '+w; msg.textContent=MSG[w]; };
+  function clr(){cnt.g=cnt.y=cnt.r=0;$$('.tlb b',inner).forEach(b=>b.textContent='0');lamp.className='lamp';msg.textContent='';}
+  $('#tlreset',inner).onclick=clr;
+  $('#finish',inner).onclick=()=>{fire();msg.textContent='Дякуємо за роботу на уроці!';};
+  $('#restart',inner).onclick=()=>{ ST.forEach(s=>s&&s.reset&&s.reset()); go(0); };
+  return {more:()=>false,next(){},reset:clr};
+}
+function fire(){
+  const cv=$('#conf'),cx=cv.getContext('2d');
+  cv.width=innerWidth;cv.height=innerHeight;
+  const cols=['#EA580C','#FDBA74','#C2410C','#1d6fd0','#43b978','#FED7AA'];
+  const parts=Array.from({length:130},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.4,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,s:6+Math.random()*8,c:cols[(Math.random()*cols.length)|0],r:Math.random()*6,vr:(Math.random()-.5)*.3}));
+  cancelAnimationFrame(fire.raf); let t=0;
+  (function loop(){
+    cx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6);cx.restore();});
+    if(++t<220)fire.raf=requestAnimationFrame(loop); else cx.clearRect(0,0,cv.width,cv.height);
+  })();
+}
+
+/* ---------- запуск уроку ---------- */
+function boot(L){
+  $$('.gem').forEach(b=>b.innerHTML=GEM);
+  $('#s0 .par').textContent=L.par; $('#s0 h1').textContent=L.title; document.title=L.title+'. '+L.par;
+  $('#mgoal').textContent=L.goal; $('#mcomp').textContent=L.comp;
+  const main=$('#main'), dw=$('#dwrap');
+  L.stages.forEach((s,i)=>{
+    const sec=document.createElement('section'); sec.className='stage'+(s.top?' top':''); sec.dataset.dur=s.dur; sec.dataset.name=s.name;
+    const inner=document.createElement('div'); inner.className='inner'; sec.appendChild(inner); main.insertBefore(sec,dw);
+  });
+  stages=$$('#main .stage'); DUR=stages.map(s=>+s.dataset.dur); NAMES=stages.map(s=>s.dataset.name);
+  L.stages.forEach((s,i)=>{ ST[i]=s.build($('.inner',stages[i]),stages[i])||rvStepper(stages[i]); });
+  stages.forEach(s=>s.addEventListener('scroll',()=>placeDown(),{passive:true}));
+  $('#down').onclick=()=>{ST[cur].next();bump();};
+  window.addEventListener('resize',()=>updDown());
+  $('#tm').onclick=tmStart;
+  $('#startBtn').onclick=()=>{ $('#s0').style.display='none'; $('#main').style.display='flex'; $('#nav').style.display='flex'; go(0); };
+  $('#back').onclick=()=>{ if(ST[cur]&&ST[cur].prev&&ST[cur].prev())return; go(cur-1); };
+  $('#next').onclick=()=>{ if(ST[cur]&&ST[cur].fwd&&ST[cur].fwd())return; go(cur+1); };
+  const mcl=$('#mcl');
+  mcl.innerHTML=NAMES.map((n,i)=>`<button class="li" data-i="${i}"><span>${n}</span><i>${fmtT(DUR[i])}</i></button>`).join('');
+  mcl.onclick=e=>{const b=e.target.closest('.li');if(!b)return;$('#mc').classList.remove('on');if($('#s0').style.display!=='none'){$('#startBtn').click();}go(+b.dataset.i);};
+  $$('.gem').forEach(b=>b.onclick=()=>$('#mc').classList.add('on'));
+  $('#mcx').onclick=()=>$('#mc').classList.remove('on');
+  $('#mc').onclick=e=>{if(e.target.id==='mc')$('#mc').classList.remove('on');};
+  window.__L={go,ST,stages,get cur(){return cur;}};
+}
+
+/* ===================== УРОК: § 21 ===================== */
+
+/* ---------- запитання для повторення на початку уроку ---------- */
+function propNums(max=9,kmax=7){ let p,q,k1,k2; do{p=rand(1,max);q=rand(1,max);}while(p===q||gcd(p,q)!==1); do{k1=rand(1,kmax);k2=rand(2,kmax+1);}while(k1===k2); return [p*k1,q*k1,p*k2,q*k2]; }
+const plainProp=(m,frm)=>frm?`${fr(m[0],m[1])} = ${fr(m[2],m[3])}`:`${m[0]} : ${m[1]} = ${m[2]} : ${m[3]}`;
+function uniqOpts(ans,cands,n=4){ const seen=new Set([String(ans.h)]), out=[ans]; for(const c of cands){ if(out.length>=n)break; if(!seen.has(String(c.h))){seen.add(String(c.h));out.push(c);} } return out; }
+function qtProp(){ const m=propNums(); return {txt:`Як називають рівність?<div class="big">${plainProp(m,Math.random()<.4)}</div>`,cls:'c3',opts:[{h:'пропорція',ok:1},{h:'відношення'},{h:'добуток'}]}; }
+function qtUnknown(){ let m; do{ m=propNums(5,3);}while(m.some(v=>v>24));
+  const pos=rand(0,3), ans=m[pos], sh=m.map((v,i)=>i===pos?X:v);
+  const cand=shuf([ans+1,ans-1,ans*2,ans+2,Math.max(1,ans-2),ans+3]).filter(v=>v>0).map(v=>({h:String(v)}));
+  return {txt:`Знайдіть невідомий член пропорції:<div class="big">${plainProp(sh,Math.random()<.4)}</div>`,opts:uniqOpts({h:String(ans),ok:1},cand)}; }
+function qtMain(){ return {txt:'Основна властивість пропорції:',cls:'long',opts:[
+  {h:'Добуток крайніх членів пропорції дорівнює добутку її середніх членів',ok:1},
+  {h:'Сума крайніх членів пропорції дорівнює сумі її середніх членів'},
+  {h:'Крайні члени пропорції дорівнюють її середнім членам'},
+  {h:'Добуток двох перших членів дорівнює добутку двох останніх'}]}; }
+function qtRatioVal(){ const b=rand(2,9), k=rand(2,9), a=b*k;
+  const cand=[{h:fr(1,k)},{h:String(k+1)},{h:String(k-1)},{h:String(a-b)},{h:String(k*2)}].filter(o=>o.h!=='0');
+  return {txt:`Знайдіть значення відношення<div class="big">${a} : ${b}</div>`,opts:uniqOpts({h:String(k),ok:1},cand)}; }
+function qtPart(){ const N0=pick([8,10,12,20,24,30]); const ds=[1,2,3,4,5,6].filter(d=>N0%d===0&&d<N0); const M=pick(ds);
+  const ans=frac(M,N0), cand=[{h:frac(N0,M)},{h:frac(M,N0+M)},{h:frac(M+1,N0)},{h:frac(M,N0-M)},{h:frac(M*2,N0+M)}];
+  return {txt:`Яку частину числа ${N0} становить число ${M}?`,opts:uniqOpts({h:ans,ok:1},cand)}; }
+function qtPct(){ let N0,M; do{ N0=pick([4,5,8,10,20,25,40,50]); M=rand(1,N0-1); }while((100*M)%N0!==0);
+  const p=100*M/N0; const cand=shuf([p*2,Math.round(p/2),100-p,p+10,p+5,Math.max(1,p-10)]).filter(v=>v>0&&v!==p).map(v=>({h:v+' %'}));
+  return {txt:`Скільки відсотків число ${M} становить від числа ${N0}?`,opts:uniqOpts({h:p+' %',ok:1},cand)}; }
+
+/* ---------- сторінки пояснення з перемикачами ---------- */
+/* ---------- пояснення за презентацією вчительки ---------- */
+const MINS=U('хвилину','хвилини','хвилин'), HRS=U('годину','години','годин'), DAYS=U('день','дні','днів'), WRK=U('столяр','столярі','столярів'), TRK=U('вантажівка','вантажівки','вантажівок');
+const two=a=>{ const x=pick(a); let y; do{y=pick(a);}while(y===x); return [x,y]; };
+const divs=(P,lo,hi,not)=>{ const r=[]; for(let d=lo;d<=hi;d++) if(P%d===0&&d!==not) r.push(d); return r; };
+/* пряма пропорційність: a1/a2 = b1/b2 */
+const GD=[
+  ()=>{ const k=pick([24,30,40,45,50,60,80,120,150]),[a,b]=two([2,3,4,5,6,8,10,12,15]); return {cond:`За ${a} кг цукерок заплатили ${N(k*a)} грн. Скільки коштують ${b} кг таких цукерок?`,h:['Кількість, кг','Вартість, грн'],a1:a,b1:k*a,a2:b,b2:null,unit:'грн'}; },
+  ()=>{ const v=pick([40,50,60,75,80,100]),[a,b]=two([2,3,4,5,6,8,10,12]); return {cond:`За ${a} ${MINS(a)} проїхали ${N(v*a)} м. Скільки хвилин потрібно, щоб проїхати ${N(v*b)} м з тією самою швидкістю?`,h:['Відстань, м','Час, хв'],a1:v*a,b1:a,a2:v*b,b2:null,unit:'хв'}; },
+  ()=>{ const k=pick([1.2,1.4,1.5]),[a,b]=two([10,20,30,40,50,60]); return {cond:`З ${a} кг борошна випікають ${N(r6(k*a))} кг хліба. Скільки борошна потрібно, щоб отримати ${N(r6(k*b))} кг хліба?`,h:['Борошно, кг','Хліб, кг'],a1:a,b1:r6(k*a),a2:null,b2:r6(k*b),unit:'кг'}; },
+  ()=>{ const v=pick([4,5,6,7,12]),[a,b]=two([2,3,4,5,6,8]); return {cond:`Турист пройшов ${v*a} км за ${a} ${HRS(a)}. За скільки годин турист подолає ${v*b} км з такою самою швидкістю?`,h:['Відстань, км','Час, год'],a1:v*a,b1:a,a2:v*b,b2:null,unit:'год'}; }
+];
+/* обернена пропорційність: a1/a2 = b2/b1 */
+const GI=[
+  ()=>{ let n,d,m; do{ n=pick([2,3,4,5,6,8,10]); d=pick([6,8,10,12,15,20,24,30]); const c=divs(n*d,2,30,n).filter(x=>n*d/x!==d); m=c.length?pick(c):0; }while(!m);
+    return {cond:`Замовлення на виготовлення меблів ${n} ${WRK(n)} виконали за ${d} ${DAYS(d)}. За скільки днів виконають це замовлення ${m} ${WRK(m)}, якщо продуктивність праці однакова?`,h:['Кількість, столярі','Кількість, дні'],a1:n,b1:d,a2:m,b2:null,unit:n=>DAYS(n)}; },
+  ()=>{ let n,d,m; do{ n=pick([2,3,4,5,6,8,10]); d=pick([3,4,5,6,8,10,12,15]); const c=divs(n*d,2,24,n).filter(x=>n*d/x!==d); m=c.length?pick(c):0; }while(!m);
+    return {cond:`${N(n)} ${TRK(n)} можуть перевезти вантаж за ${d} ${DAYS(d)}. За скільки днів перевезуть цей вантаж ${m} таких ${TRK(m)}?`,h:['Кількість, вантажівки','Кількість, дні'],a1:n,b1:d,a2:m,b2:null,unit:n=>DAYS(n)}; },
+  ()=>{ let v,t,w; do{ v=pick([10,15,20,30,40,50,60]); t=pick([6,8,10,12,15,20,24,30]); const c=divs(v*t,5,120,v).filter(x=>v*t/x!==t); w=c.length?pick(c):0; }while(!w);
+    return {cond:`Щоб проїхати певну відстань зі швидкістю ${v} км/год, потрібно ${t} ${MINS(t)}. Скільки хвилин потрібно, щоб проїхати цю відстань зі швидкістю ${w} км/год?`,h:['Швидкість, км/год','Час, хв'],a1:v,b1:t,a2:w,b2:null,unit:'хв'}; },
+  ()=>{ let t,v,t2; do{ t=pick([2,3,4,5,6,8]); v=pick([40,50,60,75,80,90]); const c=divs(v*t,1,12,t).filter(x=>v*t/x<=200); t2=c.length?pick(c):0; }while(!t2);
+    return {cond:`Автомобіль їхав ${t} ${HRS(t)} зі швидкістю ${v} км/год. Якою має бути швидкість, щоб цю відстань він подолав за ${t2} ${HRS(t2)}?`,h:['Швидкість, км/год','Час, год'],a1:v,b1:t,a2:null,b2:t2,unit:'км/год'}; }
+];
+/* четвірки з презентації вчительки */
+const PAIRS=[
+ {d:{kind:'d',v:'x',cond:'За 4 хвилини проїхали 200 м. Скільки хвилин потрібно, щоб проїхати 600 м з тією самою швидкістю?',h:['Відстань, м','Час, хв'],a1:200,b1:4,a2:600,b2:null,unit:'хв'},
+  i:{kind:'i',v:'y',cond:'Щоб проїхати певну відстань зі швидкістю 50 км/год, потрібно 8 хвилин. Скільки хвилин потрібно, щоб проїхати цю відстань, якщо швидкість буде 10 км/год?',h:['Швидкість, км/год','Час, хв'],a1:50,b1:8,a2:10,b2:null,unit:'хв'}},
+ {d:{kind:'d',v:'x',cond:'Скільки коштують 10 кг цукерок, якщо за 4 кг таких цукерок заплатили 128 грн?',h:['Кількість, кг','Вартість, грн'],a1:4,b1:128,a2:10,b2:null,unit:'грн'},
+  i:{kind:'i',v:'y',cond:'Замовлення на виготовлення меблів 3 столяри виконали за 12 днів. За скільки днів зможуть виконати це замовлення 6 столярів, якщо їх продуктивність праці буде однаковою?',h:['Кількість, столярі','Кількість, дні'],a1:3,b1:12,a2:6,b2:null,unit:'днів'}},
+ {d:{kind:'d',v:'x',cond:'При випіканні хліба з 1 кг житньої муки отримують 1,4 кг хліба. Скільки потрібно муки, щоб отримати 42 ц хліба?',note:'42 ц = 4200 кг',h:['Борошно, кг','Хліб, кг'],a1:1,b1:1.4,a2:null,b2:4200,unit:'кг'},
+  i:{kind:'i',v:'y',cond:'Червоний кенгуру рухався 3 год зі швидкістю 55 км/год. Якою має бути швидкість кенгуру, щоб цю відстань він зміг подолати за 2,5 год?',h:['Швидкість, км/год','Час, год'],a1:55,b1:3,a2:null,b2:2.5,unit:'км/год'}},
+ {d:{kind:'d',v:'x',cond:'Турист пройшов 20 км за 5 год. За скільки годин турист подолає відстань 28 км, рухаючись із такою самою швидкістю?',h:['Відстань, км','Час, год'],a1:20,b1:5,a2:28,b2:null,unit:'год'},
+  i:{kind:'i',v:'y',cond:'Вісім вантажівок можуть перевезти вантаж за 3 дні. За скільки днів зможуть перевезти вантаж 6 таких вантажівок?',h:['Кількість, вантажівки','Кількість, дні'],a1:8,b1:3,a2:6,b2:null,unit:'дні'}}
+];
+/* розрахунок і розмітка однієї задачі пари */
+function prepT(t){
+  const d=t.kind==='d'; let {a1,b1,a2,b2}=t; const uc=t.b2===null?1:0;
+  if(uc) b2=r6(d?b1*a2/a1:a1*b1/a2); else a2=r6(d?a1*b2/b1:a1*b1/b2);
+  const res=uc?b2:a2, V=t.v==='x'?X:Y;
+  /* стрілки: відома колонка змінилась, невідома — наслідок */
+  const kc=1-uc, v1=kc?b1:a1, v2=kc?b2:a2, up=v2>v1;
+  const word=[ '','' ]; word[kc]=(up?'↑ збільшили':'↓ зменшили'); word[uc]=((d?up:!up)?'↑ збільшиться':'↓ зменшиться');
+  const cell=(val,isU)=>isU?V:N(val);
+  const p=cell(a1,0), q=cell(a2,uc===0), r=d?cell(b1,0):cell(b2,uc===1), s=d?cell(b2,uc===1):cell(b1,0);
+  const prop=`${fr(p,q,'ko')} = ${fr(r,s,'kb')}`;
+  let A,B,C;
+  if(uc===0){ A=a1; B=d?b2:b1; C=d?b1:b2; }
+  else if(d){ A=a2; B=b1; C=a1; }
+  else { A=a1; B=b1; C=a2; }
+  const calc=`${V} = ${fr(N(A)+' · '+N(B),N(C))} = ${N(res)}`;
+  const unit=typeof t.unit==='function'?t.unit(res):t.unit;
+  return {d,a1,b1,a2,b2,uc,res,V,word,prop,calc,unit};
+}
+const taskCardHTML=(t,choice)=>{
+  const m=prepT(t), cl=m.d?'d':'i';
+  const w={k:'num',ans:toRat(m.res),pre:m.V+' =',post:m.unit}; m.w=w;
+  const row2=[m.uc===0?m.V:N(m.a2), m.uc===1?m.V:N(m.b2)];
+  const html=`<div class="pcard pone ${cl}"><div class="ptag">${choice?'?':(m.d?'пряма':'обернена')}</div>
+    <div class="pcond">${t.cond}${t.note?`<small>${t.note}</small>`:''}</div>
+    ${choice?`<div class="chs"><button class="opt" data-k="d">пряма пропорційність</button><button class="opt" data-k="i">обернена пропорційність</button></div><div class="qfb"></div>`:''}
+    <div class="gate"${choice?' hidden':''}>
+    <table class="tb pt"><tr><th class="c1">${t.h[0]}</th><th class="c2">${t.h[1]}</th>${m.d?'':'<th class="swh"></th>'}</tr>
+      <tr><td>${N(m.a1)}</td><td>${N(m.b1)}</td>${m.d?'':`<td class="sw swc rv" rowspan="2" data-s="1"><svg viewBox="0 0 56 76" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker></defs><path d="M6 12C56 2 56 74 10 64" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" marker-end="url(#ah)"/><path d="M12 52C34 52 34 24 12 24" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" marker-end="url(#ah)"/></svg></td>`}</tr>
+      <tr><td${m.uc===0?' class="q"':''}>${row2[0]}</td><td${m.uc===1?' class="q"':''}>${row2[1]}</td></tr>
+      <tr class="pwd rv" data-s="0"><td class="c1">${m.word[0]}</td><td class="c2">${m.word[1]}</td>${m.d?'':'<td class="swh"></td>'}</tr></table>
+    ${wHTML(w)}
+    <div class="bar mid mt sstb"><button class="btn light sm sst">Показати кроки</button></div>
+    <div class="pprop rv" data-s="1">${m.prop}</div>
+    <div class="pcalc rv" data-s="2">${m.calc}</div>
+    <div class="stp fin rv" data-s="3">Відповідь: ${N(m.res)} ${m.unit}</div></div></div>`;
+  return {html,w,m,hint:m.d?'Обидві величини змінюються в один бік. Складіть пропорцію.':'Величини змінюються в протилежні боки: друге відношення перевертаємо.'};
+};
+/* одна задача на сторінці: (вибір пряма/обернена) → відповідь x → кроки ↓ */
+function taskStage(inn,o){
+  inn.innerHTML=`<h2>${o.h}</h2>${o.gen?'<div class="bar mid"><button class="btn light sm newb">Нова задача ↻</button></div>':''}<div class="phost"></div>`;
+  const host=$('.phost',inn); let k=0, started=false, last='';
+  function render(){
+    let t=o.t; if(o.gen){ let g=0,kd; do{ kd=Math.random()<.5?'d':'i'; t=Object.assign({kind:kd,v:kd==='d'?'x':'y'},pick(kd==='d'?GD:GI)()); }while(t.cond===last&&++g<30); }
+    last=t.cond; k=0; started=false;
+    const C=taskCardHTML(t,!!o.choice); host.innerHTML=C.html;
+    const card=$('.pcard',host), gate=$('.gate',card);
+    const run=()=>setFb(card,check(C.w,card),C.hint);
+    $('.chk',card).onclick=run;
+    $$('.in',card).forEach(i=>{ i.addEventListener('keydown',e=>{if(e.key==='Enter')run();}); i.addEventListener('input',()=>setFb(card,{s:'empty'})); });
+    $('.sst',card).onclick=()=>{ started=true; $('.sstb',card).hidden=true; step(); bump(); };
+    if(o.choice){
+      const fb=$('.qfb',card); let done=false;
+      $$('.chs .opt',card).forEach(b=>b.onclick=()=>{
+        if(done||b.disabled)return;
+        if(b.dataset.k===(C.m.d?'d':'i')){ done=true; b.classList.add('good'); $$('.chs .opt',card).forEach(x=>x.disabled=true); fb.className='qfb ok'; fb.textContent='Правильно!'; $('.ptag',card).textContent=C.m.d?'пряма':'обернена'; gate.hidden=false; }
+        else { b.classList.add('bad'); b.disabled=true; fb.className='qfb no'; fb.textContent='Неправильно. Збільшіть одну величину: що станеться з іншою?'; }
+        bump();
+      });
+    }
+    bump();
+  }
+  function step(){ if(k>=4)return; const els=$$(`.rv[data-s="${k}"]`,host); els.forEach(e=>e.classList.add('show')); k++; nearScroll(els[els.length-1]); }
+  const nb=$('.newb',inn); if(nb) nb.onclick=render;
+  render();
+  return {more:()=>started&&k<4, next(){ step(); }, reset(){ render(); }};
+}
+
+/* ---------- вправи підручника (Мерзляк, 2023, § 21) ---------- */
+const OPT3=['пряма пропорційність','обернена пропорційність','ні пряма, ні обернена'];
+const t640=(txt,ok,steps)=>({t:()=>({cond:`<div class="c">${txt}</div>`,cc:true,w:{k:'ch',opts:OPT3,ok},hint:'Збільште першу величину в 2 рази й подивіться, що буде з другою.',steps:steps.concat([`Відповідь: ${OPT3[ok]}`])})});
+const EX640={n:640,head:'Укажіть, чи є залежність між наведеними величинами прямою пропорційністю, чи оберненою пропорційністю, чи не є ні прямою пропорційністю, ні оберненою пропорційністю:',parts:[
+  t640('довжина куска дроту і його маса',0,[`довжина ${K('× 2')} → маса ${S('× 2')}`]),
+  t640('вік людини та її зріст',2,[`вік ${K('× 2')} → зріст ${S('не × 2')}`]),
+  t640('кількість робітників, продуктивність праці яких однакова, і час спільного виконання ними роботи заданого об’єму',1,[`робітників ${K('× 2')} → час ${S(': 2')}`]),
+  t640('кількість робітників, продуктивність праці яких однакова, і об’єм роботи, виконаної ними за один і той самий час',0,[`робітників ${K('× 2')} → об’єм роботи ${S('× 2')}`]),
+  t640('довжина ребра куба та його об’єм',2,[`ребро ${K('× 2')} → об’єм ${S('× 8')}`]),
+  t640('маса однієї цукерки та кількість таких цукерок, що міститься в 1 кг',1,[`маса цукерки ${K('× 2')} → кількість цукерок ${S(': 2')}`]),
+  t640('кількість проданих кондуктором автобуса квитків і розмір зданої ним у касу виручки',0,[`квитків ${K('× 2')} → виручка ${S('× 2')}`])
+]};
+const OPT4=(a,b)=>[a,b,'не змінилося','змінилося на те саме число'];
+const EX641={n:641,head:'Значення однієї з двох прямо пропорційних величин збільшилося у 8 разів. Як змінилося значення другої величини?',parts:[
+  {t:()=>({cond:'',w:{k:'ch',opts:['збільшилося у 8 разів','зменшилося у 8 разів','не змінилося','збільшилося на 8'],ok:0},hint:'У прямій пропорційності друга величина змінюється так само.',
+    steps:[`перша величина ${K('× 8')}`,`друга величина ${S('× 8')}`,'Відповідь: збільшилося у 8 разів']})}]};
+const EX642={n:642,head:'Значення однієї з двох обернено пропорційних величин зменшилося в 4 рази. Як змінилося значення другої величини?',parts:[
+  {t:()=>({cond:'',w:{k:'ch',opts:['збільшилося в 4 рази','зменшилося в 4 рази','не змінилося','зменшилося на 4'],ok:0},hint:'В оберненій пропорційності друга величина змінюється навпаки.',
+    steps:[`перша величина ${K(': 4')}`,`друга величина ${S('× 4')}`,'Відповідь: збільшилося в 4 рази']})}]};
+const num=(cond,ans,post,steps,hint)=>({t:()=>({cond:`<div class="c">${cond}</div>`,cc:true,w:{k:'num',ans:toRat(ans),post},hint:hint||'Яка це залежність?',steps:steps.concat([`Відповідь: ${N(ans)} ${post}`])})});
+const EX643={n:643,head:'За деякий час поїзд пройшов 320 км. Яку відстань пройде поїзд за той самий час, якщо його швидкість:',parts:[
+  num('1) збільшити в 3 рази;',960,'км',[`швидкість ${K('× 3')} → відстань ${S('× 3')}`,'320 · 3 = 960'],'Швидкість і відстань прямо пропорційні.'),
+  num('2) зменшити в 4 рази?',80,'км',[`швидкість ${K(': 4')} → відстань ${S(': 4')}`,'320 : 4 = 80'],'Швидкість і відстань прямо пропорційні.')]};
+const EX644={n:644,head:'Площа прямокутника дорівнює 60 см². Якою стане його площа, якщо ширину залишити такою самою, а довжину:',parts:[
+  num('1) збільшити в 5 разів;',300,'см²',[`довжина ${K('× 5')} → площа ${S('× 5')}`,'60 · 5 = 300'],'Площа прямо пропорційна довжині.'),
+  num('2) зменшити у 12 разів?',5,'см²',[`довжина ${K(': 12')} → площа ${S(': 12')}`,'60 : 12 = 5'],'Площа прямо пропорційна довжині.')]};
+const EX645={n:645,head:'За кілька метрів тканини заплатили 240 грн. Скільки треба було б заплатити за таку саму тканину, якби її купили:',parts:[
+  num('1) у 6 разів менше;',40,'грн',[`довжина ${K(': 6')} → вартість ${S(': 6')}`,'240 : 6 = 40'],'Вартість прямо пропорційна кількості метрів.'),
+  num('2) у 2 рази більше?',480,'грн',[`довжина ${K('× 2')} → вартість ${S('× 2')}`,'240 · 2 = 480'],'Вартість прямо пропорційна кількості метрів.')]};
+const EX646={n:646,head:'Двоє робітників виготовили за деякий час 24 деталі. Дайте відповіді на поставлені запитання, вважаючи, що продуктивність праці всіх робітників однакова.',parts:[
+  Object.assign(num('1) Скільком робітникам треба працювати, щоб за той самий час виготовити 48 деталей?',4,'робітники',['48 : 24 = 2','2 · 2 = 4'],'За той самий час: більше деталей — більше робітників.'),{chip:'1) 48 деталей'}),
+  Object.assign(num('1) Скільком робітникам треба працювати, щоб за той самий час виготовити 120 деталей?',10,'робітників',['120 : 24 = 5','2 · 5 = 10'],'За той самий час: більше деталей — більше робітників.'),{chip:'1) 120 деталей'}),
+  Object.assign(num('2) Скільки деталей виготовлять ці двоє робітників за час, у 3 рази більший?',72,'деталі',[`час ${K('× 3')} → деталей ${S('× 3')}`,'24 · 3 = 72'],'Ті самі робітники: більше часу — більше деталей.'),{chip:'2) час у 3 рази більший'}),
+  Object.assign(num('2) Скільки деталей виготовлять ці двоє робітників за час, у 4 рази менший?',6,'деталей',[`час ${K(': 4')} → деталей ${S(': 4')}`,'24 : 4 = 6'],'Ті самі робітники: менше часу — менше деталей.'),{chip:'2) час у 4 рази менший'})]};
+const OPTD=['прямо пропорційні','не є прямо пропорційними'];
+const t647=(x,y,yes,steps,ans)=>({t:()=>({cond:`<div class="tbw">${tb([['x'].concat(x),['y'].concat(y)])}</div>`,w:{k:'ch',opts:OPTD,ok:yes?0:1},hint:'Знайдіть відношення y : x для кожної пари значень.',steps:steps.concat([ans])})});
+const EX647={n:647,head:'У таблиці наведено відповідні значення величин x і y. Установіть, чи є ці величини прямо пропорційними.',parts:[
+  t647([2,6,7,9],[6,18,21,27],true,['6 : 2 = 3','18 : 6 = 3','21 : 7 = 3','27 : 9 = 3'],'Відповідь: прямо пропорційні'),
+  t647(['0,4','1,6','2,3','3,1'],['0,8','3,6','4,6','6,2'],false,['0,8 : 0,4 = 2','3,6 : 1,6 = 2,25','2 ≠ 2,25'],'Відповідь: не є прямо пропорційними'),
+  t647(['1,2','2,4',6,9],[1,2,5,6],false,[`1 : 1,2 = ${fr(5,6)}`,`2 : 2,4 = ${fr(5,6)}`,`5 : 6 = ${fr(5,6)}`,`6 : 9 = ${fr(2,3)}`,`${fr(5,6)} ≠ ${fr(2,3)}`],'Відповідь: не є прямо пропорційними'),
+  t647([1,fr(3,4),fr(5,8),fr(9,16)],[fr(2,3),fr(1,2),fr(5,12),fr(3,8)],true,[`${fr(2,3)} : 1 = ${fr(2,3)}`,`${fr(1,2)} : ${fr(3,4)} = ${fr(1,2)} · ${fr(4,3)} = ${fr(2,3)}`,`${fr(5,12)} : ${fr(5,8)} = ${fr(5,12)} · ${fr(8,5)} = ${fr(2,3)}`,`${fr(3,8)} : ${fr(9,16)} = ${fr(3,8)} · ${fr(16,9)} = ${fr(2,3)}`],'Відповідь: прямо пропорційні')
+]};
+
+/* ===================== збірка уроку ===================== */
+boot({par:'§ 21 · Урок 1', title:'Пряма та обернена пропорційні залежності',
+  goal:'Ознайомитися з прямою та оберненою пропорційними залежностями, їхніми означеннями й властивостями; вчитися розрізняти ці залежності, заповнювати таблиці та розв’язувати прості задачі на пряму й обернену пропорційність.',
+  comp:'Математична компетентність; уміння вчитися впродовж життя; інформаційно-комунікаційна компетентність (робота з таблицями).',
+  stages:[
+    {name:'Запитання',dur:120,build:inn=>quizStage(inn,{types:[qtUnknown,qtPart,qtPct,qtRatioVal,qtProp,qtPct,qtMain,qtPart]})},
+    {name:'Більше товару — більша вартість',dur:60,build:inn=>{ inn.innerHTML=`<h2>Купуємо цукерки</h2>
+      <div class="cmp2"><div class="sc"><span class="ico">🍬</span>${K('1 кг')}<br>вартість: <span class="big">120 грн</span></div>
+      <div class="sc rv"><span class="ico">🍬🍬🍬</span>${K('3 кг')}<br>вартість: <span class="big">360 грн</span></div></div>
+      <div class="note"><b>А якщо ${K('3 кілограми')}?</b></div>
+      <div class="note rv">Що ${K('більшу')} кількість товару купують, то ${S('більшою')} буде його вартість.</div>`; return rvStepper(inn); }},
+    {name:'Сторона квадрата і периметр',dur:75,build:inn=>{
+      const sq=a=>`<div class="sqc"><div class="sq" style="width:calc(var(--u)*${a});height:calc(var(--u)*${a})"></div>${K(a+' см')}<br>${S('P = '+4*a+' см')}</div>`;
+      inn.innerHTML=`<h2>Квадрати</h2><div class="sqs"><div>${sq(2)}</div><div class="rv">${sq(3)}</div><div class="rv">${sq(4)}</div></div>
+      <div class="note rv">Збільшили ${K('сторону')} квадрата — збільшується ${S('периметр')} квадрата.</div>`; return rvStepper(inn); }},
+    {name:'Швидкість і час',dur:60,build:inn=>{ inn.innerHTML=`<h2>Скільки часу потрібно?</h2>
+      <div class="note">Коли часу обмаль, ви збільшуєте ${K('швидкість')} свого руху, щоб зменшити ${S('час')}, за який дістанетеся до місця призначення.</div>
+      <div class="cmp2"><div class="sc rv"><span class="ico">🚶‍♀️</span>Пішки<br><span class="big">${S('30 хв')}</span></div>
+      <div class="sc rv"><span class="ico">🛴</span>На самокаті<br><span class="big">${S('17 хв')}</span></div></div>
+      <div class="note rv">Збільшили ${K('швидкість')} — зменшився ${S('час')}.</div>`; return rvStepper(inn); }},
+    {name:'Вантажівки і час',dur:75,build:inn=>{ inn.innerHTML=`<h2>Перевезення вантажу</h2>
+      <div class="sc"><span class="ico">🚚🚚🚚</span>Весь вантаж ${K('3 вантажівки')} перевезли за ${S('10 годин')}.</div>
+      <div class="sc rv"><span class="ico">🚚🚚🚚🚚🚚🚚</span>${K('6 таких вантажівок')} перевезуть цей вантаж за ${S('5 годин')}.</div>
+      <div class="note rv">Збільшилася ${K('кількість вантажівок')} — зменшився ${S('час')} на перевезення.</div>`; return rvStepper(inn); }},
+    {name:'Пряма пропорційна залежність',dur:75,top:true,build:inn=>{ inn.innerHTML=`<h2>Пропорційна залежність</h2>
+      <div class="pcard pone d"><div class="ptag">пряма</div><div class="pdef" style="font-size:1.5rem">Дві величини називають <b>прямо пропорційними</b>, якщо при ${K('збільшенні (зменшенні)')} однієї з них у кілька разів інша ${S('збільшується (зменшується)')} у стільки ж разів.</div>
+        <div class="pex big"><div class="rv">🍬 кількість цукерок ↑ — вартість ↑</div><div class="rv">□ сторона квадрата ↑ — периметр ↑</div></div></div>`; return rvStepper(inn); }},
+    {name:'Обернена пропорційна залежність',dur:75,top:true,build:inn=>{ inn.innerHTML=`<h2>Пропорційна залежність</h2>
+      <div class="pcard pone i"><div class="ptag">обернена</div><div class="pdef" style="font-size:1.5rem">Дві величини називають <b>обернено пропорційними</b>, якщо при ${K('збільшенні (зменшенні)')} однієї з них у кілька разів інша ${S('зменшується (збільшується)')} у стільки ж разів.</div>
+        <div class="pex big"><div class="rv">🛴 швидкість ↑ — час ↓</div><div class="rv">🚚 кількість вантажівок ↑ — час ↓</div></div></div>`; return rvStepper(inn); }},
+    {name:'Задача на пряму пропорційність',dur:100,top:true,build:inn=>taskStage(inn,{h:'Пропорційна залежність',t:PAIRS[0].d})},
+    {name:'Задача на обернену пропорційність',dur:100,top:true,build:inn=>taskStage(inn,{h:'Пропорційна залежність',t:PAIRS[0].i})},
+    {name:'Властивості пропорційних величин',dur:90,top:true,build:inn=>{ inn.innerHTML=`<h2>Властивості</h2>
+      <div class="pair"><div class="pcard d"><div class="ptag">пряма</div><table class="tb pt"><tr><th class="c1">Відстань, м</th><th class="c2">Час, хв</th></tr><tr><td>200</td><td>4</td></tr><tr><td>600</td><td>12</td></tr></table>
+        <div class="rule rv" style="font-size:1.25rem;margin-top:.5rem">Якщо дві змінні величини прямо пропорційні, то <b>відношення</b> відповідних значень цих величин дорівнює одному й тому самому, сталому для цих величин, числу.</div>
+        <div class="pex2 rv">200 : 4 = <b>50</b><br>600 : 12 = <b>50</b></div></div>
+      <div class="pcard i"><div class="ptag">обернена</div><table class="tb pt"><tr><th class="c1">Швидкість, км/год</th><th class="c2">Час, хв</th></tr><tr><td>50</td><td>8</td></tr><tr><td>10</td><td>40</td></tr></table>
+        <div class="rule rv" style="font-size:1.25rem;margin-top:.5rem">Якщо дві змінні величини обернено пропорційні, то <b>добуток</b> відповідних значень цих величин дорівнює одному й тому самому для даних величин числу.</div>
+        <div class="pex2 rv">50 · 8 = <b>400</b><br>10 · 40 = <b>400</b></div></div></div>`; return rvStepper(inn); }},
+    {name:'Задача: Цукерки',dur:75,top:true,build:inn=>taskStage(inn,{h:'Пряма чи обернена?',choice:1,t:PAIRS[1].d})},
+    {name:'Задача: Столярі',dur:75,top:true,build:inn=>taskStage(inn,{h:'Пряма чи обернена?',choice:1,t:PAIRS[1].i})},
+    {name:'Задача: Хліб',dur:75,top:true,build:inn=>taskStage(inn,{h:'Пряма чи обернена?',choice:1,t:PAIRS[2].d})},
+    {name:'Задача: Кенгуру',dur:75,top:true,build:inn=>taskStage(inn,{h:'Пряма чи обернена?',choice:1,t:PAIRS[2].i})},
+    {name:'Задача: Турист',dur:75,top:true,build:inn=>taskStage(inn,{h:'Пряма чи обернена?',choice:1,t:PAIRS[3].d})},
+    {name:'Задача: Вантажівки',dur:75,top:true,build:inn=>taskStage(inn,{h:'Пряма чи обернена?',choice:1,t:PAIRS[3].i})},
+    {name:'Нові задачі',dur:100,top:true,build:inn=>taskStage(inn,{h:'Пряма чи обернена?',choice:1,gen:true})},
+    {name:'№ 640',dur:240,top:true,build:inn=>exStage(inn,EX640)},
+    {name:'№ 641',dur:90,top:true,build:inn=>exStage(inn,EX641)},
+    {name:'№ 642',dur:90,top:true,build:inn=>exStage(inn,EX642)},
+    {name:'№ 643',dur:120,top:true,build:inn=>exStage(inn,EX643)},
+    {name:'№ 644',dur:120,top:true,build:inn=>exStage(inn,EX644)},
+    {name:'№ 645',dur:120,top:true,build:inn=>exStage(inn,EX645)},
+    {name:'№ 646',dur:150,top:true,build:inn=>exStage(inn,EX646)},
+    {name:'№ 647',dur:210,top:true,build:inn=>exStage(inn,EX647)},
+    {name:'Підсумок уроку',dur:120,build:inn=>sumStage(inn,[
+      `<b>Пряма пропорційність:</b> ${K('↑ збільшили')} → ${S('↑ збільшиться')} (в один бік). Пропорція: ${fr('200','600','ko')} = ${fr('4',X,'kb')}`,
+      `<b>Обернена пропорційність:</b> ${K('↓ зменшили')} → ${S('↑ збільшиться')} (у протилежні боки). Друге відношення перевертаємо: ${fr('50','10','ko')} = ${fr(Y,'8','kb')}`,
+      `<b>Властивості:</b> у прямій пропорційності стале <b>відношення</b> (200 : 4 = 600 : 12), в оберненій — сталий <b>добуток</b> (50 · 8 = 10 · 40)`],
+      [['Дві змінні величини називають прямо пропорційними, якщо при збільшенні однієї з них у кілька разів …','інша збільшується у стільки ж разів'],
+       ['Відношення відповідних значень прямо пропорційних величин …','дорівнює одному й тому самому (сталому) числу'],
+       ['Дві змінні величини називають обернено пропорційними, якщо при збільшенні однієї з них у кілька разів …','друга зменшується у стільки ж разів'],
+       ['Добуток відповідних значень обернено пропорційних величин …','дорівнює одному й тому самому числу']])},
+    {name:'Рефлексія «Світлофор»',dur:60,build:lightStage}
+  ]});
+</script>
+<!-- ===================== ПАНЕЛЬКА-ОЛІВЕЦЬ v2 (початок) ===================== -->
+<style>
+#pm-ink{position:fixed;left:0;top:0;z-index:2147483200;pointer-events:none;touch-action:none;-webkit-user-select:none;user-select:none}
+#pm-ink.on{pointer-events:auto;cursor:crosshair}
+#pm-paper{position:absolute;left:0;top:0;width:0;height:0;overflow:visible;z-index:2147483100}
+.pm-sheet{position:absolute;background:#fff;border:1px solid #c9c9c9;box-shadow:0 2px 10px rgba(0,0,0,.2);box-sizing:border-box}
+.pm-sheet.grid{background-image:linear-gradient(#cfe0f3 1px,transparent 1px),linear-gradient(90deg,#cfe0f3 1px,transparent 1px);background-size:24px 24px}
+.pm-sheet.pm-prev{border:2px dashed #f08a00;background-color:rgba(255,255,255,.85)}
+
+/* місце під панельку забираємо в уроку, а не перекриваємо ним */
+html.pm-dock-r{padding-right:var(--pm-w,26px)!important;box-sizing:border-box!important}
+html.pm-dock-l{padding-left:var(--pm-w,26px)!important;box-sizing:border-box!important}
+
+#pm-panel,#pm-fab{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation;box-sizing:border-box}
+#pm-panel *{box-sizing:border-box}
+#pm-panel[hidden],#pm-fab[hidden]{display:none!important}
+#pm-panel{position:fixed;right:4px;top:50%;transform:translateY(-50%);z-index:2147483600;width:42px;max-height:calc(100vh - 10px);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
+  display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;
+  background:#e3e7ee;border:1px solid #aeb7c4;border-radius:14px;box-shadow:0 2px 12px rgba(40,50,70,.22)}
+#pm-panel::-webkit-scrollbar{display:none}
+#pm-panel.pm-left{right:auto;left:4px}
+.pm-b{flex:none;width:32px;height:32px;padding:0;border:0;border-radius:9px;background:transparent;color:#465162;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pm-b svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.pm-b:hover{background:#d3d9e3}
+.pm-b:active{transform:scale(.93)}
+.pm-b.on{background:#c5cedb;color:#26303f;box-shadow:inset 0 0 0 1px #8f9db2}
+#pm-panel.pm-left [data-a="hide"] svg{transform:scaleX(-1)}
+.pm-sep{flex:none;width:18px;height:1px;margin:3px 0;background:#bcc4d0}
+.pm-colors{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:3px 0}
+.pm-c{width:15px;height:15px;padding:0;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #9aa4b3;cursor:pointer}
+.pm-c.on{box-shadow:0 0 0 2px #3b4452}
+
+#pm-fab{position:fixed;right:0;top:50%;margin-top:-26px;z-index:2147483600;width:20px;height:52px;padding:0;
+  display:flex;align-items:center;justify-content:center;color:#465162;cursor:pointer;
+  background:#e3e7ee;border:1px solid #aeb7c4;border-right:0;border-radius:12px 0 0 12px;box-shadow:0 2px 8px rgba(40,50,70,.2)}
+#pm-fab.pm-left{right:auto;left:0;border:1px solid #aeb7c4;border-left:0;border-radius:0 12px 12px 0}
+#pm-fab svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+
+/* низький екран: кнопки стають у дві колонки */
+@media (max-height:600px){
+  #pm-panel{width:78px;flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:center;gap:2px 2px}
+  .pm-sep{display:none}
+  .pm-colors{width:100%;grid-template-columns:repeat(4,auto);justify-content:center;gap:4px;padding:4px 0}
+  .pm-c{width:14px;height:14px}
+}
+</style>
+
+<canvas id="pm-ink"></canvas>
+<div id="pm-paper"></div>
+
+<button id="pm-fab" type="button" title="Відкрити панельку для письма"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"/><path d="M14 7l3 3"/></svg></button>
+
+<div id="pm-panel" hidden>
+  <button type="button" class="pm-b" data-a="cursor" title="Керувати уроком (не писати)"><svg viewBox="0 0 24 24"><path d="M5.5 3.5l6.2 16 2.4-6.6 6.6-2.4z"/></svg></button>
+  <button type="button" class="pm-b" data-a="pen" title="Писати"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"/><path d="M14 7l3 3"/></svg></button>
+  <button type="button" class="pm-b" data-a="eraser" title="Гумка"><svg viewBox="0 0 24 24"><path d="M15.6 4.6l3.8 3.8a1.8 1.8 0 010 2.5L11.2 19H7.6l-3-3a1.8 1.8 0 010-2.5l8.5-8.9a1.8 1.8 0 012.5 0z"/><path d="M8.8 10.8l5.4 5.4"/><path d="M11.5 19H20"/></svg></button>
+  <div class="pm-sep"></div>
+  <div class="pm-colors">
+    <button type="button" class="pm-c" data-a="color" data-c="#e53935" style="background:#e53935" title="Червоний"></button>
+    <button type="button" class="pm-c" data-a="color" data-c="#1e5fd6" style="background:#1e5fd6" title="Синій"></button>
+    <button type="button" class="pm-c" data-a="color" data-c="#222222" style="background:#222" title="Чорний"></button>
+    <button type="button" class="pm-c" data-a="color" data-c="#1f9d55" style="background:#1f9d55" title="Зелений"></button>
+  </div>
+  <button type="button" class="pm-b" data-a="width" title="Тонка / товста лінія"><svg viewBox="0 0 24 24"><path d="M4 8h16" style="stroke-width:1.1"/><path d="M4 15.5h16" style="stroke-width:3.4"/></svg></button>
+  <button type="button" class="pm-b" data-a="smart" title="Рівні фігури: трикутник, коло, пряма"><svg viewBox="0 0 24 24"><path d="M3.5 19.5l6-12 6 12z"/><circle cx="17" cy="8" r="3.4"/></svg></button>
+  <div class="pm-sep"></div>
+  <button type="button" class="pm-b" data-a="paper" title="Виділити прямокутник білим"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="13" rx="2" stroke-dasharray="3 2.6"/></svg></button>
+  <button type="button" class="pm-b" data-a="board" title="Закрити весь екран білим"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2" style="fill:currentColor;fill-opacity:.14"/></svg></button>
+  <button type="button" class="pm-b" data-a="grid" title="Клітинка: відкриває білу дошку в клітинку, а якщо біле поле вже є, вмикає й вимикає клітинку на ньому"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></svg></button>
+  <button type="button" class="pm-b" data-a="rmpaper" title="Прибрати біле, залишити написане"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="13" rx="2"/><path d="M4.5 19L19.5 5"/></svg></button>
+  <div class="pm-sep"></div>
+  <button type="button" class="pm-b" data-a="undo" title="Скасувати останнє"><svg viewBox="0 0 24 24"><path d="M9 8h6a5 5 0 010 10H8"/><path d="M12 4.5L8.5 8 12 11.5"/></svg></button>
+  <button type="button" class="pm-b" data-a="clear" title="Стерти все написане і біле"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7"/><path d="M10.5 11v5.5M13.5 11v5.5"/></svg></button>
+  <div class="pm-sep"></div>
+  <button type="button" class="pm-b" data-a="side" title="Перемістити на інший бік"><svg viewBox="0 0 24 24"><path d="M5 8h14M15.2 4.6L19 8l-3.8 3.4"/><path d="M19 16H5M8.8 12.6L5 16l3.8 3.4"/></svg></button>
+  <button type="button" class="pm-b" data-a="hide" title="Сховати панельку"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+
+<script>
+(function(){
+  if (window.__pmLoaded) return; window.__pmLoaded = true;
+
+  var ink = document.getElementById('pm-ink'), ctx = ink.getContext('2d');
+  var panel = document.getElementById('pm-panel'), fab = document.getElementById('pm-fab');
+  var layer = document.getElementById('pm-paper');
+  document.documentElement.appendChild(layer);   // біле поле лежить у координатах сторінки і гортається разом з нею
+
+  var st = { tool: null, color: '#e53935', thick: false, smart: true, grid: false };
+  var strokes = [], sheets = [], hist = [], cur = null, penSeen = false, dpr = 1, sheetSeq = 0;
+
+  /* ---------- розмір і перемальовування ---------- */
+  function sx(){ return window.pageXOffset || 0; }
+  function sy(){ return window.pageYOffset || 0; }
+  function size(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = window.innerWidth, h = window.innerHeight;
+    ink.style.width = w + 'px'; ink.style.height = h + 'px';
+    ink.width = Math.round(w * dpr); ink.height = Math.round(h * dpr);
+    redraw();
+  }
+  function setup(){ ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function drawStroke(s){
+    var p = s.p, ox = -sx(), oy = -sy(), i;
+    ctx.save();
+    ctx.globalCompositeOperation = s.e ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = s.e ? '#000' : s.c; ctx.fillStyle = s.e ? '#000' : s.c;
+    ctx.lineWidth = s.w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (p.length === 1){
+      ctx.beginPath(); ctx.arc(p[0][0] + ox, p[0][1] + oy, s.w / 2, 0, 7); ctx.fill();
+    } else {
+      ctx.beginPath(); ctx.moveTo(p[0][0] + ox, p[0][1] + oy);
+      if (s.raw === false || p.length < 3){
+        for (i = 1; i < p.length; i++) ctx.lineTo(p[i][0] + ox, p[i][1] + oy);
+      } else {
+        for (i = 1; i < p.length - 1; i++){
+          var mx = (p[i][0] + p[i+1][0]) / 2 + ox, my = (p[i][1] + p[i+1][1]) / 2 + oy;
+          ctx.quadraticCurveTo(p[i][0] + ox, p[i][1] + oy, mx, my);
+        }
+        ctx.lineTo(p[p.length-1][0] + ox, p[p.length-1][1] + oy);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // напис, зроблений ДО білого поля, ховається під ним
+  function clipUnderSheets(s){
+    var W = ink.width / dpr, H = ink.height / dpr;
+    for (var k = 0; k < sheets.length; k++){
+      var sh = sheets[k];
+      if (!sh._r || sh._seq <= s.seq) continue;
+      ctx.beginPath(); ctx.rect(0, 0, W, H);
+      ctx.rect(sh._r.x - sx(), sh._r.y - sy(), sh._r.w, sh._r.h);
+      ctx.clip('evenodd');
+    }
+  }
+  function redraw(){
+    setup(); ctx.clearRect(0, 0, ink.width / dpr, ink.height / dpr);
+    for (var i = 0; i < strokes.length; i++){
+      ctx.save(); clipUnderSheets(strokes[i]); drawStroke(strokes[i]); ctx.restore();
+    }
+  }
+  function seg(s, a, b){
+    ctx.save();
+    ctx.globalCompositeOperation = s.e ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = s.e ? '#000' : s.c; ctx.lineWidth = s.w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(a[0] - sx(), a[1] - sy()); ctx.lineTo(b[0] - sx(), b[1] - sy()); ctx.stroke();
+    ctx.restore();
+  }
+  var raf = 0;
+  window.addEventListener('scroll', function(){ if (!raf) raf = requestAnimationFrame(function(){ raf = 0; redraw(); }); }, { passive: true });
+  window.addEventListener('resize', size);
+
+  /* ---------- рівні фігури ---------- */
+  function dist(a, b){ return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+  function perp(p, a, b){
+    var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy);
+    if (!l) return dist(p, a);
+    return Math.abs(dx * (a[1] - p[1]) - dy * (a[0] - p[0])) / l;
+  }
+  function rdp(P, eps){
+    if (P.length < 3) return P.slice();
+    var d = 0, idx = 0, A = P[0], B = P[P.length - 1];
+    for (var i = 1; i < P.length - 1; i++){ var dd = perp(P[i], A, B); if (dd > d){ d = dd; idx = i; } }
+    if (d > eps){ var l = rdp(P.slice(0, idx + 1), eps), r = rdp(P.slice(idx), eps); return l.slice(0, -1).concat(r); }
+    return [A, B];
+  }
+  function resample(P, n){
+    var L = 0, i; for (i = 1; i < P.length; i++) L += dist(P[i-1], P[i]);
+    var step = L / (n - 1), out = [[P[0][0], P[0][1]]], acc = 0, prev = P[0];
+    for (i = 1; i < P.length; i++){
+      var cu = P[i], d = dist(prev, cu);
+      while (d > 0 && acc + d >= step){
+        var t = (step - acc) / d, q = [prev[0] + (cu[0] - prev[0]) * t, prev[1] + (cu[1] - prev[1]) * t];
+        out.push(q); prev = q; d = dist(prev, cu); acc = 0;
+      }
+      acc += d; prev = cu;
+    }
+    if (out.length < n) out.push([P[P.length-1][0], P[P.length-1][1]]);
+    return out;
+  }
+  function recognize(P){
+    var n = P.length, i;
+    if (n < 8) return null;
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, L = 0;
+    for (i = 0; i < n; i++){
+      x0 = Math.min(x0, P[i][0]); x1 = Math.max(x1, P[i][0]); y0 = Math.min(y0, P[i][1]); y1 = Math.max(y1, P[i][1]);
+      if (i) L += dist(P[i-1], P[i]);
+    }
+    var w = x1 - x0, h = y1 - y0, diag = Math.hypot(w, h);
+    if (diag < 80) return null;                       // дрібне (цифри, літери) не чіпаємо
+    var a = P[0], b = P[n-1], d = dist(a, b);
+
+    // пряма лінія
+    var dev = 0; for (i = 1; i < n - 1; i++) dev = Math.max(dev, perp(P[i], a, b));
+    if (d > 80 && d > 0.88 * L && dev < 0.07 * d){
+      var A = [a[0], a[1]], B = [b[0], b[1]];
+      if (Math.abs(B[1] - A[1]) < 0.1 * d){ var m = (A[1] + B[1]) / 2; A[1] = B[1] = m; }
+      else if (Math.abs(B[0] - A[0]) < 0.1 * d){ var m2 = (A[0] + B[0]) / 2; A[0] = B[0] = m2; }
+      return [A, B];
+    }
+    // далі тільки замкнені фігури
+    if (d > 0.3 * L || L < diag * 1.6) return null;
+    if (Math.min(w, h) < 0.18 * Math.max(w, h)) return null;
+
+    // коло / еліпс
+    var R = resample(P, 96), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = w / 2, ry = h / 2, sum = 0, sum2 = 0;
+    for (i = 0; i < R.length; i++){
+      var r = Math.hypot((R[i][0] - cx) / rx, (R[i][1] - cy) / ry); sum += r; sum2 += r * r;
+    }
+    var mean = sum / R.length, sd = Math.sqrt(Math.max(0, sum2 / R.length - mean * mean));
+    if (sd < 0.09 && Math.abs(mean - 1) < 0.1){
+      if (Math.abs(w - h) < 0.18 * Math.max(w, h)){ rx = ry = (w + h) / 4; }
+      var out = [];
+      for (i = 0; i <= 72; i++){ var ang = i / 72 * 2 * Math.PI; out.push([cx + rx * Math.cos(ang), cy + ry * Math.sin(ang)]); }
+      return out;
+    }
+
+    // багатокутник (3–6 кутів)
+    var k = 0, md = -1;
+    for (i = 1; i < R.length; i++){ var dd = dist(R[i], R[0]); if (dd > md){ md = dd; k = i; } }
+    var eps = Math.max(7, 0.05 * diag);
+    var p1 = rdp(R.slice(0, k + 1), eps), p2 = rdp(R.slice(k).concat([R[0]]), eps);
+    var V = p1.concat(p2.slice(1, -1));
+    var changed = true;
+    while (changed && V.length > 3){
+      changed = false;
+      for (i = 0; i < V.length; i++){
+        var pv = V[(i + V.length - 1) % V.length], c = V[i], q = V[(i + 1) % V.length];
+        var a1 = Math.atan2(c[1] - pv[1], c[0] - pv[0]), a2 = Math.atan2(q[1] - c[1], q[0] - c[0]);
+        var t = Math.abs(a2 - a1); if (t > Math.PI) t = 2 * Math.PI - t;
+        if (t < 0.38 || dist(c, pv) < 0.08 * diag){ V.splice(i, 1); changed = true; break; }
+      }
+    }
+    if (V.length < 3 || V.length > 6) return null;
+    // тільки опуклі
+    var sign = 0;
+    for (i = 0; i < V.length; i++){
+      var o = V[i], p = V[(i + 1) % V.length], z = V[(i + 2) % V.length];
+      var cr = (p[0] - o[0]) * (z[1] - p[1]) - (p[1] - o[1]) * (z[0] - p[0]);
+      if (Math.abs(cr) < 1e-6) continue;
+      if (!sign) sign = cr > 0 ? 1 : -1; else if ((cr > 0 ? 1 : -1) !== sign) return null;
+    }
+    // майже горизонтальні / вертикальні сторони робимо рівними
+    var t5 = Math.tan(5 * Math.PI / 180), j, e;
+    for (i = 0; i < V.length; i++){ j = (i + 1) % V.length; var dx = V[j][0] - V[i][0], dy = V[j][1] - V[i][1];
+      if (Math.abs(dy) < t5 * Math.abs(dx)){ e = (V[i][1] + V[j][1]) / 2; V[i][1] = V[j][1] = e; } }
+    for (i = 0; i < V.length; i++){ j = (i + 1) % V.length; var dx2 = V[j][0] - V[i][0], dy2 = V[j][1] - V[i][1];
+      if (Math.abs(dx2) < t5 * Math.abs(dy2)){ e = (V[i][0] + V[j][0]) / 2; V[i][0] = V[j][0] = e; } }
+    V.push([V[0][0], V[0][1]]);
+    return V;
+  }
+
+  /* ---------- біле поле ---------- */
+  function mkSheet(x, y, w, h, preview){
+    var el = document.createElement('div');
+    el.className = 'pm-sheet' + (st.grid ? ' grid' : '') + (preview ? ' pm-prev' : '');
+    placeSheet(el, x, y, w, h);
+    layer.appendChild(el);
+    return el;
+  }
+  function placeSheet(el, x, y, w, h){
+    el._r = { x: x, y: y, w: w, h: h };
+    el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.width = w + 'px'; el.style.height = h + 'px';
+  }
+  function addSheet(el){ el._seq = ++sheetSeq; sheets.push(el); push({ t: 'p', el: el }); redraw(); }
+
+  /* ---------- історія ---------- */
+  function push(a){ hist.push(a); if (hist.length > 150) hist.shift(); }
+  function undo(){
+    var a = hist.pop(); if (!a) return;
+    if (a.t === 's'){ var i = strokes.lastIndexOf(a.s); if (i >= 0) strokes.splice(i, 1); redraw(); }
+    else if (a.t === 'p'){ var j = sheets.indexOf(a.el); if (j >= 0) sheets.splice(j, 1); a.el.remove(); redraw(); }
+    else if (a.t === 'clear'){
+      a.strokes.forEach(function(s){ strokes.push(s); });
+      a.sheets.forEach(function(el){ layer.appendChild(el); sheets.push(el); });
+      redraw();
+    } else if (a.t === 'rm'){
+      a.sheets.forEach(function(el){ layer.appendChild(el); sheets.push(el); });
+      redraw();
+    }
+  }
+  function clearAll(){
+    if (!strokes.length && !sheets.length) return;
+    var s = strokes.splice(0), sh = sheets.splice(0);
+    sh.forEach(function(el){ el.remove(); });
+    push({ t: 'clear', strokes: s, sheets: sh }); redraw();
+  }
+  function removePaper(){
+    if (!sheets.length) return;
+    var sh = sheets.splice(0); sh.forEach(function(el){ el.remove(); });
+    push({ t: 'rm', sheets: sh }); redraw();
+  }
+
+  /* ---------- малювання ---------- */
+  function lw(eraser){ return eraser ? (st.thick ? 50 : 26) : (st.thick ? 6 : 3); }
+  ink.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  ink.addEventListener('pointerdown', function(e){
+    if (e.pointerType === 'pen') penSeen = true;
+    else if (e.pointerType === 'touch' && penSeen) return;   // долоня не малює, коли працює стилус
+    if (cur || e.button > 0 && e.pointerType !== 'pen') return;
+    e.preventDefault();
+    try { ink.setPointerCapture(e.pointerId); } catch (_) {}
+    var t = st.tool;
+    if (e.pointerType === 'pen' && (e.buttons & 32)) t = 'eraser';   // гумка на кінці стилуса
+    var pt = [e.clientX + sx(), e.clientY + sy()];
+    if (t === 'paper'){
+      cur = { id: e.pointerId, m: 'paper', x0: pt[0], y0: pt[1], el: mkSheet(pt[0], pt[1], 0, 0, true) };
+    } else {
+      var s = { c: st.color, w: lw(t === 'eraser'), e: t === 'eraser', p: [pt], seq: sheetSeq };
+      cur = { id: e.pointerId, m: 'draw', s: s };
+      setup(); drawStroke(s);
+    }
+  });
+  ink.addEventListener('pointermove', function(e){
+    if (!cur || e.pointerId !== cur.id) return;
+    e.preventDefault();
+    var evs = (e.getCoalescedEvents && e.getCoalescedEvents()) || [];
+    if (!evs.length) evs = [e];
+    for (var i = 0; i < evs.length; i++){
+      var pt = [evs[i].clientX + sx(), evs[i].clientY + sy()];
+      if (cur.m === 'paper'){
+        placeSheet(cur.el, Math.min(cur.x0, pt[0]), Math.min(cur.y0, pt[1]), Math.abs(pt[0] - cur.x0), Math.abs(pt[1] - cur.y0));
+      } else {
+        var last = cur.s.p[cur.s.p.length - 1];
+        if (dist(last, pt) < 1.2) continue;
+        cur.s.p.push(pt); setup(); seg(cur.s, last, pt);
+      }
+    }
+  });
+  function end(e){
+    if (!cur || e.pointerId !== cur.id) return;
+    var c = cur; cur = null;
+    if (c.m === 'paper'){
+      var el = c.el, w = parseFloat(el.style.width) || 0, h = parseFloat(el.style.height) || 0;
+      if (w < 30 || h < 30){ el.remove(); return; }
+      el.classList.remove('pm-prev'); addSheet(el); setTool('pen');
+    } else {
+      var s = c.s;
+      if (!s.e && st.smart){ var r = recognize(s.p); if (r){ s.p = r; s.raw = false; } }
+      strokes.push(s); push({ t: 's', s: s }); redraw();
+    }
+  }
+  ink.addEventListener('pointerup', end);
+  ink.addEventListener('pointercancel', end);
+
+  /* ---------- панель ---------- */
+  var root = document.documentElement, dockW = 26;
+  function q(a){ return panel.querySelector('[data-a="' + a + '"]'); }
+  function isLeft(){ return panel.classList.contains('pm-left'); }
+  // забираємо місце під панельку в уроку: він звужується, а не перекривається
+  function dock(){
+    dockW = (panel.hidden ? fab.offsetWidth : panel.offsetWidth + 4) + 4;
+    root.style.setProperty('--pm-w', dockW + 'px');
+    root.classList.toggle('pm-dock-l', isLeft());
+    root.classList.toggle('pm-dock-r', !isLeft());
+  }
+  function ui(){
+    ink.classList.toggle('on', !!st.tool);
+    q('cursor').classList.toggle('on', !st.tool);
+    q('pen').classList.toggle('on', st.tool === 'pen');
+    q('eraser').classList.toggle('on', st.tool === 'eraser');
+    q('paper').classList.toggle('on', st.tool === 'paper');
+    q('width').classList.toggle('on', st.thick);
+    q('smart').classList.toggle('on', st.smart);
+    q('grid').classList.toggle('on', st.grid);
+    var cs = panel.querySelectorAll('.pm-c');
+    for (var i = 0; i < cs.length; i++) cs[i].classList.toggle('on', cs[i].getAttribute('data-c') === st.color);
+  }
+  function setTool(t){ st.tool = t; ui(); }
+  function board(){
+    // біла дошка закриває тільки сам урок, не смужку з панелькою
+    var el = mkSheet(sx() + (isLeft() ? dockW : 0), sy(), root.clientWidth - dockW, root.clientHeight);
+    addSheet(el); setTool('pen');
+  }
+  panel.addEventListener('click', function(e){
+    var b = e.target.closest('[data-a]'); if (!b) return;
+    var a = b.getAttribute('data-a');
+    if (a === 'cursor') setTool(null);
+    else if (a === 'pen') setTool('pen');
+    else if (a === 'eraser') setTool(st.tool === 'eraser' ? 'pen' : 'eraser');
+    else if (a === 'paper') setTool(st.tool === 'paper' ? 'pen' : 'paper');
+    else if (a === 'color'){ st.color = b.getAttribute('data-c'); st.tool = 'pen'; ui(); }
+    else if (a === 'width'){ st.thick = !st.thick; ui(); }
+    else if (a === 'smart'){ st.smart = !st.smart; ui(); }
+    else if (a === 'grid'){
+      if (!sheets.length){ st.grid = true; board(); }          // білого поля ще немає: одразу відкриваємо дошку в клітинку
+      else { st.grid = !st.grid; sheets.forEach(function(el){ el.classList.toggle('grid', st.grid); }); }
+      ui();
+    }
+    else if (a === 'board') board();
+    else if (a === 'rmpaper'){ removePaper(); st.grid = false; ui(); }
+    else if (a === 'undo') undo();
+    else if (a === 'clear'){ clearAll(); st.grid = false; ui(); }
+    else if (a === 'side'){ panel.classList.toggle('pm-left'); fab.classList.toggle('pm-left'); dock(); }
+    else if (a === 'hide'){ panel.hidden = true; fab.hidden = false; setTool(null); dock(); }
+  });
+  fab.addEventListener('click', function(){ fab.hidden = true; panel.hidden = false; setTool('pen'); dock(); });
+  window.addEventListener('resize', dock);
+  document.addEventListener('keydown', function(e){
+    if (!panel.hidden && (e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'я')){ e.preventDefault(); undo(); }
+  });
+
+  window.pencilOverlay = { get strokes(){ return strokes; }, get sheets(){ return sheets; }, recognize: recognize };
+  size(); ui(); dock();
+})();
+</script>
+<!-- ===================== ПАНЕЛЬКА-ОЛІВЕЦЬ v2 (кінець) ===================== -->
+
+</body>
+</html>
