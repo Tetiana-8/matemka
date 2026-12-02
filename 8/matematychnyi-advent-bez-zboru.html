@@ -1122,6 +1122,12 @@ function fsDocs(key) {
 function fsOne(id) {
   return limit(fb().then(function (f) { return f.fs.getDoc(f.fs.doc(coll(f), id)); })).then(function (d) { return d.exists() ? d.data() : null; });
 }
+/* учень читає лише окремі документи за відомою адресою (список і запити база не дозволяє) */
+function fsKidDocs(key) {
+  var id = cid(key), ids = ["k_" + id], d;
+  for (d = 1; d <= 25; d++) ids.push("r_" + id + "_" + d);
+  return Promise.all(ids.map(function (x) { return fsOne(x); })).then(function (a) { return a.filter(Boolean); });
+}
 function cid(key) { return "c" + T.hash(key).toString(36) + T.hash(key + "~").toString(36); }
 var REC_F = ["key", "day", "status", "attempts", "exits", "awaySec", "firstTry", "catchup", "started", "finished", "qtext", "ctext", "last"];
 function putRec(key, day, x) {
@@ -1150,7 +1156,7 @@ function fbApi(p) {
     var cls = AR.clean(p.cls), sur = AR.cap(p.sur), nam = AR.cap(p.nam);
     if (!cls || !sur || !nam) return Promise.resolve({ ok: false, reason: "empty" });
     var key = AR.makeKey(cls, sur, nam);
-    return fsDocs(key).then(function (docs) {
+    return fsKidDocs(key).then(function (docs) {
       hydrate(key, docs);
       var out = demoServer(p), kid = D.kids[key], now = Date.now();
       var doc = { type: "kid", key: key, cls: kid.cls, sur: kid.sur, nam: kid.nam, ts: kid.ts || now, last: now };
@@ -1210,7 +1216,7 @@ function jrLoad() {
   fsDocs("").then(function (docs) {
     var by = {};
     docs.forEach(function (x) {
-      if (!x.key) return;
+      if (!x.key || (x.type !== "kid" && x.type !== "rec")) return;
       var o = by[x.key] || (by[x.key] = { key: x.key, sur: "", nam: "", recs: {}, ts: 0 });
       if (x.sur) o.sur = x.sur; if (x.nam) o.nam = x.nam;
       if (x.type === "kid") o.ts = x.ts || 0;
