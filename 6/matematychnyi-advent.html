@@ -164,6 +164,14 @@ h2{margin:.1rem 0 .3rem;font-size:1.3rem;font-weight:900;color:var(--acc)}
 .unit{font-size:1.4rem;font-weight:900;color:#fff}
 .fnote{font-size:.8rem;color:#f8dbe2;text-align:center;margin-top:.45rem;font-weight:700;line-height:1.3}
 #kp.dec{grid-template-columns:repeat(3,1fr)}
+.ansl{margin-top:.55rem;gap:.4rem;color:inherit}
+.fi.fa{display:inline-flex;align-items:center;justify-content:center;border-color:currentColor;cursor:default}
+.fi.fe{background:transparent;border-style:dashed}
+.msg .fst b{background:currentColor}
+.msg .fx,.msg .unit{color:inherit}
+.alab{font-size:1rem;font-weight:800}
+.anote{font-size:.8rem;font-weight:700;text-align:center;margin-top:.35rem}
+.msg .link{color:var(--acc);font-weight:800;font-size:1rem}
 /* історія */
 .chap{display:flex;gap:.7rem;background:rgba(58,7,22,.55);color:#fff;border:2px solid rgba(255,216,107,.7);border-radius:1rem;padding:.7rem .8rem;margin-bottom:.6rem}
 .chap .e{font-size:1.9rem;line-height:1;flex:none}
@@ -1603,19 +1611,38 @@ function renderTask() {
   $("kp").hidden = !showKp;
   if (showKp) buildKp();
 }
+function ansHtml(t) {
+  if (t.choices || !t.answers) return "<b>" + esc(t.ctext) + "</b>";
+  function v(i) { return String(t.answers[i]).replace(".", ","); }
+  var lay = t.layout;
+  if (!lay) lay = t.fields.map(function (f, i) { return (f.label ? "<span class='alab'>" + f.label + "</span>" : "") + "{" + i + "}"; }).join(" ");
+  return "<div class='lay ansl'>" + lay.replace(/\{(\d+)\}/g, function (m, k) {
+    k = +k; var f = t.fields[k], e = v(k) === "";
+    return "<span class='fi fa fi-" + (f.c || "x") + (e ? " fe" : "") + "'>" + esc(v(k)) + "</span>";
+  }) + "</div>" + (t.fracs && t.fracs[0].i[0] >= 0 && v(t.fracs[0].i[0]) === "" ? "<div class='anote'>Ліва клітинка порожня: цілої частини немає.</div>" : "");
+}
 function resultBlock() {
   var rec = St.rec, t = St.task;
   if (St.closed || rec.status === "exit") {
     return "<div class='msg warn'>Завдання закрито, бо ви виходили з вікна. День зараховано.</div>" + storyBlock();
   }
-  if (rec.status === "correct") return "<div class='msg ok'>Правильно! 🎉 Відповідь: <b>" + esc(t.ctext.replace(/; /g, "; ")) + "</b></div>" + solBlock() + storyBlock();
-  return "<div class='msg bad'>Спроби закінчилися. Правильна відповідь: <b>" + esc(t.ctext) + "</b></div>" + solBlock() + storyBlock();
+  if (rec.status === "correct") return "<div class='msg ok'>Правильно! 🎉 Відповідь: " + ansHtml(t) + "</div>" + solBlock() + storyBlock();
+  return "<div class='msg bad'>Спроби закінчилися. Правильна відповідь" + (t.choices ? ": " : " (ось як її треба вписати):") + ansHtml(t) + "</div>" + solBlock() + storyBlock();
 }
 function wireTask() {
   var go = $("tGo"), hm = $("tHome"), pk = $("tPeek");
   if (hm) hm.onclick = backHome;
   if (go) go.onclick = submit;
-  if (pk) pk.onclick = function () { $("fb").innerHTML = "<div class='msg warn'>Відповідь: <b>" + esc(St.task.ctext) + "</b></div><span id='peekAns' hidden>" + (St.task.answers || []).join(";") + "</span>" + solBlock(); };
+  if (pk) pk.onclick = function () {
+    var tk = St.task;
+    $("fb").innerHTML = "<div class='msg warn'>" + (tk.choices ? "Відповідь: " : "Ось як вписати відповідь:") + ansHtml(tk) +
+      (tk.choices ? "" : "<button class='link' id='tFill' style='display:block;margin:.4rem auto 0'>Вписати в клітинки</button>") + "</div><span id='peekAns' hidden>" + (tk.answers || []).join(";") + "</span>" + solBlock();
+    var fl = $("tFill");
+    if (fl) fl.onclick = function () {
+      tk.answers.forEach(function (a, i) { St.vals[i] = String(a).replace(".", ","); var e = $("f" + i); if (e) { e.value = St.vals[i]; e.classList.remove("no"); } });
+    };
+    fbShow();
+  };
   var t = St.task, i, el;
   if (t.choices) {
     var os = $("tBody").querySelectorAll(".opt");
