@@ -70,6 +70,7 @@ header.top h1{font-size:1.05rem;margin:0;font-weight:900;color:var(--acc);flex:1
 .dopt:disabled{cursor:default}
 .fig.nof{min-height:5rem;align-items:center;text-align:center;color:var(--muted);font-weight:700;padding:1rem}
 .tgrid{display:block}
+@media (min-width:820px){.fig.mq svg{max-height:25vh!important}}
 @media (min-width:820px){.tgrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:1.1rem;align-items:start}.tleft{position:sticky;top:0}.fig svg{max-height:40vh}}
 .stp{border:2px solid var(--line);border-radius:.85rem;padding:.45rem .7rem .55rem;background:#fcfffb;margin-top:.55rem}
 .stp.cur{border-color:var(--acc);box-shadow:0 0 0 3px rgba(47,158,107,.15)}
@@ -158,7 +159,7 @@ footer{flex:none;text-align:center;font:10px/1.2 system-ui,-apple-system,"Segoe 
 (function(){ "use strict";
 /* ===== Налаштування ===== */
 const TITLE='Контрольна робота. Середня лінія. Кола й чотирикутники (8 клас)';
-const LIMIT_MIN=45, MAXL=3, MAXPTS=97, MCQ_W=6;
+const LIMIT_MIN=45, MAXL=3, MAXPTS=97, MCQ_W=5;
 const LET=['А','Б','В','Г'];
 const TOUCH=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||('ontouchstart' in window);
 
@@ -234,6 +235,45 @@ const T4=[
  R=>thQ(R,'Чи можна описати коло навколо рівнобічної трапеції?','так, завжди',['ні, ніколи','лише якщо вона прямокутна','лише якщо її бічна сторона дорівнює меншій основі']),
  R=>{const P=2*R.ri(8,30);return numQ(R,'Периметр чотирикутника, описаного навколо кола, дорівнює '+P+' см. Знайдіть суму двох його протилежних сторін.',P/2,[P,P/4,2*P],' см')}
 ];
+/* --- Запитання з малюнком (кола) --- */
+const TFIG=[];
+function figQ(R,text,correct,wrongs,svg,suf){
+  const q=numQ(R,text,correct,wrongs,suf);if(!q)return null;q.svg=svg;return q;
+}
+function pt_(cx,cy,r,a){return [cx+r*Math.cos(a*Math.PI/180),cy-r*Math.sin(a*Math.PI/180)]}
+function bisLab(v,p1,p2,d,t,col){
+  const u=p=>{const l=Math.hypot(p[0]-v[0],p[1]-v[1]);return [(p[0]-v[0])/l,(p[1]-v[1])/l]},a=u(p1),b=u(p2);
+  let m=[a[0]+b[0],a[1]+b[1]];const l=Math.hypot(m[0],m[1]);m=[m[0]/l,m[1]/l];
+  return '<text x="'+(v[0]+m[0]*d).toFixed(1)+'" y="'+(v[1]+m[1]*d+6).toFixed(1)+'" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="'+(t==='?'?22:15)+'" fill="'+col+'">'+t+'</text>';
+}
+const SVG0='<svg viewBox="0 0 300 236" xmlns="http://www.w3.org/2000/svg"><circle cx="150" cy="118" r="88" fill="#fff" stroke="#12301f" stroke-width="2"/>';
+/* 1) рівні вписані кути, що спираються на одну дугу */
+TFIG.push(R=>{
+  const a=R.ri(30,80);if(EXA.has(a))return null;
+  const P=x=>pt_(150,118,88,x),A=P(270-a),B=P(270+a),C=P(R.ri(100,125)),D=P(R.ri(45,75));
+  const g='#0f766e';
+  const svg=SVG0+LN(C,A,g)+LN(C,B,g)+LN(D,A,g)+LN(D,B,g)+arcBetween(C,A,B,24,g,1)+arcBetween(D,A,B,24,g,1)+bisLab(C,A,B,46,a+'°',g)+bisLab(D,A,B,46,'?',g)+
+    lab(A[0]-12,A[1]+14,'A')+lab(B[0]+13,B[1]+14,'B')+lab(C[0]-8,C[1]-8,'C')+lab(D[0]+10,D[1]-8,'D')+'</svg>';
+  return figQ(R,'Точки C і D лежать на колі по один бік від хорди AB. Кут ACB дорівнює '+a+'°. Знайдіть кут ADB.',a,[2*a,a/2,180-a],svg,'°');
+});
+/* 2) вписаний кут, що спирається на діаметр */
+TFIG.push(R=>{
+  const a=R.ri(20,70);if(a===45)return null;
+  const P=x=>pt_(150,118,88,x),A=P(180),B=P(0),C=P(2*a),O=[150,118];
+  const g='#0f766e',v='#7c3aed';
+  const svg=SVG0+LN(A,B,'#12301f',2)+LN(A,C,g)+LN(B,C,g)+DOT(O)+arcBetween(A,B,C,26,g,1)+bisLab(A,B,C,52,a+'°',g)+bisLab(B,A,C,40,'?',v)+
+    lab(A[0]-12,A[1]+14,'A')+lab(B[0]+13,B[1]+14,'B')+lab(C[0],C[1]-8,'C')+lab(150,138,'O')+'</svg>';
+  return figQ(R,'На рисунку AB — діаметр кола, точка C лежить на колі, кут A дорівнює '+a+'°. Знайдіть кут B.',90-a,[a,180-a,90+a],svg,'°');
+});
+/* 3) центральний і вписаний кути */
+TFIG.push(R=>{
+  const b=2*R.ri(30,85);if(EXA.has(b))return null;
+  const P=x=>pt_(150,118,88,x),A=P(270-b/2),B=P(270+b/2),C=P(R.ri(80,100)),O=[150,118];
+  const g='#0f766e',v='#7c3aed';
+  const svg=SVG0+LN(O,A,v)+LN(O,B,v)+LN(C,A,g)+LN(C,B,g)+DOT(O)+arcBetween(O,A,B,22,v,2)+arcBetween(C,A,B,26,g,1)+bisLab(O,A,B,40,b+'°',v)+bisLab(C,A,B,52,'?',g)+
+    lab(A[0]-12,A[1]+14,'A')+lab(B[0]+13,B[1]+14,'B')+lab(C[0],C[1]-8,'C')+lab(O[0]+12,O[1]-8,'O')+'</svg>';
+  return figQ(R,'Точка O — центр кола, точка C лежить на колі. Центральний кут AOB дорівнює '+b+'°. Знайдіть вписаний кут ACB.',b/2,[b,2*b,180-b/2],svg,'°');
+});
 function pickFrom(R,pool,n){
   const idx=R.shuf(pool.map((_,i)=>i)).slice(0,n),out=[];
   idx.forEach(k=>{let q=null;for(let t=0;t<200&&!q;t++)q=pool[k](R);if(q)out.push(q)});
@@ -334,22 +374,22 @@ const DRQ='Оберіть рисунок, який відповідає умов
 function numStep(q,ans,unit,w,acc){return {type:'num',q:q,ans:ans,unit:unit,w:w,acc:acc||null}}
 function task13(R){
   const k=R.pick([16,18,20,22,24,26,28,32,34,36,38,42,44,46,48]);
-  return {kind:'task',w:6,svg:figCircle('ok'),
+  return {kind:'task',w:5,svg:figCircle('ok'),
    cond:'Центральний кут на '+k+'° більший за вписаний кут, що спирається на ту саму дугу. Знайдіть центральний кут.',
    steps:[
     drawStep(R,DRQ,figCircle('ok'),[figCircle('twoIns'),figCircle('diffArc'),figCircle('chords')],1),
     chStep(R,'Нехай вписаний кут дорівнює x°. Чому дорівнює центральний кут, що спирається на ту саму дугу?','2x°',['x°','x/2°','180° − x°'],1),
     chStep(R,'Складіть рівняння за умовою задачі.','2x = x + '+k,['x = 2x + '+k,'2x + x = '+k,'2x = '+k],1),
-    numStep('Розв’яжіть рівняння 2x = x + '+k+'. Чому дорівнює x?',k,'°',2),
+    numStep('Розв’яжіть рівняння 2x = x + '+k+'. Чому дорівнює x?',k,'°',1),
     numStep('Знайдіть центральний кут.',2*k,'°',1,p=>{const a=[2*k],x=parseNum(p[3]);if(x!=null)a.push(2*x);return a})
    ]};
 }
 function task14(R){
   const m=R.ri(8,18);
-  return {kind:'task',w:8,svg:figTrap14('ok'),
+  return {kind:'task',w:7,svg:figTrap14('ok'),
    cond:'Навколо кола описано рівнобічну трапецію, середня лінія якої дорівнює '+m+' см. Знайдіть периметр трапеції.',
    steps:[
-    drawStep(R,DRQ,figTrap14('ok'),[figTrap14('circum'),figTrap14('right'),figTrap14('floating')],2),
+    drawStep(R,DRQ,figTrap14('ok'),[figTrap14('circum'),figTrap14('right'),figTrap14('floating')],1),
     chStep(R,'Яку властивість мають протилежні сторони чотирикутника, описаного навколо кола?','суми протилежних сторін рівні',['протилежні сторони рівні','суми протилежних кутів дорівнюють 180°','діагоналі рівні'],1),
     numStep('Чому дорівнює сума основ трапеції, якщо її середня лінія дорівнює '+m+' см?',2*m,'см',2),
     numStep('Чому дорівнює сума бічних сторін?',2*m,'см',1,p=>{const a=[2*m],x=parseNum(p[2]);if(x!=null)a.push(x);return a}),
@@ -361,10 +401,10 @@ function task15(R){
   let m,d;
   for(;;){m=R.ri(12,26);d=R.ri(2,m-6);if((m-d)%2)continue;const kk=m+','+d;if(kk==='14,6'||kk==='10,2'||kk==='12,4')continue;break}
   const x=(m-d)/2;
-  return {kind:'task',w:11,svg:figTrap15('ok'),
+  return {kind:'task',w:10,svg:figTrap15('ok'),
    cond:'У трапеції ABCD (BC ∥ AD) середня лінія MN дорівнює '+m+' см. Діагональ AC перетинає її в точці K і ділить на два відрізки, один із яких на '+d+' см більший за другий. Знайдіть основи трапеції.',
    steps:[
-    drawStep(R,DRQ,figTrap15('ok'),[figTrap15('notTrap'),figTrap15('midBases'),figTrap15('offMid')],2),
+    drawStep(R,DRQ,figTrap15('ok'),[figTrap15('notTrap'),figTrap15('midBases'),figTrap15('offMid')],1),
     chStep(R,'Відрізок MK сполучає середину сторони AB з серединою діагоналі AC. Середньою лінією якого трикутника він є?','трикутника ABC',['трикутника ACD','трикутника ABD','трикутника BCD'],1),
     chStep(R,'Чому дорівнюють відрізки MK і KN?','MK = BC/2, KN = AD/2',['MK = BC, KN = AD','MK = AD/2, KN = BC/2','MK = BC/2, KN = AD'],1),
     chStep(R,'Нехай x — менший із відрізків MK і KN. Тоді інший відрізок дорівнює:','x + '+d,['x − '+d,'2x + '+d,d+'x'],1),
@@ -375,10 +415,10 @@ function task15(R){
 }
 function gen(seed){
   const R=mkR(seed);
-  let mc=[].concat(pickFrom(R,T1,3),pickFrom(R,T2,3),pickFrom(R,T3,3),pickFrom(R,T4,3));
+  let mc=[].concat(pickFrom(R,T1,3),pickFrom(R,T2,3),pickFrom(R,T3,3),pickFrom(R,T4,3),pickFrom(R,TFIG,3));
   mc=R.shuf(mc);
-  const items=mc.map((q,i)=>({kind:'mcq',n:i+1,w:MCQ_W,text:q.text,opts:q.opts,ci:q.ci}));
-  [task13(R),task14(R),task15(R)].forEach((t,k)=>{t.n=13+k;items.push(t)});
+  const items=mc.map((q,i)=>({kind:'mcq',n:i+1,w:MCQ_W,text:q.text,opts:q.opts,ci:q.ci,svg:q.svg||null}));
+  [task13(R),task14(R),task15(R)].forEach((t,k)=>{t.n=16+k;items.push(t)});
   items.forEach(it=>{
     if(it.kind==='mcq')it.qtext=it.text;
     else it.qtext=it.cond;
@@ -631,6 +671,23 @@ function haveAnswer(){
 }
 function fbHTML(ok,msg){return '<div class="fb '+(ok?'okt':'badt')+'">'+(ok?esc(msg):'Помилка.')+'</div>'}
 function mcqHTML(it,st){
+  if(it.svg)return '<div class="tgrid"><div class="tleft">'+mcqInner(it,st,true)+'</div><div class="tright">'+mcqOpts(it,st)+'</div></div>';
+  return mcqInner(it,st,false)+mcqOpts(it,st);
+}
+function mcqInner(it,st,fig){
+  return '<div class="qhead"><span class="badge">№ '+it.n+'</span><span class="pts">'+it.w+' балів</span></div><div class="qtext">'+H(it.text)+'</div>'+(fig?'<div class="fig mq">'+it.svg+'</div>':'');
+}
+function mcqOpts(it,st){
+  let h='<div class="opts">';
+  it.opts.forEach((o,k)=>{
+    let c='opt';if(st.sel===k)c+=' sel';if(st.locked&&st.sel===k)c+=st.ok?' ok':' bad';
+    h+='<button class="'+c+'" data-o="'+k+'"'+(st.locked?' disabled':'')+'><span class="L">'+LET[k]+'</span><span>'+H(o)+'</span></button>';
+  });
+  h+='</div>';
+  if(st.locked)h+=fbHTML(st.ok,st.msg);
+  return h;
+}
+function mcqHTML_old(it,st){
   let h='<div class="qhead"><span class="badge">№ '+it.n+'</span><span class="pts">'+it.w+' балів</span></div><div class="qtext">'+H(it.text)+'</div><div class="opts">';
   it.opts.forEach((o,k)=>{
     let c='opt';if(st.sel===k)c+=' sel';if(st.locked&&st.sel===k)c+=st.ok?' ok':' bad';
