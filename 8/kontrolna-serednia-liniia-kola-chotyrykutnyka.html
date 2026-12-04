@@ -413,9 +413,15 @@ function task15(R){
     numStep('Знайдіть більшу основу трапеції.',m+d,'см',2,p=>{const a=[m+d],v=parseNum(p[4]);if(v!=null)a.push(2*(v+d));return a})
    ]};
 }
+/* чотирикутники: гарантовано 1 про вписаний (кути), 1 про описаний (сторони) і ще 1 з будь-якого */
+function pick4(R){
+  const A=[0,3,4,5],B=[1,2,6],a=R.pick(A),b=R.pick(B),rest=A.concat(B).filter(i=>i!==a&&i!==b),c=R.pick(rest),out=[];
+  [a,b,c].forEach(k=>{let q=null;for(let t=0;t<200&&!q;t++)q=T4[k](R);if(q)out.push(q)});
+  return out;
+}
 function gen(seed){
   const R=mkR(seed);
-  let mc=[].concat(pickFrom(R,T1,3),pickFrom(R,T2,3),pickFrom(R,T3,3),pickFrom(R,T4,3),pickFrom(R,TFIG,3));
+  let mc=[].concat(pickFrom(R,T1,3),pickFrom(R,T2,3),pickFrom(R,T3,3),pick4(R),pickFrom(R,TFIG,3));
   mc=R.shuf(mc);
   const items=mc.map((q,i)=>({kind:'mcq',n:i+1,w:MCQ_W,text:q.text,opts:q.opts,ci:q.ci,svg:q.svg||null}));
   [task13(R),task14(R),task15(R)].forEach((t,k)=>{t.n=16+k;items.push(t)});
