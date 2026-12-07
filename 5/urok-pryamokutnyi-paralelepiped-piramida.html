@@ -457,7 +457,8 @@ function pyrModel(n){
   var M = polyModel(V, F, E, [0, 0, h * .4], idx); M.pyr = n; return M;
 }
 
-function render3(M, o, view){
+function render3(M, o, view, ent_id){
+  var defs = '', hn_ = 0;
   var fy = view.y * Math.PI / 180, th = view.p * Math.PI / 180, cf = Math.cos(fy), sf = Math.sin(fy), ct = Math.cos(th), st = Math.sin(th);
   var U = 112 / M.r, s = '', i;
   function proj(v){
@@ -477,9 +478,23 @@ function render3(M, o, view){
   /* прозорі заливки видимих граней */
   M.F.forEach(function(f, k){ if (fv[k]) s += '<polygon points="' + pts(f.ix) + '" fill="#e5e7eb" fill-opacity=".5"/>'; });
   /* кольорові грані */
-  (o.faces || []).forEach(function(f){
+  function fvis_(f){ var k = M.fkey[f[0].map(R_).slice().sort(function(x, y){ return x - y; }).join(',')]; return k == null ? true : fv[k]; }
+  (o.faces || []).slice().sort(function(a, b){ return (fvis_(a) ? 1 : 0) - (fvis_(b) ? 1 : 0); }).forEach(function(f){
     var ix = f[0].map(R_), key = ix.slice().sort(function(x, y){ return x - y; }).join(','), k = M.fkey[key], vis = k == null ? true : fv[k];
-    s += '<polygon points="' + pts(ix) + '" fill="' + f[1] + '" fill-opacity="' + ((f[2] || .4) * (vis ? 1 : .75)) + '"/>';
+    var fl = f[1], fo = (f[2] || .4) * (vis ? 1 : .75);
+    if (typeof fl === 'string' && fl.indexOf('H:') === 0){
+      var hp = fl.split(':'), pid = 'hp' + ent_id + '_' + (hn_++), lw = 2.2, pt_ = '';
+      var kind = hp[1], hc = hp[2];
+      if (kind === 'diag' || kind === 'cross') pt_ += '<path d="M-2,10 L10,-2 M0,14 L14,0" stroke="' + hc + '" stroke-width="' + lw + '"/>';
+      if (kind === 'anti') pt_ += '<path d="M-2,0 L10,12 M0,-2 L14,12" stroke="' + hc + '" stroke-width="' + lw + '"/>';
+      if (kind === 'cross') pt_ += '<path d="M-2,0 L10,12 M0,-2 L14,12" stroke="' + hc + '" stroke-width="' + lw + '"/>';
+      if (kind === 'horiz') pt_ += '<path d="M0,3 L12,3 M0,9 L12,9" stroke="' + hc + '" stroke-width="' + lw + '"/>';
+      if (kind === 'vert') pt_ += '<path d="M3,0 L3,12 M9,0 L9,12" stroke="' + hc + '" stroke-width="' + lw + '"/>';
+      if (kind === 'dots') pt_ += '<circle cx="4" cy="4" r="2.2" fill="' + hc + '" stroke="none"/><circle cx="10" cy="10" r="2.2" fill="' + hc + '" stroke="none"/>';
+      defs += '<pattern id="' + pid + '" width="12" height="12" patternUnits="userSpaceOnUse">' + pt_ + '</pattern>';
+      if (vis) s += '<polygon points="' + pts(ix) + '" fill="#fff" fill-opacity=".6"/>';
+      s += '<polygon points="' + pts(ix) + '" fill="url(#' + pid + ')" fill-opacity="' + (vis ? 1 : .28) + '"/>';
+    } else s += '<polygon points="' + pts(ix) + '" fill="' + fl + '" fill-opacity="' + fo + '"/>';
   });
   /* сітка одиничних квадратів на видимих гранях */
   if (o.grid && M.box && !o.cubes){
@@ -547,12 +562,12 @@ function render3(M, o, view){
     var kb = M.F.map(function(f){ return f.key; }).indexOf(o.bug.face), qb = proj(M.F[kb].c);
     s += bugSVG(qb[0].toFixed(1), qb[1].toFixed(1), !fv[kb]);
   }
-  if (!ROTATED) s += '<text x="0" y="134" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9ca3af" font-family="Nunito,sans-serif">↻ тягніть мишею, щоб обертати</text>';
-  return s;
+  if (!ROTATED) s += '<text x="0" y="134" text-anchor="middle" font-size="11" font-weight="700" fill="#9ca3af" font-family="Nunito,sans-serif">↻ тягніть мишею, щоб обертати</text>';
+  return (defs ? '<defs>' + defs + '</defs>' : '') + s;
 }
 function make3(M, o, aria){
   var id = ++REGN, ent = { view: { y: VIEW.y, p: VIEW.p } };
-  ent.draw = function(){ return render3(M, o, ent.view); };
+  ent.draw = function(){ return render3(M, o, ent.view, id); };
   REG[id] = ent; if (REGN % 60 === 0) Object.keys(REG).forEach(function(k){ if (+k < REGN - 200) delete REG[k]; });
   return '<svg class="gsvg rot" data-rid="' + id + '" viewBox="-140 -140 280 280" role="img" aria-label="' + aria + '">' + ent.draw() + '</svg>';
 }
@@ -746,7 +761,8 @@ var DA = '#d6336c', DB = '#2f9e44', DC = '#1971c2';
 function dimABC(ta, tb, tc){ return [{ i: 0, j: 1, t: ta, col: DA, dy: 26 }, { i: 1, j: 2, t: tb, col: DB, dx: 42, dy: 16 }, { i: 0, j: 4, t: tc, col: DC, dx: -30 }]; }
 function fbx(extra){ var o = { d: [3, 2, 2.6], lab: LBL8 }, k; for (k in extra) o[k] = extra[k]; return boxSVG(o); }
 var FNAMES = ['front', 'right', 'top', 'back', 'left', 'bottom'];
-var FCOL = ['#7048e8', '#e8590c', '#1971c2', '#2f9e44', '#d6336c', '#f59f00'];
+var FCOL = ['#7048e8', 'H:diag:#e8590c', '#1971c2', 'H:anti:#2f9e44', '#d6336c', 'H:horiz:#d98a00'];
+var PAIRH = ['#e8590c', 'H:diag:#7048e8', 'H:cross:#2f9e44'];
 var EGRP = [[[0,1],[3,2],[4,5],[7,6]], [[0,3],[1,2],[4,7],[5,6]], [[0,4],[1,5],[2,6],[3,7]]];
 var ECOL = [DA, DB, DC];
 function egrp(k){ var e = []; for (var g = 0; g < k; g++) EGRP[g].forEach(function(x){ e.push([x[0], x[1], ECOL[g], 6]); }); return e; }
@@ -776,7 +792,7 @@ LESSON = [
   function(el){
     var PR = [['bottom', 'top'], ['front', 'back'], ['left', 'right']], NM = ['ABCD і A1B1C1D1', 'AA1B1B і DD1C1C', 'AA1D1D і BB1C1C'], PC = ['p1', 'p2', 'p3'];
     stepPage(el, { title: 'Протилежні грані', n: 3,
-      fig: function(s){ var f = []; for (var i = 0; i < s; i++) PR[i].forEach(function(n){ f.push([FC[n], PAIRF[i], .4]); }); return fbx({ faces: f }); },
+      fig: function(s){ var f = []; for (var i = 0; i < s; i++) PR[i].forEach(function(n){ f.push([FC[n], PAIRH[i], .4]); }); return fbx({ faces: f }); },
       txt: function(s){
         var h = '<div class="def">Грані, які не мають спільних вершин, називають протилежними.</div>';
         for (var i = 0; i < s; i++) h += '<div class="tx ' + PC[i] + '">' + SUBN(NM[i]) + '</div>';
