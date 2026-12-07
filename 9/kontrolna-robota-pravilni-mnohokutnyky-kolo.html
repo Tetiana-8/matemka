@@ -43,6 +43,7 @@ h1{font-size:1.35rem;color:var(--acc);margin:.2rem 0 .8rem;font-weight:900;line-
 .cells{display:flex;flex-wrap:wrap;gap:5px}
 .cell{width:30px;height:30px;border-radius:8px;border:2px solid var(--soft);background:#fff;font-weight:800;font-size:.8rem;color:var(--mut);padding:0;cursor:default}
 button.cell{cursor:pointer}
+.cell.done{background:var(--soft);border-color:var(--acc);color:var(--acc2)}
 .cell.cur{border:3px solid var(--acc2);box-shadow:0 0 0 2px var(--soft)}
 .cell.right{background:var(--ok);border-color:var(--ok);color:#fff}
 .cell.mid{background:var(--warn);border-color:var(--warn);color:#fff}
@@ -659,7 +660,8 @@ function finish(reason){
 const card=$('#card'),head=$('#head'),nav=$('#nav'),fbEl=$('#fb'),kb=$('#kb');
 function cellCls(i){
   let c='cell';
-  if(S.locked[i]){const f=S.fr[i];c+=f>=1?' right':(f>0?' mid':' wrong')}
+  if(S.screen==='task'){if(S.locked[i])c+=' done'}
+  else if(S.locked[i]){const f=S.fr[i];c+=f>=1?' right':(f>0?' mid':' wrong')}
   else if(S.rv){const f=taskFr(i);c+=f>0?' mid':' wrong'}
   if(S.screen==='task'||S.screen==='review'){if(i===S.cur)c+=' cur'}
   return c;
@@ -667,7 +669,7 @@ function cellCls(i){
 function cellsRow(rv){return '<div class="cells">'+S.tasks.map((t,i)=>rv?'<button class="'+cellCls(i)+'" data-go="'+i+'">'+(i+1)+'</button>':'<span class="'+cellCls(i)+'" style="display:inline-flex;align-items:center;justify-content:center">'+(i+1)+'</span>').join('')+'</div>'}
 function cellsHTML(layout,vals,okA,lk){
   return '<div class="cl">'+layout.replace(/\{(\d)\}/g,function(m,j){
-    j=+j;let cl='cin';if(lk&&vals[j]!=='')cl+=okA?(okA[j]?' ok':' bad'):'';else if(lk)cl+=' bad';
+    j=+j;let cl='cin';if(okA)cl+=okA[j]?' ok':' bad';
     return '<input class="'+cl+'" data-c="'+j+'" inputmode="'+(TOUCH?'none':'decimal')+'" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="6" value="'+String(vals[j]).replace(/"/g,'')+'"'+(lk?' readonly':'')+'>';
   })+'</div>';
 }
@@ -687,17 +689,17 @@ function stepsBody(i,rv){
     if(s.type==='num'){
       if(edit)ensurePv(i);
       const vals=done?st.v:(edit?a.pv:new Array(s.n).fill(''));
-      const okA=done?st.v.map(parseNum).map((x,k)=>eqv(x,s.corr[k])):null;
+      const okA=(rv&&done)?st.v.map(parseNum).map((x,k)=>eqv(x,s.corr[k])):null;
       b+=cellsHTML(s.layout,vals,okA,!edit);
     }else{
       const sel=done?st.v:(edit?a.pv:-1);
       b+='<div class="opts">'+s.opts.map(function(o,k){
         let c='opt';
-        if(!edit){if(o.ok)c+=' right';else if(sel===k)c+=' wrong'}else if(sel===k)c+=' sel';
+        if(rv&&!edit){if(o.ok)c+=' right';else if(sel===k)c+=' wrong'}else if(sel===k)c+=' sel';
         return '<button class="'+c+'" data-so="'+k+'"'+(edit?'':' disabled')+'><b class="lt">'+LET[k]+'</b><span class="ot">'+o.h+'</span></button>';
       }).join('')+'</div>';
     }
-    if(done||rv){
+    if(rv){
       const f=done?st.fr:0;
       b+='<div class="box '+(f>=1?'good':(f>0?'warn':'bad'))+'" style="margin-top:8px">'+(done?(f>=1?'✓ Правильно':(f>0?'Частково правильно':'✗ Помилка')):'Без відповіді')+'. Правильно: '+(s.type==='num'?fillL(s.layout,s.corr.map(N)):LET[s.ci]+') '+plain(s.opts[s.ci].t))+'</div><div class="box tip" style="font-weight:600">'+s.exp+'</div>';
     }
@@ -712,7 +714,7 @@ function bodyHTML(i,rv){
     return '<div class="opts'+(t.pics?' pics':'')+'">'+t.opts.map(function(o,j){
       let c='opt'+(t.pics?' pic':'');
       if(rv){if(o.ok)c+=' right';else if(a===j)c+=' wrong'}
-      else if(a===j)c+=lk?(o.ok?' right':' wrong'):' sel';
+      else if(a===j)c+=' sel';
       return '<button class="'+c+'" data-o="'+j+'"'+(lk?' disabled':'')+'><b class="lt">'+LET[j]+'</b><span class="ot">'+o.h+'</span></button>';
     }).join('')+'</div>';
   }
@@ -753,8 +755,8 @@ function render(){
       '<label class="fld"><span>Ім’я</span><input id="nam" autocomplete="off" value="'+S.nam.replace(/"/g,'&quot;')+'"></label>'+
       '<div class="msg" id="smsg"></div>'+
       '<ul class="rules"><li>На роботу відведено <b>45 хвилин</b>, таймер вгорі.</li>'+
-      '<li>Відповідь фіксується: після переходу до наступного запитання <b>виправити попередню не можна</b>.</li>'+
-      '<li>У тестових завданнях 6 варіантів відповіді, а завдання 13–15 виконуються <b>по кроках</b> з рисунком.</li>'+
+      '<li>Відповідь фіксується: після переходу до наступного запитання <b>виправити попередню неможливо</b>.</li>'+
+      '<li>Під час розв’язування <b>робіть собі рисунок</b> у зошиті.</li>'+
       '<li>Не виходьте з вікна контрольної: після 3-го виходу її буде завершено, і доведеться починати спочатку.</li>'+
       '</ul>';
     nav.innerHTML='<span></span><button class="btn" id="go">Почати</button>';
@@ -780,7 +782,7 @@ function render(){
       if((t.kind==='cells'||(sc_&&sc_.type==='num'))&&TOUCH)layoutKB(true);
     }else{
       const f=S.fr[i];
-      fbEl.innerHTML='<div class="box '+(f>=1?'good':(f>0?'warn':'bad'))+'">'+(f>=1?PRAISE[(S.seed+i)%PRAISE.length]:(f>0?'Частково правильно.':'Помилка.'))+'</div>';
+      fbEl.innerHTML='';
       nav.innerHTML='<span></span><button class="btn ok" id="next">'+(i===S.tasks.length-1?'Результат →':'Далі →')+'</button>';
     }
     if(t.kind==='tap')drawTap();
