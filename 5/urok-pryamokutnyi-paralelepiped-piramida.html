@@ -606,6 +606,80 @@ function pyrSVG(n, o){ return make3(pyrModel(n), o || {}, 'Піраміда'); }
   }
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
 })();
+
+/* ===== розгортка: паралелепіпед розгортається в площину ===== */
+var FOLDC = { a: '#d6336c', b: '#2f9e44', c: '#1971c2' };
+function hatchDef(id, spec){
+  var hp = spec.split(':'), kind = hp[1], hc = hp[2], lw = 2.2, d = '';
+  if (kind === 'diag' || kind === 'cross') d += '<path d="M-2,10 L10,-2 M0,14 L14,0" stroke="' + hc + '" stroke-width="' + lw + '"/>';
+  if (kind === 'cross') d += '<path d="M-2,0 L10,12 M0,-2 L14,12" stroke="' + hc + '" stroke-width="' + lw + '"/>';
+  return '<pattern id="' + id + '" width="12" height="12" patternUnits="userSpaceOnUse">' + d + '</pattern>';
+}
+/* a,b,c — виміри; t: 1 — зібраний, 0 — розгорнутий; hl: {bottom:'#..'|'H:..', ...}; txt: {bottom:'a·b'} */
+function foldSVG(a, b, c, t, hl, txt, uid){
+  var ph = t * Math.PI / 2, cp = Math.cos(ph), sp = Math.sin(ph), c2 = Math.cos(2 * ph), s2 = Math.sin(2 * ph);
+  var ex = b + c * cp, ez = c * sp, F = {
+    bottom: [[0,0,0],[a,0,0],[a,b,0],[0,b,0]],
+    front: [[0,0,0],[a,0,0],[a,-c*cp,c*sp],[0,-c*cp,c*sp]],
+    back: [[0,b,0],[a,b,0],[a,b+c*cp,c*sp],[0,b+c*cp,c*sp]],
+    left: [[0,0,0],[0,b,0],[-c*cp,b,c*sp],[-c*cp,0,c*sp]],
+    right: [[a,0,0],[a,b,0],[a+c*cp,b,c*sp],[a+c*cp,0,c*sp]],
+    top: [[0,ex,ez],[a,ex,ez],[a,ex+b*c2,ez+b*s2],[0,ex+b*c2,ez+b*s2]]
+  };
+  var LET = { bottom: 'abab', top: 'abab', front: 'acac', back: 'acac', left: 'bcbc', right: 'bcbc' };
+  var NRM = { bottom: [0,0,-1], top: [0,0,1], front: [0,-1,0], back: [0,1,0], left: [-1,0,0], right: [1,0,0] };
+  var yaw = -32 * t * Math.PI / 180, pit = (90 - 70 * t) * Math.PI / 180, cf = Math.cos(yaw), sf = Math.sin(yaw), ct = Math.cos(pit), st = Math.sin(pit);
+  var cx0 = a / 2 * 1, cy0 = b / 2 + (b - b / 2) * (1 - t), cz0 = c / 2 * t;
+  function pr(v){ var x = v[0] - cx0, y = v[1] - cy0, z = v[2] - cz0, x1 = x * cf - y * sf, y1 = x * sf + y * cf; return [x1, -(z * ct + y1 * st), y1 * ct - z * st]; }
+  var P = {}, names = Object.keys(F), mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9;
+  names.forEach(function(k){ P[k] = F[k].map(pr); P[k].forEach(function(q){ mnx = Math.min(mnx, q[0]); mxx = Math.max(mxx, q[0]); mny = Math.min(mny, q[1]); mxy = Math.max(mxy, q[1]); }); });
+  var sc = Math.min(212 / (mxx - mnx), 212 / (mxy - mny)), ox = -(mnx + mxx) / 2, oy = -(mny + mxy) / 2;
+  names.forEach(function(k){ P[k] = P[k].map(function(q){ return [(q[0] + ox) * sc, (q[1] + oy) * sc, q[2]]; }); });
+  var closed = t > .999;
+  function vis(k){ var n = NRM[k], ny1 = n[0] * sf + n[1] * cf; return (-ny1 * ct + n[2] * st) > 1e-3; }
+  var order = names.slice().sort(function(x, y){ var dx = 0, dy = 0; P[x].forEach(function(q){ dx += q[2]; }); P[y].forEach(function(q){ dy += q[2]; }); return dy - dx; });
+  var s = '', defs = '', hn = 0;
+  order.forEach(function(k){
+    if (closed && !vis(k)) { var pt0 = P[k].map(function(q){ return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' '); s += '<polygon points="' + pt0 + '" fill="#e5e7eb" fill-opacity=".25"/>'; return; }
+    var pt = P[k].map(function(q){ return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' '), h = hl && hl[k];
+    s += '<polygon points="' + pt + '" fill="' + (h && h.indexOf('H:') !== 0 ? h : '#e5e7eb') + '" fill-opacity="' + (h && h.indexOf('H:') !== 0 ? .42 : .6) + '"/>';
+    if (h && h.indexOf('H:') === 0){ var id = 'fp' + uid + '_' + (hn++); defs += hatchDef(id, h); s += '<polygon points="' + pt + '" fill="url(#' + id + ')"/>'; }
+  });
+  /* кольорові ребра: усі ребра a — малинові, b — зелені, c — сині */
+  var seen = {}, edgeVis = {};
+  if (closed){ names.forEach(function(k){ if (vis(k)) for (var i = 0; i < 4; i++){ var q1 = F[k][i], q2 = F[k][(i + 1) % 4]; edgeVis[[q1, q2].sort().join('|')] = 1; } }); }
+  var pass, lbl = '';
+  for (pass = 0; pass < 2; pass++) names.forEach(function(k){
+    for (var i = 0; i < 4; i++){
+      var q1 = F[k][i], q2 = F[k][(i + 1) % 4], key = [q1.map(function(x){ return x.toFixed(2); }).join(), q2.map(function(x){ return x.toFixed(2); }).join()].sort().join('|');
+      var hid = closed && !edgeVis[[q1, q2].sort().join('|')];
+      if ((pass === 0) !== hid) continue;
+      if (closed){ if (seen[key]) continue; seen[key] = 1; }
+      var l = LET[k][i], A1 = P[k][i], B1 = P[k][(i + 1) % 4];
+      s += '<line x1="' + A1[0].toFixed(1) + '" y1="' + A1[1].toFixed(1) + '" x2="' + B1[0].toFixed(1) + '" y2="' + B1[1].toFixed(1) + '" stroke="' + FOLDC[l] + '" stroke-width="4.4" stroke-linecap="round"' + (hid ? ' stroke-dasharray="7 6" opacity=".7"' : '') + '/>';
+    }
+  });
+  /* літери ребер */
+  var lseen = {};
+  order.slice().reverse().forEach(function(k){
+    if (closed && !vis(k)) return;
+    var cx = 0, cy = 0, hasT = !!(txt && txt[k] && t < .001); P[k].forEach(function(q){ cx += q[0] / 4; cy += q[1] / 4; });
+    for (var i = 0; i < 4 && !hasT; i++){
+      var A1 = P[k][i], B1 = P[k][(i + 1) % 4], mx = (A1[0] + B1[0]) / 2, my = (A1[1] + B1[1]) / 2, dx = cx - mx, dy = cy - my, d = Math.hypot(dx, dy) || 1;
+      if (Math.hypot(A1[0] - B1[0], A1[1] - B1[1]) < 16) continue;
+      var lk = [F[k][i], F[k][(i + 1) % 4]].map(function(q){ return q.map(function(x){ return x.toFixed(2); }).join(); }).sort().join('|');
+      if (lseen[lk]) continue; lseen[lk] = 1;
+      var l = LET[k][i];
+      lbl += '<text x="' + (mx + dx / d * 10).toFixed(1) + '" y="' + (my + dy / d * 10).toFixed(1) + '" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="800" font-style="italic" fill="' + FOLDC[l] + '" font-family="STIX Two Text,serif">' + l + '</text>';
+    }
+    if (txt && txt[k] && t < .001){
+      var tp = txt[k];
+      lbl += '<rect x="' + (cx - 29).toFixed(1) + '" y="' + (cy - 13).toFixed(1) + '" width="58" height="26" rx="8" fill="#fff" fill-opacity=".9"/>';
+      lbl += '<text x="' + cx.toFixed(1) + '" y="' + cy.toFixed(1) + '" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" font-family="STIX Two Text,serif" font-style="italic"><tspan fill="' + FOLDC[tp[0]] + '">' + tp[0] + '</tspan><tspan fill="#1f2937" font-style="normal"> · </tspan><tspan fill="' + FOLDC[tp[1]] + '">' + tp[1] + '</tspan></text>';
+    }
+  });
+  return (defs ? '<defs>' + defs + '</defs>' : '') + s + lbl;
+}
 </script>
 <script>
 /* ===== відповіді: варіанти, поля, послідовність питань ===== */
@@ -829,13 +903,32 @@ LESSON = [
       if (s >= 1) h += '<div class="def">Поверхня куба складається із шести рівних квадратів.</div>';
       if (s >= 2) h += '<div class="chips"><span class="chip p1">6 граней</span><span class="chip p2">8 вершин</span><span class="chip p3">12 ребер</span></div>';
       return h; } }); },
-  function(el){ stepPage(el, { title: 'Розгортка', n: 3,
-    fig: function(s){ return netSVG(4, 3, 5, { step: s }); },
-    txt: function(s){
+  function(el){
+    var sp = split(el), s = 0, T = 1, raf = 0, uid = ++REGN, tt = mk('h3', 'title2', 'Розгортка'), txt = mk('div', 'stack'), btns = mk('div', 'btns');
+    var b1 = mk('button', 'btn a', 'Розгорнути ▶'), b0 = mk('button', 'btn g', 'Спочатку');
+    btns.appendChild(b1); btns.appendChild(b0);
+    sp.L.innerHTML = '<svg class="gsvg" style="max-height:min(62vh,38rem)" viewBox="-140 -140 280 280" role="img" aria-label="Розгортка паралелепіпеда"></svg>';
+    var svg = sp.L.firstChild;
+    var HL = [['bottom', 'top', '#e8590c', 'ab'], ['front', 'back', 'H:diag:#7048e8', 'ac'], ['left', 'right', 'H:cross:#2f9e44', 'bc']];
+    function paint(){
+      var hl = {}, tx = {};
+      for (var i = 0; i < s - 1; i++){ if (i === s - 2){ hl[HL[i][0]] = hl[HL[i][1]] = HL[i][2]; tx[HL[i][0]] = tx[HL[i][1]] = HL[i][3]; } }
+      svg.innerHTML = foldSVG(4, 3, 5, T, hl, tx, uid);
       var h = '<div class="def">Розгортка прямокутного паралелепіпеда складається із шести прямокутників.</div>';
-      var L = [A_ + ' · ' + B_, A_ + ' · ' + C_, B_ + ' · ' + C_], PC = ['p1', 'p2', 'p3'];
-      for (var i = 0; i < s; i++) h += '<div class="tx"><span class="' + PC[i] + '">■■</span> &nbsp;' + L[i] + '</div>';
-      return h; } }); },
+      h += '<div class="tx">Ребра довжиною <span class="da">a</span> — малинові, <span class="db">b</span> — зелені, <span class="dc">c</span> — сині</div>';
+      if (s >= 2) h += '<div class="tx"><span class="p1">■■</span> &nbsp;S = ' + A_ + ' · ' + B_ + '</div>';
+      if (s >= 3) h += '<div class="tx"><span class="p2">■■</span> &nbsp;S = ' + A_ + ' · ' + C_ + '</div>';
+      if (s >= 4) h += '<div class="tx"><span class="p3">■■</span> &nbsp;S = ' + B_ + ' · ' + C_ + '</div>';
+      txt.innerHTML = h; b1.disabled = s >= 4; b0.disabled = s === 0; b1.textContent = s === 0 ? 'Розгорнути ▶' : 'Крок ▶';
+    }
+    function anim(){
+      cancelAnimationFrame(raf); var from = T, t0 = performance.now();
+      (function f(now){ var k = Math.min(1, (now - t0) / 1800), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; T = from * (1 - e); paint(); if (k < 1) raf = requestAnimationFrame(f); })(t0);
+    }
+    b1.onclick = function(){ if (s >= 4) return; s++; if (s === 1) anim(); else paint(); };
+    b0.onclick = function(){ cancelAnimationFrame(raf); s = 0; T = 1; paint(); };
+    sp.R.appendChild(tt); sp.R.appendChild(txt); sp.R.appendChild(btns); paint();
+  },
   function(el){
     var sp = split(el); sp.L.innerHTML = netSVG(1, 1, 1, { plain: true, u: 46 });
     sp.R.innerHTML = '<h3 class="title2">Розгортка куба</h3><div class="def">Розгортка куба складається із шести рівних квадратів.</div>';
