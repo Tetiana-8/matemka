@@ -94,6 +94,9 @@ sub,sup{font-size:.65em;line-height:0}
 .nf .cond{font-size:1.5rem;text-align:center;width:100%}
 .nf .qtext{font-size:1.7rem}
 .nf .opt{font-size:1.5rem;justify-content:center}
+.sel{font:inherit;font-weight:800;font-size:1.3rem;padding:.4rem .6rem;border:2px solid var(--qc,var(--line));border-radius:.7rem;background:#fff;color:var(--ink);min-width:60%;cursor:pointer}
+.sel.good{border-color:var(--ok);background:var(--okbg);color:var(--oktx)}
+.sel.wrong{border-color:var(--bad);background:var(--badbg);color:var(--badtx)}
 .ansrow{width:100%;font-weight:800;font-size:.95rem;color:var(--oktx);background:var(--okbg);border:2px solid var(--okln);border-radius:.5rem;padding:.15rem .6rem;line-height:1.3}
 
 .pgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1rem;width:100%;align-items:center}
@@ -562,7 +565,7 @@ function render3(M, o, view, ent_id){
     var kb = M.F.map(function(f){ return f.key; }).indexOf(o.bug.face), qb = proj(M.F[kb].c);
     s += bugSVG(qb[0].toFixed(1), qb[1].toFixed(1), !fv[kb]);
   }
-  if (!ROTATED) s += '<text x="0" y="134" text-anchor="middle" font-size="11" font-weight="700" fill="#9ca3af" font-family="Nunito,sans-serif">↻ тягніть мишею, щоб обертати</text>';
+  if (!ROTATED) s += '<text x="-136" y="-128" text-anchor="start" font-size="11" font-weight="700" fill="#9ca3af" font-family="Nunito,sans-serif">↻ тягніть мишею, щоб обертати</text>';
   return (defs ? '<defs>' + defs + '</defs>' : '') + s;
 }
 function make3(M, o, aria){
@@ -831,6 +834,127 @@ function gP(){
 }
 </script>
 <script>
+/* ===== тренажери: ребра, площа поверхні, об’єм (куб і паралелепіпед) ===== */
+var TRN = {
+  edges: { cond: 'суму довжин усіх ребер', unit: 'см', start: 'box' },
+  area: { cond: 'площу повної поверхні', unit: 'см²', start: 'cube' },
+  vol: { cond: 'об’єм', unit: 'см³', start: 'box' }
+};
+function nm(x, cls){ return '<span class="' + cls + '">' + x + '</span>'; }
+function trnGen(kind, type){
+  var lo = 2, hi = kind === 'vol' ? 5 : 9, a = rnd(lo, hi), b = rnd(lo, hi), c = rnd(lo, hi), tries = 0;
+  if (type === 'cube'){ b = c = a; } else { while (a === b && b === c && tries++ < 20) c = rnd(lo, hi); }
+  var r = { type: type, a: a, b: b, c: c };
+  r.ans = kind === 'edges' ? (type === 'cube' ? 12 * a : 4 * (a + b + c))
+        : kind === 'area' ? (type === 'cube' ? 6 * a * a : 2 * (a * b + b * c + a * c))
+        : (type === 'cube' ? a * a * a : a * b * c);
+  return r;
+}
+/* усі тексти кроків: pre — перше запитання (необов’язкове), формули, обчислення */
+function trnSteps(kind, r){
+  var a = r.a, b = r.b, c = r.c, u = TRN[kind].unit, cube = r.type === 'cube', S = {};
+  var da = nm(a, 'da'), db = nm(b, 'db'), dc = nm(c, 'dc');
+  if (kind === 'edges'){
+    S.pre = { q: 'Скільки всього ребер у ' + (cube ? 'куба' : 'прямокутного паралелепіпеда') + '?', o: ['12', '8', '6', '24'], a: '12',
+      note: cube ? 'Усі 12 ребер куба рівні.' : 'По 4 ребра кожної довжини: ' + nm('4', 'da') + ' + ' + nm('4', 'db') + ' + ' + nm('4', 'dc') + ' = 12.' };
+    S.f = cube ? { o: ['12a', '6a', '4a', 'a + 12', '12a²'], a: '12a' } : { o: ['4(a + b + c)', '2(a + b + c)', '4a + b + c', 'a + b + c', '12(a + b + c)'], a: '4(a + b + c)' };
+    S.calc = cube ? ['12' + A_, '12 · ' + da + ' = ' + (12 * a) + ' ' + u]
+                  : ['4(' + A_ + ' + ' + B_ + ' + ' + C_ + ')', '4(' + da + ' + ' + db + ' + ' + dc + ') = 4 · ' + (a + b + c) + ' = ' + r.ans + ' ' + u];
+  } else if (kind === 'area'){
+    S.pre = { q: 'Скільки всього граней у ' + (cube ? 'куба' : 'прямокутного паралелепіпеда') + '?', o: ['6', '8', '12', '4'], a: '6',
+      note: cube ? 'Усі 6 граней — рівні квадрати.' : 'Три пари рівних прямокутників.' };
+    S.f = cube ? { o: ['6a²', '4a²', '6a', 'a³', '12a²'], a: '6a²' } : { o: ['2(ab + bc + ac)', 'ab + bc + ac', '2(a + b + c)', '6a²', 'abc'], a: '2(ab + bc + ac)' };
+    S.calc = cube ? [SPP + ' = 6' + A_ + '<sup>2</sup>', '6 · ' + da + '<sup>2</sup> = 6 · ' + (a * a) + ' = ' + r.ans + ' ' + u]
+                  : [SPP + ' = 2(' + A_ + B_ + ' + ' + B_ + C_ + ' + ' + A_ + C_ + ')', '2(' + da + '·' + db + ' + ' + db + '·' + dc + ' + ' + da + '·' + dc + ') = 2 · ' + (a * b + b * c + a * c) + ' = ' + r.ans + ' ' + u];
+  } else {
+    S.f = cube ? { o: ['a³', '3a', 'a²', '6a²', '12a'], a: 'a³' } : { o: ['abc', 'a + b + c', '2(ab + bc + ac)', 'ab', '4(a + b + c)'], a: 'abc' };
+    S.calc = cube ? ['V = ' + A_ + '<sup>3</sup> = ' + A_ + '·' + A_ + '·' + A_, '' + da + '<sup>3</sup> = ' + da + '·' + da + '·' + da + ' = ' + r.ans + ' ' + u]
+                  : ['V = ' + A_ + '·' + B_ + '·' + C_, 'V = ' + da + '·' + db + '·' + dc + ' = ' + r.ans + ' ' + u];
+  }
+  return S;
+}
+function trnFig(kind, r, solved){
+  var o = { lab: false }, a = r.a, b = r.b, c = r.c, cube = r.type === 'cube';
+  if (kind === 'vol') o.d = [a, b, c]; else { var k = function(x){ return x * .28 + .8; }; o.d = [k(a), k(b), k(c)]; }
+  if (cube){ o.dim = [0, 1, 2].map(function(i){ return { i: [0, 1, 0][i], j: [1, 2, 4][i], t: a + ' см', col: DA }; }); }
+  else o.dim = dimABC(a + ' см', b + ' см', c + ' см');
+  if (kind === 'vol'){ o.grid = !solved; if (solved) o.cubes = c; }
+  else if (solved && kind === 'edges') o.edges = cube ? BE.map(function(e){ return [e[0], e[1], DA, 6]; }) : egrp(3);
+  else if (solved && kind === 'area'){
+    var f = [], PR = [['bottom', 'top'], ['front', 'back'], ['left', 'right']];
+    if (cube) FNAMES.forEach(function(n, i){ f.push([FC[n], FCOL[i], .4]); });
+    else PR.forEach(function(p, i){ p.forEach(function(n){ f.push([FC[n], PAIRH[i], .4]); }); });
+    o.faces = f;
+  }
+  return boxSVG(o);
+}
+function trainer(el, kind){
+  var T = TRN[kind], sp = split(el), R = sp.R, n = 0, r, S, solved, stepsOn;
+  var head = mk('div', 'cond'), _h = head.style, inRow = mk('div', 'frow'), inp = mk('input', 'num'), chk = mk('button', 'btn a', 'Перевірити');
+  var shw = mk('button', 'btn g', 'Показати кроки'), nxt = mk('button', 'btn b', 'Нова задача ↻'), fb = mk('div', 'fb'), steps = mk('div', 'stack'), btns = mk('div', 'btns');
+  _h.fontSize = '1.35rem'; _h.textAlign = 'center'; _h.width = '100%';
+  inp.type = 'text'; inp.setAttribute('inputmode', 'numeric'); inp.autocomplete = 'off'; inp.style.width = '7.5rem';
+  inRow.appendChild(mk('span', null, 'Відповідь:')); inRow.appendChild(inp); inRow.appendChild(mk('span', null, T.unit));
+  btns.appendChild(chk); btns.appendChild(shw); btns.appendChild(nxt);
+  [head, inRow, btns, fb, steps].forEach(function(x){ R.appendChild(x); });
+  inp.addEventListener('input', function(){ inp.value = inp.value.replace(/[^0-9]/g, ''); inp.classList.remove('good', 'wrong'); });
+  function done(pts){
+    if (solved) return; solved = true; fb.hidden = false; fb.className = 'fb ok'; fb.innerHTML = '✓ Правильно! ' + r.ans + ' ' + T.unit;
+    inp.value = r.ans; inp.classList.add('good'); inp.readOnly = true; chk.disabled = true; shw.hidden = true; nxt.hidden = false;
+    addScore(pts); confetti(16); sp.L.innerHTML = trnFig(kind, r, true);
+  }
+  function check(){
+    if (solved || inp.value === '') return;
+    if (+inp.value === r.ans){
+      done(5);
+      if (!stepsOn){ steps.innerHTML = ''; var cb = mk('div', 'qbox qc1'); S.calc.forEach(function(l){ cb.appendChild(mk('div', 'fm sm', l)); }); steps.appendChild(cb); }
+    } else { inp.classList.add('wrong'); fb.hidden = false; fb.className = 'fb bad'; fb.innerHTML = '✗ Неправильно. Спробуйте ще раз або натисніть «Показати кроки».'; }
+  }
+  chk.onclick = check; inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') check(); });
+  function pickRow(parent, label, opts, ans, onOk, isSel){
+    var box = mk('div', 'qbox qc' + (++QN % 4)), msg = mk('div', 'fb'); msg.hidden = true;
+    box.appendChild(mk('div', 'qrow', '<span class="qtext">' + label + '</span>'));
+    if (isSel){
+      var sel = mk('select', 'sel'), ph = mk('option', null, 'Оберіть формулу…'); ph.value = ''; ph.disabled = true; ph.selected = true; sel.appendChild(ph);
+      shuffle(opts.slice()).forEach(function(t){ var op = mk('option', null, t); op.value = t; sel.appendChild(op); });
+      sel.onchange = function(){
+        if (sel.value === ans){ sel.disabled = true; sel.classList.add('good'); msg.hidden = true; onOk(box); }
+        else { msg.className = 'fb bad'; msg.innerHTML = '✗ Це не та формула. Спробуйте ще раз.'; msg.hidden = false; sel.classList.add('wrong'); setTimeout(function(){ sel.value = ''; sel.classList.remove('wrong'); }, 900); }
+      };
+      box.appendChild(sel);
+    } else {
+      optList(box, opts, opts.indexOf(ans), function(ok){ if (ok){ msg.hidden = true; onOk(box); } else { msg.className = 'fb bad'; msg.innerHTML = '✗ Неправильно. Спробуйте ще раз.'; msg.hidden = false; } }, false);
+    }
+    box.appendChild(msg); parent.appendChild(box); return box;
+  }
+  function calcStep(){
+    var cb = mk('div', 'qbox qc2'); S.calc.forEach(function(l){ cb.appendChild(mk('div', 'fm sm', l)); });
+    steps.appendChild(cb); done(3); sp.L.innerHTML = trnFig(kind, r, true);
+  }
+  function formulaStep(){
+    pickRow(steps, 'Яка формула?', S.f.o, S.f.a, function(box){
+      var f = S.f.a;
+      box.remove(); steps.appendChild(mk('div', 'ansrow', '✓ Формула: ' + f)); calcStep();
+    }, true);
+  }
+  function showSteps(){
+    if (stepsOn || solved) return; stepsOn = true; shw.disabled = true; steps.innerHTML = '';
+    if (S.pre) pickRow(steps, S.pre.q, S.pre.o, S.pre.a, function(box){ box.remove(); steps.appendChild(mk('div', 'ansrow', '✓ ' + S.pre.a + '. ' + S.pre.note)); formulaStep(); }, false);
+    else formulaStep();
+  }
+  shw.onclick = showSteps;
+  function fresh(){
+    n++; var type = (n % 2 === 1) === (T.start === 'box') ? 'box' : 'cube'; r = trnGen(kind, type); S = trnSteps(kind, r); el.__r = r; el.__S = S; solved = false; stepsOn = false;
+    inp.value = ''; inp.readOnly = false; inp.className = 'num'; chk.disabled = false; shw.disabled = false; shw.hidden = false; nxt.hidden = true; fb.hidden = true; steps.innerHTML = '';
+    var dims = type === 'cube' ? nm('a', 'da') + ' = ' + a_(r.a) : nm('a', 'da') + ' = ' + a_(r.a) + ', ' + nm('b', 'db') + ' = ' + a_(r.b) + ', ' + nm('c', 'dc') + ' = ' + a_(r.c);
+    head.innerHTML = '<b>' + (type === 'cube' ? 'Куб' : 'Прямокутний паралелепіпед') + '</b>: ' + dims + '.<br>Знайдіть ' + T.cond + '.';
+    sp.L.innerHTML = trnFig(kind, r, false); setTimeout(function(){ if (inp.offsetParent) inp.focus(); }, 80);
+  }
+  function a_(x){ return x + ' см'; }
+  nxt.onclick = fresh; fresh();
+}
+</script>
+<script>
 var DA = '#d6336c', DB = '#2f9e44', DC = '#1971c2';
 function dimABC(ta, tb, tc){ return [{ i: 0, j: 1, t: ta, col: DA, dy: 26 }, { i: 1, j: 2, t: tb, col: DB, dx: 42, dy: 16 }, { i: 0, j: 4, t: tc, col: DC, dx: -30 }]; }
 function fbx(extra){ var o = { d: [3, 2, 2.6], lab: LBL8 }, k; for (k in extra) o[k] = extra[k]; return boxSVG(o); }
@@ -846,13 +970,13 @@ var SUBN = function(s){ return s.replace(/([A-Z])1/g, '$1<sub>1</sub>'); };
 function defineLesson(){
 LESSON = [
 /* 1. Актуалізація */
-{ name: 'Площа та периметр прямокутника', dur: 180, pages: [
+{ name: 'Площа та периметр прямокутника', dur: 150, pages: [
   function(el){ actPage(el, gS); },
   function(el){ actPage(el, gQ); },
   function(el){ actPage(el, gP); }
 ]},
 /* 2. Прямокутний паралелепіпед */
-{ name: 'Прямокутний паралелепіпед', dur: 420, pages: [
+{ name: 'Прямокутний паралелепіпед', dur: 390, pages: [
   function(el){
     var sp = split(el); sp.L.innerHTML = fbx({});
     sp.R.innerHTML = '<h3 class="title2">Прямокутний паралелепіпед</h3><div class="chips"><span class="chip">📦 коробка цукерок</span><span class="chip">📚 книга</span><span class="chip">🧱 цегла</span><span class="chip">🧃 пакет молока</span></div><div class="def">Поверхня прямокутного паралелепіпеда складається із шести прямокутників.</div>';
@@ -892,7 +1016,7 @@ LESSON = [
       return h; } }); }
 ]},
 /* 3. Куб і розгортка */
-{ name: 'Куб і розгортка', dur: 180, pages: [
+{ name: 'Куб і розгортка', dur: 150, pages: [
   function(el){ stepPage(el, { title: 'Куб', n: 2,
     fig: function(s){
       var o = { d: [2.5, 2.5, 2.5], lab: LBL8 };
@@ -935,7 +1059,7 @@ LESSON = [
   }
 ]},
 /* 4. Площа поверхні */
-{ name: 'Площа поверхні та ребра', dur: 420, pages: [
+{ name: 'Площа поверхні та ребра', dur: 330, pages: [
   function(el){ stepPage(el, { title: 'Площа основи', n: 3,
     fig: function(s){ return fbx({ d: [2.8, 2.1, 3.5], lab: false, faces: s >= 1 ? [[FC.bottom, '#7048e8', .42]] : [], dim: dimABC('4', '3', '5') }); },
     txt: function(s){
@@ -972,15 +1096,10 @@ LESSON = [
       if (s >= 1) h += '<div class="fm sm">' + SPP + ' = 6 · ' + A_ + ' · ' + A_ + ' = 6' + A_ + '<sup>2</sup></div>';
       if (s >= 2) h += '<div class="fm sm">Сума довжин усіх ребер = 12 · ' + A_ + '</div>';
       if (s >= 3) h += '<div class="fm sm">' + A_ + ' = 4 см</div><div class="fm sm">6 · 4<sup>2</sup> = 96 см²</div><div class="fm sm">12 · 4 = 48 см</div>';
-      return h; } }); },
-  function(el){
-    var cfg = { num: null, cond: 'Прямокутний паралелепіпед. Обчисліть:', draw: function(st){ return boxSVG(st); }, items: [],
-      regen: function(o){ genBox(o); } };
-    genBox(cfg); qseq(el, cfg);
-  }
+      return h; } }); }
 ]},
 /* 5. Піраміда */
-{ name: 'Піраміда', dur: 300, pages: [
+{ name: 'Піраміда', dur: 270, pages: [
   function(el){
     var g = mk('div', 'pyr3'), names = ['Трикутна піраміда MABC', 'Чотирикутна піраміда MABCD', 'П’ятикутна піраміда MABCDE'];
     [3, 4, 5].forEach(function(n, i){ var b = mk('div', 'box', pyrSVG(n, { fs: 24 }) + '<div class="cap">' + names[i] + '</div>'); g.appendChild(b); });
@@ -1016,23 +1135,15 @@ LESSON = [
     rng.oninput = draw; sp.R.appendChild(mk('h3', 'title2', 'Скільки в піраміди вершин, граней і ребер?')); sp.R.appendChild(rng); sp.R.appendChild(out); draw();
   }
 ]},
-/* 6. Об’єм */
-{ name: 'Об’єм', dur: 120, pages: [
-  function(el){ stepPage(el, { title: 'Пам’ятаєте?', n: 3,
-    fig: function(s){ return fbx({ d: [4, 3, 5], lab: false, grid: s === 1, cubes: s === 2 ? 1 : (s >= 3 ? 5 : 0), dim: dimABC('4', '3', '5') }); },
-    txt: function(s){
-      var h = '<div class="def">Виміряти площу фігури — підрахувати, скільки одиничних квадратів у ній вміщується.</div>';
-      if (s >= 1) h += '<div class="def">Виміряти об’єм фігури — підрахувати, скільки одиничних кубів у ній вміщується.</div>';
-      if (s === 2) h += '<div class="fm sm"><span class="da">4</span>·<span class="db">3</span> = 12 кубиків в одному шарі</div>';
-      if (s >= 3) h += '<div class="fm sm">12·<span class="dc">5</span> = 60 кубиків: 5 шарів</div>';
-      if (s >= 2) h += '<div class="fm sm">V = ' + A_ + '·' + B_ + '·' + C_ + ' &nbsp;&nbsp; куб: V = ' + vv('a', 'da') + '<sup>3</sup></div>';
-      if (s >= 3) h += '<div class="fm sm">V = <span class="da">4</span>·<span class="db">3</span>·<span class="dc">5</span> = 60 см³</div>';
-      return h; } }); }
+/* 6. Повторимо: тренажери */
+{ name: 'Повторимо: ребра і площа поверхні', dur: 300, pages: [
+  function(el){ trainer(el, 'edges'); },
+  function(el){ trainer(el, 'area'); }
 ]},
 /* 7. Вправи підручника */
-{ name: 'Вправи підручника', dur: 660, pages: [ p633, p634, p635, p636, p638, p639, p641, p645, p646 ] },
+{ name: 'Вправи підручника', dur: 450, pages: [ p633, p634, p638, p641, p645, p646 ] },
 /* 8. Знайдіть помилку */
-{ name: 'Знайдіть помилку', dur: 120, pages: [
+{ name: 'Знайдіть помилку', dur: 90, pages: [
   function(el){
     qseq(el, { nofig: true, cond: 'Правильно чи неправильно? Так / Ні', items: [
       { q: 'У прямокутного паралелепіпеда 12 ребер.', o: ['Так', 'Ні'], a: 0, fix: true },
@@ -1044,7 +1155,29 @@ LESSON = [
   }
 ]},
 /* 9. Підсумок */
-{ name: 'Підсумок уроку', dur: 150, pages: [ pageSummary ] }
+{ name: 'Підсумок уроку', dur: 120, pages: [ pageSummary ] },
+/* 10. Об’єм */
+{ name: 'Об’єм куба і паралелепіпеда', dur: 300, pages: [
+  function(el){ stepPage(el, { title: 'Об’єм паралелепіпеда', n: 3,
+    fig: function(s){ return fbx({ d: [4, 3, 5], lab: false, grid: s === 1, cubes: s === 2 ? 1 : (s >= 3 ? 5 : 0), dim: dimABC('4', '3', '5') }); },
+    txt: function(s){
+      var h = '<div class="def">Виміряти площу фігури — підрахувати, скільки одиничних квадратів у ній вміщується.</div>';
+      if (s >= 1) h += '<div class="def">Виміряти об’єм фігури — підрахувати, скільки одиничних кубів у ній вміщується.</div>';
+      if (s === 2) h += '<div class="fm sm"><span class="da">4</span>·<span class="db">3</span> = 12 кубиків в одному шарі</div>';
+      if (s >= 3) h += '<div class="fm sm">12·<span class="dc">5</span> = 60 кубиків: 5 шарів</div>';
+      if (s >= 2) h += '<div class="fm sm">V = ' + A_ + '·' + B_ + '·' + C_ + '</div>';
+      if (s >= 3) h += '<div class="fm sm">V = <span class="da">4</span>·<span class="db">3</span>·<span class="dc">5</span> = 60 см³</div>';
+      return h; } }); },
+  function(el){ stepPage(el, { title: 'Об’єм куба', n: 3,
+    fig: function(s){ return fbx({ d: [3, 3, 3], lab: false, grid: s === 0, cubes: s === 1 ? 1 : (s >= 2 ? 3 : 0), dim: [0, 1, 2].map(function(i){ return { i: [0, 1, 0][i], j: [1, 2, 4][i], t: 'a', col: DA }; }) }); },
+    txt: function(s){
+      var h = '<div class="def">У куба всі виміри рівні, тому</div><div class="fm">V = ' + A_ + '·' + A_ + '·' + A_ + ' = ' + A_ + '<sup>3</sup></div>';
+      if (s === 1) h += '<div class="fm sm"><span class="da">3</span>·<span class="da">3</span> = 9 кубиків в одному шарі</div>';
+      if (s >= 2) h += '<div class="fm sm">9·<span class="da">3</span> = 27 кубиків: 3 шари</div>';
+      if (s >= 3) h += '<div class="fm sm">V = <span class="da">3</span><sup>3</sup> = 3·3·3 = 27 см³</div>';
+      return h; } }); },
+  function(el){ trainer(el, 'vol'); }
+]}
 ];
 LESSON.forEach(function(st){ st.pgEls = []; });
 }
@@ -1079,33 +1212,10 @@ function p634(el){
     { q: 'не бачите його', st: { bug: { face: 'left', vis: false } }, o: ['ADPM', 'DCKP', 'ABCD', 'BCKN'], hl: hlBox(L634, { f: 'ADPM', bug: { face: 'left', vis: false } }), hint: 'Невидимі грані: задня, ліва, нижня' }
   ] });
 }
-function p635(el){
-  var B = { d: [3, 1.7, 2], lab: L633, dim: dimABC('9 см', '5 см', '6 см') };
-  qseq(el, { num: '№ 635', cond: 'Виміри прямокутного паралелепіпеда <i>MNKPEFST</i> дорівнюють 9 см, 5 см і 6 см. Обчисліть:', draw: bxDraw(B), base: {}, items: [
-    { q: 'площу грані MNKP', f: [{ a: 45, unit: 'см²' }], hl: hlBox(L633, { f: 'MNKP' }), sol: 'S = 9 · 5 = 45 см²', hint: 'Грань MNKP — прямокутник зі сторонами 9 см і 5 см' },
-    { q: 'площу грані NFSK', f: [{ a: 30, unit: 'см²' }], hl: hlBox(L633, { f: 'NFSK' }), sol: 'S = 5 · 6 = 30 см²', hint: 'Сторони грані NFSK — 5 см і 6 см' },
-    { q: 'площу поверхні паралелепіпеда', f: [{ a: 258, unit: 'см²' }], sol: 'Sп.п. = 2(9·5 + 5·6 + 9·6) = 2 · 129 = 258 см²', hint: 'Sп.п. = 2(a·b + b·c + a·c)' },
-    { q: 'суму довжин усіх його ребер', f: [{ a: 80, unit: 'см' }], sol: '4(9 + 5 + 6) = 80 см', hint: 'Сума довжин усіх ребер = 4(a + b + c)' }
-  ] });
-}
-function p636(el){
-  var B = { d: [3, 2.1, 3.3], lab: false, dim: dimABC('10 см', '7 см', '11 см') };
-  qseq(el, { num: '№ 636', cond: 'Знайдіть суму довжин усіх ребер і площу поверхні прямокутного паралелепіпеда, виміри якого дорівнюють 7 см, 10 см і 11 см.', draw: bxDraw(B), base: {}, items: [
-    { q: 'Сума довжин усіх ребер', f: [{ a: 112, unit: 'см' }], sol: '4(7 + 10 + 11) = 4 · 28 = 112 см', hint: 'Сума довжин усіх ребер = 4(a + b + c)' },
-    { q: 'Площа поверхні', f: [{ a: 514, unit: 'см²' }], sol: 'Sп.п. = 2(7·10 + 7·11 + 10·11) = 2(70 + 77 + 110) = 514 см²', hint: 'Sп.п. = 2(a·b + b·c + a·c)' }
-  ] });
-}
 function p638(el){
   var B = { d: [2.4, 2.4, 2.4], lab: false, faces: [[FC.front, '#7048e8', .35]], dim: [{ i: 0, j: 5, t: '9 см²', col: '#5b34c9' }] };
   qseq(el, { num: '№ 638', cond: 'Площа грані куба дорівнює 9 см². Чому дорівнює площа поверхні куба?', draw: bxDraw(B), base: {}, items: [
     { q: 'Площа поверхні куба', f: [{ a: 54, unit: 'см²' }], sol: '6 · 9 = 54 см²', hint: 'Поверхня куба складається із шести рівних квадратів' }
-  ] });
-}
-function p639(el){
-  var B = { d: [2.4, 2.4, 2.4], lab: false, dim: [{ i: 0, j: 1, t: '5 см', col: DA, dy: 26 }, { i: 1, j: 2, t: '5 см', col: DA, dx: 34, dy: 8 }, { i: 0, j: 4, t: '5 см', col: DA, dx: -34 }] };
-  qseq(el, { num: '№ 639', cond: 'Обчисліть площу поверхні та суму довжин усіх ребер куба, ребро якого дорівнює 5 см.', draw: bxDraw(B), base: {}, items: [
-    { q: 'Площа поверхні', f: [{ a: 150, unit: 'см²' }], sol: '6 · 5² = 6 · 25 = 150 см²', hint: 'Sп.п. = 6a²' },
-    { q: 'Сума довжин усіх ребер', f: [{ a: 60, unit: 'см' }], sol: '12 · 5 = 60 см', hint: 'Сума довжин усіх ребер куба = 12a' }
   ] });
 }
 function p641(el){
