@@ -39,6 +39,7 @@ h1{margin:0;padding:8px 44px;font-size:clamp(18px,3vw,27px);color:var(--ttl);tex
 .fld.sm{width:3.6em}
 .hintl{font-size:14px;color:#7c4a2b;margin:2px 0 4px;font-weight:600}
 .msg{margin-top:10px;padding:10px 14px;border-radius:12px;font-weight:700}
+.msg.neu{background:var(--soft);color:var(--accD)}
 .msg.ok{background:var(--okL);color:#146c3a}.msg.bad{background:var(--badL);color:#8f2020}.msg.part{background:var(--warnL);color:#7c2d12}
 .sol{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--soft2);border:1px dashed var(--line);font-size:1.02em;line-height:1.6}
 .stat{display:flex;gap:10px;flex-wrap:wrap;color:var(--accD);font-weight:700;margin:2px 0 6px}
@@ -47,6 +48,7 @@ h1{margin:0;padding:8px 44px;font-size:clamp(18px,3vw,27px);color:var(--ttl);tex
 .num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;border:2px solid var(--line);background:#fff;font:800 14px Nunito,sans-serif;color:var(--accD);padding:0}
 button.num{cursor:pointer}
 .num.cur{border-width:4px;border-color:var(--acc)}
+.num.d{background:var(--accL);border-color:var(--line)}
 .num.r{background:var(--ok);border-color:var(--ok);color:#fff}.num.w{background:var(--bad);border-color:var(--bad);color:#fff}.num.p{background:var(--warn);border-color:var(--warn);color:#fff}
 .field{width:100%;max-width:340px;font:700 18px Nunito,sans-serif;padding:11px 12px;border:2px solid var(--line);border-radius:12px;margin:5px 0;outline:none}
 .field.err{border-color:var(--bad);background:var(--badL)}
@@ -465,8 +467,9 @@ function answered(i){
 function numsHtml(res){
   const nav=!!res;
   return '<div class="nums'+(nav?' nav':'')+'" id="nums">'+T.tasks.map((t,i)=>{let c='num';
-    const fr=res?res.fr[i]:(T.done[i]?T.done[i].frac:null);
+    const fr=res?res.fr[i]:null;
     if(fr!==null&&fr!==undefined)c+=fr>=0.9999?' r':fr>0?' p':' w';
+    else if(!res&&T.done[i])c+=' d';
     if(i===T.i&&!res)c+=' cur';
     return nav?'<button class="'+c+'" data-act="go" data-i="'+i+'">'+(i+1)+'</button>':'<span class="'+c+'">'+(i+1)+'</span>';}).join('')+'</div>';
 }
@@ -527,8 +530,8 @@ function testHtml(){
   if(T.view==='task'){
     const t=T.tasks[T.i],d=T.done[T.i],last=T.i===T.tasks.length-1;
     let msg='';
-    if(d){msg=d.frac>=0.9999?'<div class="msg ok">'+T.praise[T.i]+'</div>':d.frac>0?'<div class="msg part">Частково правильно.'+(d.res.parts.some(x=>x.marks.indexOf(.5)>=0)?' Відношення можна скоротити до найпростішого вигляду: за цю частину — половина балів.':'')+'</div>':'<div class="msg bad">Помилка.</div>';}
-    return numsHtml(null)+'<div class="card"><div class="stat"><span>Завдання '+(T.i+1)+' з '+T.tasks.length+'</span><span>'+PTS_TXT[t.pts]+'</span></div>'+taskInner(t,T.ans[T.i],d?'locked':'live',d?d.res:null)+msg+
+    if(d)msg='<div class="msg neu">Відповідь прийнято.</div>';
+    return numsHtml(null)+'<div class="card"><div class="stat"><span>Завдання '+(T.i+1)+' з '+T.tasks.length+'</span><span>'+PTS_TXT[t.pts]+'</span></div>'+taskInner(t,T.ans[T.i],d?'locked':'live',null)+msg+
     '<div class="row-btn"><span class="sp"></span>'+(d?'<button class="btn" data-act="tnext">'+(last?'Результат →':'Далі →')+'</button>':'<button class="btn" data-act="tans"'+(answered(T.i)?'':' disabled')+' id="ansBtn">Відповісти</button>')+'</div></div>';
   }
   const R=T.rec;
