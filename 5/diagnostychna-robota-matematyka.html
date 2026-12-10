@@ -352,7 +352,7 @@ function fb(){ if(!fbPromise){ fbPromise=(async()=>{ const [appM,authM,fs]=await
 const coll=(db,fs)=>fs.collection(db,'artifacts',APP_ID,'public','data',COLLECTION);
 async function saveResult(rec){ try{rec=JSON.parse(JSON.stringify(rec));}catch(e){} try{ let q=JSON.parse(localStorage.getItem('pending_'+COLLECTION)||'[]'); q=q.filter(x=>x&&x.id!==rec.id); q.push(rec); localStorage.setItem('pending_'+COLLECTION,JSON.stringify(q)); }catch(e){} await flushPending(); }
 let _flushing=false;
-async function flushPending(){ if(_flushing)return; _flushing=true; try{ const key='pending_'+COLLECTION, tried={}; for(;;){ let q; try{q=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){q=[]} const item=q.find(x=>x&&!tried[x.id]); if(!item)break; tried[item.id]=1; let ok=false; for(let a=0;a<4&&!ok;a++){ try{ const {db,fs}=await fb(); await fs.setDoc(fs.doc(coll(db,fs),item.id),item); ok=true; }catch(e){ console.warn('Save failed',e); await new Promise(r=>setTimeout(r,1500*(a+1))); } } if(ok){ try{ const cur=JSON.parse(localStorage.getItem(key)||'[]').filter(x=>x&&x.id!==item.id); localStorage.setItem(key,JSON.stringify(cur)); }catch(e){} } } } finally { _flushing=false; } }
+async function flushPending(){ if(_flushing)return; _flushing=true; try{ const key='pending_'+COLLECTION, tried={}; for(;;){ let q; try{q=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){q=[]} const item=q.find(x=>x&&!tried[x.id+':'+(x.ver||0)]); if(!item)break; tried[item.id+':'+(item.ver||0)]=1; let ok=false; for(let a=0;a<4&&!ok;a++){ try{ const {db,fs}=await fb(); await fs.setDoc(fs.doc(coll(db,fs),item.id),item); ok=true; }catch(e){ console.warn('Save failed',e); await new Promise(r=>setTimeout(r,1500*(a+1))); } } if(ok){ try{ const cur=JSON.parse(localStorage.getItem(key)||'[]').filter(x=>x&&!(x.id===item.id&&(x.ver||0)<=(item.ver||0))); localStorage.setItem(key,JSON.stringify(cur)); }catch(e){} } } } finally { _flushing=false; } }
 window.addEventListener('online',()=>{flushPending()}); setTimeout(()=>{flushPending()},2000);
 async function teacherLogin(pw){ try{ const {auth,authM}=await fb(); await authM.signInWithEmailAndPassword(auth,TEACHER_EMAIL,pw); return true; }catch(e){ return false; } }
 async function teacherLogout(){ try{ const {auth,authM}=await fb(); await authM.signOut(auth); await authM.signInAnonymously(auth); }catch(e){} }
@@ -442,7 +442,7 @@ let W={t0:Date.now(),leaves:0,awaySec:0,awayAt:0,log:[],durs:[]};
 function resetWatch(){W={t0:Date.now(),leaves:0,awaySec:0,awayAt:0,log:[],durs:[]};}
 const EXITS_END=3;
 function inTest(){return V.view==='test'&&T.view==='task'&&!T.rec;}
-function leave(){if(!inTest()||W.awayAt)return;W.awayAt=Date.now();W.leaves++;W.log.push(T.i+1);alarm(8000);if(W.leaves>=EXITS_END)terminateTest();}
+function leave(){if(!inTest()||W.awayAt)return;W.awayAt=Date.now();W.leaves++;W.log.push(T.i+1);alarm(8000);if(W.leaves>=EXITS_END)terminateTest();else testSave();}
 function back(){if(!W.awayAt)return;const d=Math.round((Date.now()-W.awayAt)/1000);W.awaySec+=d;W.durs.push(d);W.awayAt=0;}
 function returned(){const had=!!W.awayAt;back();if(had&&inTest())showNotice();}
 const NH=document.getElementById('noticeHost');
@@ -455,8 +455,12 @@ function showNotice(){
     '<div class="row-btn"><button class="btn" id="ntOk">Зрозуміло</button></div></div></div>';
   document.getElementById('ntOk').onclick=()=>{sirenStop();NH.innerHTML='';};
 }
+let WL=null;
+function wakeOn(){try{if(navigator.wakeLock&&navigator.wakeLock.request&&!WL){navigator.wakeLock.request('screen').then(function(l){WL=l;l.addEventListener('release',function(){WL=null})}).catch(function(){})}}catch(e){}}
+function wakeOff(){try{if(WL){WL.release();WL=null}}catch(e){}}
 function terminateTest(){testCheck(false);T.view='ended';NH.innerHTML='';KBD.classList.remove('show');render();}
-document.addEventListener('visibilitychange',()=>document.hidden?leave():returned());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leave();else{returned();if(inTest())wakeOn();}});
+window.addEventListener('pagehide',()=>{testSave();});
 window.addEventListener('blur',leave);window.addEventListener('focus',returned);
 document.addEventListener('pointerdown',audioInit,{passive:true});
 
@@ -556,26 +560,39 @@ function testStart(seed){
   setSeed(T.seed);
   T.tasks=genTest();
   T.ans=T.tasks.map(()=>[]);T.done=T.tasks.map(()=>false);T.skip=T.tasks.map(()=>false);
-  T.i=0;T.view='task';T.rec=null;T.act=0;V.view='test';resetWatch();render();
+  T.i=0;T.view='task';T.rec=null;T.act=0;T.rid='';T.ver=0;V.view='test';resetWatch();wakeOn();render();
 }
-function testCheck(fin){
-  fin=fin!==false;
-  back();
+function buildRec(fin,reason){
   const now=Date.now(),sur=V.name.sur,nam=V.name.nam;
   const res=T.tasks.map((t,i)=>(T.done[i]&&!T.skip[i])?checkTask(t,T.ans[i]):{parts:[],frac:0,ok:false});
   const pts=T.tasks.map((t,i)=>Math.round(res[i].frac*t.w*10)/10);
   const score=Math.round(pts.reduce((s,x)=>s+x,0)*10)/10;
-  const rec={id:now+'_'+Math.random().toString(36).slice(2,8),name:sur+' '+nam,surname:sur,firstName:nam,ts:now,date:new Date(now).toISOString(),
+  if(!T.rid)T.rid=now+'_'+Math.random().toString(36).slice(2,8);T.ver=(T.ver||0)+1;
+  const rec={id:T.rid,ver:T.ver,name:sur+' '+nam,surname:sur,firstName:nam,ts:now,date:new Date(now).toISOString(),
     score:score,max:MAXS,percent:Math.round(score/MAXS*100),grade:gradeOf11(score,MAXS),tasks:res.map(r=>Math.round(r.frac*100)/100),pts:pts,weights:T.tasks.map(t=>t.w),rightCount:res.filter(r=>r.ok).length,
     topics:T.tasks.map(t=>t.topic),skills:T.tasks.map(t=>t.skill),
     qtext:T.tasks.map(t=>plainQ(t.cond)+' ['+t.desc+']'),
     answers:T.tasks.map((t,i)=>T.skip[i]?'не знаю':(T.done[i]?ansText(t,T.ans[i]):'')),
     correct:T.tasks.map(t=>corrText(t)),
     durationSec:Math.round((now-W.t0)/1000),leaves:W.leaves,awaySec:W.awaySec,leaveTasks:W.log.slice(),leaveSecs:W.durs.slice(),
-    finished:fin?1:0,answeredCount:T.done.filter(Boolean).length,endReason:fin?'':'exits',variant:T.seed,test:TEST_NAME};
+    finished:fin?1:0,answeredCount:T.done.filter(Boolean).length,endReason:fin?'':(reason||'exits'),variant:T.seed,test:TEST_NAME};
+  return rec;
+}
+function testCheck(fin){
+  fin=fin!==false;
+  back();
+  const rec=buildRec(fin,'exits');
   T.rec=rec;
   saveResult(rec);
+  wakeOff();
 }
+// автозбереження ходу роботи: той самий запис (id) оновлюється після кожної відповіді
+function testSave(){
+  if(V.view!=='test'||T.view!=='task'||T.rec||!T.tasks)return;
+  if(!T.done.some(Boolean))return;
+  try{saveResult(buildRec(false,'progress'));}catch(e){}
+}
+
 
 // ---------- події ----------
 function setAns(j,v){
@@ -620,7 +637,7 @@ function act(a,b){
       if(a==='tans'&&!answered(T.i))break;
       T.done[T.i]=true;if(a==='tskip'){T.skip[T.i]=true;T.ans[T.i]=[];}
       if(T.i===T.tasks.length-1){testCheck(true);T.view='result';T.i=0;KBD.classList.remove('show');}
-      else{T.i++;T.act=0;}
+      else{T.i++;T.act=0;testSave();}
       render();window.scrollTo(0,0);break;}
     case 'go':if(T.view==='result')T.view='errors';if(T.view==='errors'){T.i=+d.i;render();}break;
     case 'terrs':{const f=T.rec.tasks.findIndex(x=>x<1);T.i=f<0?0:f;T.view='errors';render();break;}
@@ -690,7 +707,7 @@ function detHtml(r){
     lv=parts.length?' (де саме: '+parts.join(', ')+')':'';
   }
   const mx=jMax(r);
-  let h=(r.finished===0?'<div class="badrow"><b class="no">Роботу НЕ завершено:</b> '+(r.endReason==='exits'?'3 виходи з вікна; ':'')+'дано відповідей: '+(r.answeredCount||0)+' з '+(r.tasks||[]).length+'.</div>':'')+
+  let h=(r.finished===0?'<div class="badrow"><b class="no">Роботу НЕ завершено:</b> '+(r.endReason==='exits'?'3 виходи з вікна; ':r.endReason==='progress'?'вікно закрилось або екран вимкнувся до кінця роботи (це все, що встигла/встиг зробити); ':'')+'дано відповідей: '+(r.answeredCount||0)+' з '+(r.tasks||[]).length+'.</div>':'')+
     '<div><b>Бал: '+nf(r.score)+' з '+mx+' ('+(r.percent!=null?r.percent:Math.round(r.score/mx*100))+' %) · оцінка ≈ '+gradeOf11(r.score,mx)+' з '+MAXG+'</b> · Виходів: <b>'+(r.leaves!=null?r.leaves:'—')+'</b>, поза вікном: '+fmtTime(r.awaySec||0)+lv+(r.leaveSecs&&r.leaveSecs.length?'; тривалість виходів, с: '+r.leaveSecs.join(', '):'')+(r.variant?' · варіант '+r.variant:'')+'</div>';
   (r.tasks||[]).forEach((m,i)=>{
     const bad=!(m>=1);
@@ -741,7 +758,7 @@ function commentFor(r,pr){
   order.forEach(function(n){const q=per[n],p=q.max?q.got/q.max:0;if(p>=.75&&q.full.length)strong.push([n,q,p]);if(q.lost.length&&p<.9)weak.push([n,q,p])});
   const unf=r.finished===0,noans=ans.filter(a=>a===''||a==='не знаю').length;
   const mxs=r.max||100;let g='<b>'+fmt(score)+' з '+mxs+'</b> ('+(r.percent!==undefined?r.percent:Math.round(score/mxs*100))+' %)<br>Оцінка ≈ <b>'+gradeOf11(score,mxs)+' з '+MAXG+'</b> (орієнтовно)';
-  if(unf)g+='<br><span class="r">Роботу не завершено: '+(r.answeredCount||0)+' з '+tasks.length+' завдань'+(r.endReason==='exits'?' (3 виходи з вікна)':'')+'</span>';
+  if(unf)g+='<br><span class="r">Роботу не завершено: '+(r.answeredCount||0)+' з '+tasks.length+' завдань'+(r.endReason==='exits'?' (3 виходи з вікна)':r.endReason==='progress'?' (вікно закрилось до кінця)':'')+'</span>';
   let st='';
   if(strong.length)st+=strong.map(x=>x[0]+' ('+fmt(x[1].got)+' з '+x[1].max+' б.)').join('; ')+'.';
   else{const fl=[].concat.apply([],order.map(n=>per[n].full));st+=fl.length?G('Правильно виконав','Правильно виконала')+': '+fl.slice(0,3).join('; ')+'.':'Правильних відповідей у цій роботі немає.'}
