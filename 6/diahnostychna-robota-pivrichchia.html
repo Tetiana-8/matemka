@@ -277,7 +277,7 @@ function fb(){ if(!fbPromise){ fbPromise=(async()=>{ const [appM,authM,fs]=await
 const coll=(db,fs)=>fs.collection(db,'artifacts',APP_ID,'public','data',COLLECTION);
 async function saveResult(rec){ try{rec=JSON.parse(JSON.stringify(rec));}catch(e){} try{ let q=JSON.parse(localStorage.getItem('pending_'+COLLECTION)||'[]'); q=q.filter(x=>x&&x.id!==rec.id); q.push(rec); localStorage.setItem('pending_'+COLLECTION,JSON.stringify(q)); }catch(e){} await flushPending(); }
 let _flushing=false;
-async function flushPending(){ if(_flushing)return; _flushing=true; try{ const key='pending_'+COLLECTION, tried={}; for(;;){ let q; try{q=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){q=[]} const item=q.find(x=>x&&!tried[x.id]); if(!item)break; tried[item.id]=1; let ok=false; for(let a=0;a<4&&!ok;a++){ try{ const {db,fs}=await fb(); await fs.setDoc(fs.doc(coll(db,fs),item.id),item); ok=true; }catch(e){ console.warn('Save failed',e); await new Promise(r=>setTimeout(r,1500*(a+1))); } } if(ok){ try{ const cur=JSON.parse(localStorage.getItem(key)||'[]').filter(x=>x&&x.id!==item.id); localStorage.setItem(key,JSON.stringify(cur)); }catch(e){} } } } finally { _flushing=false; } }
+async function flushPending(){ if(_flushing)return; _flushing=true; try{ const key='pending_'+COLLECTION, tried={}; for(;;){ let q; try{q=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){q=[]} const item=q.find(x=>x&&!tried[JSON.stringify(x)]); if(!item)break; tried[JSON.stringify(item)]=1; let ok=false; for(let a=0;a<4&&!ok;a++){ try{ const {db,fs}=await fb(); await fs.setDoc(fs.doc(coll(db,fs),item.id),item); ok=true; }catch(e){ console.warn('Save failed',e); await new Promise(r=>setTimeout(r,1500*(a+1))); } } if(ok){ try{ const sent=JSON.stringify(item); const cur=JSON.parse(localStorage.getItem(key)||'[]').filter(x=>x&&JSON.stringify(x)!==sent); localStorage.setItem(key,JSON.stringify(cur)); }catch(e){} } } } finally { _flushing=false; } }
 window.addEventListener('online',()=>{flushPending()}); setTimeout(()=>{flushPending()},2000);
 async function teacherLogin(pw){ try{ const {auth,authM}=await fb(); await authM.signInWithEmailAndPassword(auth,TEACHER_EMAIL,pw); return true; }catch(e){ return false; } }
 async function teacherLogout(){ try{ const {auth,authM}=await fb(); await authM.signOut(auth); await authM.signInAnonymously(auth); }catch(e){} }
@@ -743,6 +743,7 @@ $('#inSur').focus();
 function startTasks(){
   S.T=makeTest(S.seed); S.ans=S.T.map(t=>t.parts.map(()=>'')); S.dk=S.T.map(()=>false);
   S.idx=0; S.done=false; S.review=false; S.rec=null; S.res=null; S.t0=Date.now(); S.phase='test';
+  S.sid=S.t0+'_'+Math.random().toString(36).slice(2,8);
   $('#sTest').classList.remove('rv');
   showScr('sTest'); goTo(0); clock();
 }
@@ -798,7 +799,7 @@ $('#tAct').onclick=()=>{
 };
 $('#tDk').onclick=()=>{
   if(S.review) return;
-  S.ans[S.idx]=S.T[S.idx].parts.map(()=>''); S.dk[S.idx]=true;
+  S.ans[S.idx]=S.T[S.idx].parts.map(()=>''); S.dk[S.idx]=true; scheduleSave();
   if(S.idx<S.T.length-1) goTo(S.idx+1); else { renderTask(); paintTiles(); }
 };
 function fmtOpt(o){ return o.h; }
@@ -844,7 +845,7 @@ function cleanVal(el){
 }
 function storeFromEl(el){
   const v=cleanVal(el); if(v!==el.value) el.value=v;
-  S.ans[S.idx][+el.dataset.p]=v; S.dk[S.idx]=false; paintTiles();
+  S.ans[S.idx][+el.dataset.p]=v; S.dk[S.idx]=false; paintTiles(); scheduleSave();
 }
 $('#card').addEventListener('input',e=>{ const el=e.target.closest('.cell'); if(el&&!S.review) storeFromEl(el); });
 $('#card').addEventListener('focusin',e=>{ const el=e.target.closest('.cell'); if(el){ $$('.cell.foc',$('#card')).forEach(x=>x.classList.remove('foc')); S.focusEl=el; if(TOUCH) el.classList.add('foc'); } });
@@ -854,7 +855,7 @@ $('#card').addEventListener('click',e=>{
   if(b){
     const p=+b.dataset.p; S.ans[S.idx][p]=b.dataset.v; S.dk[S.idx]=false;
     $$('.tf[data-p="'+p+'"]',$('#card')).forEach(x=>x.classList.toggle('sel',x===b));
-    paintTiles(); return;
+    paintTiles(); scheduleSave(); return;
   }
   const el=e.target.closest('.cell'); if(el) setFoc(el);
 });
@@ -908,8 +909,7 @@ function stats(ptopic,pkind,ppts,pearn){
   for(let i=0;i<ptopic.length;i++){ const t=ptopic[i]; tp[t]=tp[t]||{e:0,m:0}; tp[t].e+=pearn[i]; tp[t].m+=ppts[i]; kd[pkind[i]].e+=pearn[i]; kd[pkind[i]].m+=ppts[i]; }
   return {tp:tp,kd:kd};
 }
-function finishAll(fin){
-  if(S.done) return; back(); clearInterval(clockT);
+function buildRec(fin,reason){
   const now=Date.now();
   const ptopic=[],pkind=[],ppts=[],pearn=[],pmark=[],tEarn=[],tMax=[],qtext=[],answers=[],correct=[];
   let answeredTasks=0;
@@ -924,9 +924,8 @@ function finishAll(fin){
   });
   const score=Math.round(pearn.reduce((a,b)=>a+b,0)*100)/100;
   const st=stats(ptopic,pkind,ppts,pearn);
-  S.done=true; S.phase=fin?'result':'ended';
-  const rec={
-    id:now+'_'+Math.random().toString(36).slice(2,8),
+  return {
+    id:S.sid,
     name:`${S.sur} ${S.nam}`, surname:S.sur, firstName:S.nam,
     ts:now, date:new Date(now).toISOString(),
     score:score, max:MAXPTS, grade11:gradeOf(score), percent:Math.round(score/MAXPTS*100),
@@ -935,11 +934,26 @@ function finishAll(fin){
     qtext:qtext, answers:answers, correct:correct,
     durationSec:Math.round((now-S.t0)/1000),
     leaves:W.leaves, awaySec:W.awaySec, leaveTasks:W.log.slice(), leaveSecs:W.durs.slice(),
-    finished:fin?1:0, answeredCount:answeredTasks, endReason:fin?'':'exits',
+    finished:fin?1:0, answeredCount:answeredTasks, endReason:fin?'':reason,
     variant:S.seed, test:TEST_NAME
   };
+}
+function finishAll(fin){
+  if(S.done) return; back(); clearInterval(clockT); clearTimeout(saveT);
+  S.done=true; S.phase=fin?'result':'ended';
+  const rec=buildRec(fin,'exits');
   S.rec=rec; saveResult(rec);
 }
+/* автозбереження: якщо вікно закрито або робота перервалась, учителька бачить відповіді, які встигли дати */
+let saveT=null;
+function saveProgress(){
+  clearTimeout(saveT);
+  if(!S.sid||S.done||!(S.phase==='test'||S.phase==='pre')) return;
+  try{ saveResult(buildRec(false,'interrupted')); }catch(e){}
+}
+function scheduleSave(){ clearTimeout(saveT); saveT=setTimeout(saveProgress,1500); }
+window.addEventListener('pagehide',saveProgress);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) saveProgress(); });
 function topicAdvice(r){
   const st=stats(r.ptopic,r.pkind,r.ppts,r.pearn), rows=[];
   Object.keys(st.tp).forEach(k=>rows.push({n:+k,e:st.tp[k].e,m:st.tp[k].m,f:st.tp[k].e/st.tp[k].m}));
@@ -1004,7 +1018,7 @@ function drawTable(){
     for(let i=0;i<NT;i++) h+=`<td>${(r.tasks&&r.tasks[i]!==undefined)?mk(r.tasks[i],(r.taskMax||[])[i]):''}</td>`;
     h+='</tr>';
     if(JR.open[k]){
-      h+=`<tr class="det"><td colspan="${7+NT}">${r.finished===0?`<div class="red">Роботу НЕ завершено: її закрито після трьох виходів із вікна; завдань із відповідями: ${r.answeredCount||0} з ${(r.tasks||[]).length}.</div>`:''}<div>Оцінка: <b>${g11(r)} з 11</b> (${r.percent!==undefined?r.percent:Math.round((r.score||0)/MAXPTS*100)} %) · Бал: ${fmt(r.score||0)} з ${r.max} · Теорія: ${r.theoryPct!==undefined?r.theoryPct+' %':'—'}, практика: ${r.practicePct!==undefined?r.practicePct+' %':'—'} · Виходів: ${r.leaves!==undefined?r.leaves:'—'}, поза вікном: ${r.awaySec!==undefined?fmtT(r.awaySec)+' хв:с':'—'}${lvInfo(r)} · Варіант: ${r.variant!==undefined?r.variant:'—'}</div><table><tr><th>№</th><th>Завдання</th><th>Відповідь учня</th><th>Правильна відповідь</th><th>Бали</th></tr>`;
+      h+=`<tr class="det"><td colspan="${7+NT}">${r.finished===0?`<div class="red">Роботу НЕ завершено: ${r.endReason==='interrupted'?'вікно закрито або робота перервалась до здачі (показано відповіді на момент останнього збереження)':'її закрито після трьох виходів із вікна'}; завдань із відповідями: ${r.answeredCount||0} з ${(r.tasks||[]).length}.</div>`:''}<div>Оцінка: <b>${g11(r)} з 11</b> (${r.percent!==undefined?r.percent:Math.round((r.score||0)/MAXPTS*100)} %) · Бал: ${fmt(r.score||0)} з ${r.max} · Теорія: ${r.theoryPct!==undefined?r.theoryPct+' %':'—'}, практика: ${r.practicePct!==undefined?r.practicePct+' %':'—'} · Виходів: ${r.leaves!==undefined?r.leaves:'—'}, поза вікном: ${r.awaySec!==undefined?fmtT(r.awaySec)+' хв:с':'—'}${lvInfo(r)} · Варіант: ${r.variant!==undefined?r.variant:'—'}</div><table><tr><th>№</th><th>Завдання</th><th>Відповідь учня</th><th>Правильна відповідь</th><th>Бали</th></tr>`;
       (r.qtext||[]).forEach((q,i)=>{
         const e=(r.tasks||[])[i], m=(r.taskMax||[])[i], bad=e!==undefined&&e===0, half=e!==undefined&&e>0&&e<m;
         h+=`<tr class="${bad?'rbad':(half?'rhalf':'')}"><td>${i+1}${bad?' ✗':(half?' ½':'')}</td><td>${esc(q)}</td><td>${esc((r.answers||[])[i]||'')}</td><td>${esc((r.correct||[])[i]||'')}</td><td>${e===undefined?'':fmt(e)+' / '+m}</td></tr>`;
@@ -1053,7 +1067,7 @@ function charOf(r,fw){
   if(!rec) rec='Окремих рекомендацій немає, продовжувати в тому ж темпі.';
   let con=`Рівень: ${level}. Результат ${fmt(r.score||0)} з ${r.max} балів (${pct} %).`;
   if(kd&&kd.T.m&&kd.P.m){ con+=` Теорія — ${r.theoryPct!==undefined?r.theoryPct:Math.round(kd.T.e/kd.T.m*100)} %, практика — ${r.practicePct!==undefined?r.practicePct:Math.round(kd.P.e/kd.P.m*100)} %.`; }
-  if(r.finished===0) con+=' Роботу завершено достроково через виходи з вікна, результат неповний.';
+  if(r.finished===0) con+=r.endReason==='interrupted'?' Роботу не здано: вікно закрито або робота перервалась, результат неповний.':' Роботу завершено достроково через виходи з вікна, результат неповний.';
   else if(r.leaves>0) con+=` Виходів із вікна: ${r.leaves}.`;
   if(r.durationSec!==undefined&&r.durationSec<600&&r.finished!==0) con+=' Роботу виконано надто швидко, результат варто перевірити.';
   if(fw) con+='<br><b>Перші роботи:</b> '+esc(fw);
