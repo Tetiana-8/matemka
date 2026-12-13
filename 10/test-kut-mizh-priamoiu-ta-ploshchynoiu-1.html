@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кут між прямою та площиною. Тест 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=STIX+Two+Text:ital,wght@0,500;0,700;1,500;1,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#e6f4e8;--bg2:#d2ebd9;--card:#f8fcf9;--acc:#2e7d5b;--acc2:#1f5e43;--acc-l:#d7efdf;--ink:#1b3a2b;--mut:#5d7a6a;
+  --ok:#2f9e44;--bad:#d64545;--qc:#2f9e44;
+}
+*{box-sizing:border-box}
+html{font-size:clamp(14px,min(2.2vh,1.25vw),22px)}
+body{margin:0;height:100dvh;overflow:hidden;font-family:'Nunito','Segoe UI',Arial,sans-serif;color:var(--ink);
+  background:linear-gradient(155deg,var(--bg1),var(--bg2));-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:62rem;margin:0 auto;padding:.4rem .9rem 0}
+#head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.3rem .3rem .3rem}
+#head .tt{font-weight:900;font-size:1.25rem;color:var(--acc2)}
+#head .lt{font-weight:700;font-size:.8rem;color:var(--mut);text-align:right}
+#card{flex:1;min-height:0;background:var(--card);border:.12rem solid #bfe0cb;border-radius:1.2rem;padding:1rem 1.4rem;overflow:auto;box-shadow:0 .2rem .8rem rgba(40,100,70,.08)}
+#foot{flex:none;text-align:center;font-size:10px;color:#8a9a90;letter-spacing:.05em;padding:4px 0}
+.nb{border:0;border-radius:2rem;padding:.55rem 1.6rem;font-weight:800;font-size:1.05rem;background:var(--acc);color:#fff;min-height:44px;transition:.15s}
+.nb:hover{background:var(--acc2)}.nb.ghost{background:var(--acc-l);color:var(--acc2)}.nb:disabled{opacity:.35;cursor:default}
+.bar{flex:none;display:flex;justify-content:center;gap:1rem;padding:.5rem 0 .2rem;flex-wrap:wrap}
+.cells{display:flex;flex-wrap:wrap;gap:.3rem;justify-content:center;margin:0 0 .5rem}
+.cell{width:2rem;height:2rem;border-radius:.5rem;border:.1rem solid #9cc7ad;background:#fff;font-weight:800;font-size:.85rem;color:var(--acc2);padding:0}
+.cell.cur{background:var(--acc);color:#fff;border-color:var(--acc)}
+.cell.ok{background:#d8f3de;border-color:var(--ok);color:#14602a}
+.cell.no{background:#fbe0e0;border-color:var(--bad);color:#8b1f1f}
+.cell.done{background:var(--acc-l)}
+.qnum{display:inline-block;background:var(--qc);color:#fff;border-radius:.6rem;padding:.05rem .7rem;font-weight:900;font-size:.95rem;margin-bottom:.4rem}
+.kind{float:right;font-size:.8rem;font-weight:800;color:var(--mut)}
+.q{font-size:1.3rem;line-height:1.5;font-weight:600;margin:.2rem 0 .6rem}
+.fig{height:min(36vh,22rem);width:100%;max-width:40rem;margin:0 auto .4rem;background:#fff;border-radius:1rem;border:.1rem solid #d7eadf}
+.opts{display:flex;flex-direction:column;gap:.45rem}
+.opt{border:.13rem solid #b8d6c4;background:#fff;border-radius:.9rem;padding:.5rem 1rem;font-size:1.2rem;font-weight:700;min-height:44px;color:var(--ink);text-align:left;display:flex;gap:.7rem;align-items:center;transition:.12s}
+.opt b.l{color:#7a8f83;min-width:1.3rem}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt.sel{border-color:var(--acc);background:#eaf7ef}
+.opt.good{background:#d8f3de;border-color:var(--ok);color:#14602a}
+.opt.bad{background:#fbe0e0;border-color:var(--bad);color:#8b1f1f}
+.opt:disabled{cursor:default}
+.inrow{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;justify-content:center}
+.inp{font:800 1.5rem 'Nunito',sans-serif;padding:.4rem .8rem;border-radius:.8rem;border:.14rem solid #9cc7ad;width:13rem;max-width:100%;text-align:center;color:var(--ink)}
+.inp:focus{outline:none;border-color:var(--acc)}
+.inp.good{border-color:var(--ok);background:#effaf1}.inp.bad{border-color:var(--bad);background:#fdf0f0}
+.kbtn{border:0;border-radius:.7rem;background:var(--acc-l);color:var(--acc2);font-weight:900;font-size:1.3rem;min-width:2.8rem;min-height:2.8rem}
+.kbtn:hover{background:#c3e6d0}
+.hint{font-size:.9rem;color:var(--mut);font-weight:700;text-align:center;margin-top:.4rem}
+.fb{margin-top:.7rem;font-weight:800;font-size:1.15rem;text-align:center}
+.fb.g{color:var(--ok)}.fb.r{color:var(--bad)}
+.exp{margin-top:.6rem;background:#fff8db;border:.1rem solid #f2c230;border-radius:.8rem;padding:.5rem .9rem;font-size:1.05rem;line-height:1.5}
+.m{font-family:'STIX Two Text','Cambria Math','Times New Roman',serif;font-style:italic;font-size:1.1em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;line-height:1.15}
+.fr>span:first-child{border-bottom:.07em solid currentColor;padding:0 .18em .05em}
+.fr>span:last-child{padding:.05em .18em 0}
+sup{font-size:.65em;line-height:0}
+.center{text-align:center}
+.big{font-size:2.6rem;font-weight:900;color:var(--acc2);text-align:center}
+.field{display:block;margin:.5rem auto;max-width:22rem}.field span{display:block;font-weight:800;color:var(--mut);font-size:.95rem}
+.field input{width:100%;font:700 1.2rem 'Nunito',sans-serif;padding:.5rem .8rem;border-radius:.7rem;border:.13rem solid #9cc7ad}
+.field input.err{border-color:var(--bad)}
+.shot{margin:.8rem auto;background:#fff3b0;border:.14rem solid #e6b800;border-radius:1rem;padding:.5rem 1rem;font-weight:800;width:fit-content}
+.warn{margin:.6rem auto;color:#8b1f1f;font-weight:700;max-width:36rem}
+.ov{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(20,50,35,.45)}
+.ov .box{background:#fff;border-radius:1.2rem;padding:1rem 1.4rem;max-width:min(60rem,94%);max-height:90%;overflow:auto;box-shadow:0 .5rem 2rem rgba(0,0,0,.3)}
+table.k{border-collapse:collapse;width:100%;font-size:.95rem}
+table.k th,table.k td{border:.1rem solid #9cc7ad;padding:.3rem .5rem;text-align:left;vertical-align:top}
+table.k th{background:var(--acc-l)}
+table.k td.a{font-weight:900;color:#14602a;white-space:nowrap}
+.keyb{position:fixed;right:.8rem;bottom:.6rem;border:0;background:transparent;font-size:.8rem;color:#7a9486;font-weight:800;z-index:5}
+@media print{#app,.keyb{display:none}.ov{position:static;background:none}.ov .box{max-height:none;box-shadow:none;max-width:100%}.ov .bar{display:none}}
+@media (max-width:700px){.q{font-size:1.1rem}.opt{font-size:1.05rem}#card{padding:.7rem}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="head"><div class="tt">Кут між прямою та площиною · Тест 1</div><div class="lt">Геометрія, 10 клас<br>Домашнє завдання після 1-го уроку · базовий рівень</div></div>
+  <div id="cellsWrap"></div>
+  <div id="card"></div>
+  <div class="bar" id="bar"></div>
+  <div id="foot">Автор розробки Ковтун Тетяна</div>
+</div>
+<button class="keyb" id="keyBtn">🔑 Ключ для вчителя</button>
+<script>
+/* ================= 3D-малюнки (SVG, обертання мишею/пальцем) ================= */
+const G3={
+  add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],
+  sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],
+  mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],
+  dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+  cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+  len:a=>Math.hypot(a[0],a[1],a[2]),
+  nrm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l]},
+  lerp:(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t],
+  pol:(r,deg,z=0)=>[r*Math.cos(deg*Math.PI/180),r*Math.sin(deg*Math.PI/180),z]
+};
+const GC={edge:'#2d4a3a',ink:'#1b3a2b',perp:'#2f9e44',sl:'#7048e8',pr:'#e8590c',pl:'#1971c2',ang:'#d6336c',hi:'#e8590c'};
+const NS3='http://www.w3.org/2000/svg';
+/* площина z = h: прямокутник */
+const planeXY=(cx,cy,hw,hh,z=0)=>[[cx-hw,cy-hh,z],[cx+hw,cy-hh,z],[cx+hw,cy+hh,z],[cx-hw,cy+hh,z]];
+const CUBEF=[['A','B','C','D'],['A1','B1','C1','D1'],['A','B','B1','A1'],['B','C','C1','B1'],['C','D','D1','C1'],['D','A','A1','D1']];
+function boxPts(a,b,c){ // A — ліва передня, B — ліва задня, C — права задня, D — права передня (як у підручнику)
+  return {A:[0,0,0],B:[0,b,0],C:[a,b,0],D:[a,0,0],A1:[0,0,c],B1:[0,b,c],C1:[a,b,c],D1:[a,0,c]};
+}
+const lab3=id=>String(id).replace(/1$/,'₁');
+function scene3d(host,build,o={}){
+  const W=o.W||600,H=o.H||460,Y0=o.yaw==null?-0.5:o.yaw,P0=o.pitch==null?0.42:o.pitch;
+  let yaw=Y0,pitch=P0,drag=null;
+  host.innerHTML='';
+  const svg=document.createElementNS(NS3,'svg');
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+  svg.style.cssText='width:100%;height:100%;touch-action:none;cursor:grab;display:block;user-select:none';
+  host.appendChild(svg);
+  function draw(){
+    const sc=build();const P=sc.P||{};
+    const get=p=>typeof p==='string'?P[p]:p;
+    let ctr=sc.ctr,R=sc.R;
+    if(!ctr||!R){
+      const pts=[];Object.values(P).forEach(p=>pts.push(p));
+      sc.prims.forEach(p=>{if(p&&p.t==='poly')p.p.forEach(q=>pts.push(get(q)))});
+      const mn=[0,1,2].map(i=>Math.min(...pts.map(p=>p[i]))),mx=[0,1,2].map(i=>Math.max(...pts.map(p=>p[i])));
+      ctr=ctr||[0,1,2].map(i=>(mn[i]+mx[i])/2);
+      R=R||Math.max(...pts.map(p=>G3.len(G3.sub(p,ctr))))*1.08;
+    }
+    const D=R*6,S=Math.min(W,H)/(2*R)*(o.zoom||0.98);
+    const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+    const tfv=v=>{const x1=v[0]*cy-v[1]*sy,y1=v[0]*sy+v[1]*cy;return [x1,y1*sp+v[2]*cp,y1*cp-v[2]*sp]};
+    const pj=p=>{const q=tfv(G3.sub(get(p),ctr)),k=D/(D+q[2]);return {x:W/2+q[0]*k*S,y:H/2-q[1]*k*S,d:q[2]}};
+    const polys=[],hid=[],vis=[],dots=[],lbls=[],arcs=[];
+    const fs=o.fs||22;
+    const seg=(a,b,s,hidden)=>{
+      const A=pj(a),B=pj(b),c=s.c||GC.edge,w=s.w||2.4,dsh=(hidden||s.dash)?`stroke-dasharray="${w*2.6} ${w*2.2}"`:'';
+      (hidden||s.dash?hid:vis).push(`<line x1="${A.x.toFixed(1)}" y1="${A.y.toFixed(1)}" x2="${B.x.toFixed(1)}" y2="${B.y.toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${dsh} opacity="${hidden?.75:(s.op||1)}"/>`);
+      if(s.arrow){const g=Math.atan2(B.y-A.y,B.x-A.x),z=13;vis.push(`<polygon fill="${c}" points="${B.x},${B.y} ${B.x-z*Math.cos(g-.4)},${B.y-z*Math.sin(g-.4)} ${B.x-z*Math.cos(g+.4)},${B.y-z*Math.sin(g+.4)}"/>`)}
+    };
+    const poly=(pts,s)=>{
+      const q=pts.map(pj),dm=q.reduce((a,b)=>a+b.d,0)/q.length;
+      polys.push({dm,h:`<polygon points="${q.map(a=>a.x.toFixed(1)+','+a.y.toFixed(1)).join(' ')}" fill="${s.fill||'none'}" fill-opacity="${s.op==null?.15:s.op}" stroke="${s.stroke||'none'}" stroke-width="${s.sw||1.5}" ${s.dash?'stroke-dasharray="7 5"':''} stroke-linejoin="round"/>`});
+    };
+    const label=(p,txt,s)=>{
+      const q=pj(p);let dx,dy;
+      if(s.lo){dx=s.lo[0];dy=s.lo[1]}else{dx=q.x-W/2;dy=q.y-H/2;if(Math.hypot(dx,dy)<1){dx=0;dy=-1}}
+      const l=Math.hypot(dx,dy)||1,off=fs*(s.off==null?0.95:s.off);
+      lbls.push(`<text x="${(q.x+dx/l*off).toFixed(1)}" y="${(q.y+dy/l*off).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-family="'STIX Two Text','Times New Roman',serif" font-style="${s.up?'normal':'italic'}" font-weight="700" font-size="${fs*(s.size||1)}" fill="${s.c||GC.ink}" stroke="#f8fcf9" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${txt}</text>`);
+    };
+    sc.prims.forEach(pr=>{
+      if(!pr)return;
+      if(pr.t==='poly')poly(pr.p.map(get),pr);
+      else if(pr.t==='seg')seg(get(pr.a),get(pr.b),pr,false);
+      else if(pr.t==='solid'){
+        const vs=[...new Set(pr.faces.flat())].map(get),c0=G3.mul(vs.reduce(G3.add,[0,0,0]),1/vs.length);
+        const em=new Map();
+        pr.faces.forEach(f=>{
+          const p3=f.map(get),fc=G3.mul(p3.reduce(G3.add,[0,0,0]),1/p3.length);
+          let n=G3.cross(G3.sub(p3[1],p3[0]),G3.sub(p3[2],p3[0]));if(G3.dot(n,G3.sub(fc,c0))<0)n=G3.mul(n,-1);
+          const front=tfv(n)[2]<0;
+          if(pr.tint)poly(p3,{fill:pr.tint,op:front?.07:.03});
+          f.forEach((v,j)=>{const u=f[(j+1)%f.length],k=[v,u].sort().join('|');const e=em.get(k)||{a:v,b:u,vis:false};e.vis=e.vis||front;em.set(k,e)});
+        });
+        em.forEach(e=>seg(get(e.a),get(e.b),{c:pr.c||GC.edge,w:pr.w||2.4},!e.vis));
+      }
+      else if(pr.t==='arc'){
+        const O=get(pr.O),u=G3.nrm(G3.sub(get(pr.A),O)),w0=G3.nrm(G3.sub(get(pr.B),O));
+        const cs=Math.max(-1,Math.min(1,G3.dot(u,w0))),ang=Math.acos(cs);
+        let v=G3.sub(w0,G3.mul(u,cs));v=G3.len(v)<1e-9?[0,0,1]:G3.nrm(v);
+        const r=pr.r||0.6,n=28,pts=[];
+        for(let i=0;i<=n;i++){const t=ang*i/n;pts.push(G3.add(O,G3.add(G3.mul(u,r*Math.cos(t)),G3.mul(v,r*Math.sin(t)))))}
+        const q=pts.map(pj),c=pr.c||GC.ang;
+        arcs.push(`<path d="M${pj(O).x.toFixed(1)},${pj(O).y.toFixed(1)} ${q.map(a=>'L'+a.x.toFixed(1)+','+a.y.toFixed(1)).join(' ')} Z" fill="${c}" fill-opacity="${pr.op==null?.18:pr.op}" stroke="none"/>`);
+        arcs.push(`<polyline points="${q.map(a=>a.x.toFixed(1)+','+a.y.toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="2.6"/>`);
+        if(pr.n2){const q2=pts.map(p=>pj(G3.add(O,G3.mul(G3.sub(p,O),0.82))));arcs.push(`<polyline points="${q2.map(a=>a.x.toFixed(1)+','+a.y.toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="2.2"/>`)}
+        if(pr.label){const t=ang/2,m=G3.add(O,G3.add(G3.mul(u,r*1.75*Math.cos(t)),G3.mul(v,r*1.75*Math.sin(t))));const Q=pj(m),Oq=pj(O);
+          const k=pr.lk||1;lbls.push(`<text x="${(Oq.x+(Q.x-Oq.x)*k).toFixed(1)}" y="${(Oq.y+(Q.y-Oq.y)*k).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-family="'STIX Two Text','Times New Roman',serif" font-style="italic" font-weight="700" font-size="${fs*(pr.size||1)}" fill="${c}" stroke="#f8fcf9" stroke-width="4" paint-order="stroke">${pr.label}</text>`)}
+      }
+      else if(pr.t==='rm'){
+        const O=get(pr.O),s=pr.s||0.3,u=G3.mul(G3.nrm(G3.sub(get(pr.A),O)),s),v=G3.mul(G3.nrm(G3.sub(get(pr.B),O)),s);
+        const a=G3.add(O,u),b=G3.add(a,v),d=G3.add(O,v);
+        seg(a,b,{c:pr.c||'#334',w:1.8});seg(b,d,{c:pr.c||'#334',w:1.8});
+      }
+      else if(pr.t==='pt'){
+        const p=pr.p||P[pr.id],q=pj(p),c=pr.c||GC.ink;
+        dots.push(`<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${pr.r||5.5}" fill="${c}" stroke="#fff" stroke-width="1.5"/>`);
+        const t=pr.label===false?null:(pr.label||lab3(pr.id||''));
+        if(t)label(p,t,pr);
+      }
+      else if(pr.t==='txt')label(get(pr.p),pr.s,pr);
+    });
+    polys.sort((a,b)=>b.dm-a.dm);
+    let hint='';
+    if(!o.bare)hint=`<text x="10" y="${H-10}" font-size="15" font-weight="700" fill="#8aa596" font-family="Nunito,Arial,sans-serif">↻ тягни — обертай</text>`;
+    svg.innerHTML=polys.map(p=>p.h).join('')+arcs.join('')+hid.join('')+vis.join('')+dots.join('')+lbls.join('')+hint;
+  }
+  svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};try{svg.setPointerCapture(e.pointerId)}catch(_){}svg.style.cursor='grabbing'});
+  svg.addEventListener('pointermove',e=>{if(!drag)return;const r=svg.getBoundingClientRect(),k=600/(r.width||600);
+    yaw-=(e.clientX-drag.x)*0.009*k;pitch=Math.max(-0.15,Math.min(1.5,pitch+(e.clientY-drag.y)*0.009*k));drag={x:e.clientX,y:e.clientY};draw()});
+  const up=()=>{drag=null;svg.style.cursor='grab'};
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  svg.addEventListener('dblclick',()=>{yaw=Y0;pitch=P0;draw()});
+  draw();
+  return {draw,reset:()=>{yaw=Y0;pitch=P0;draw()}};
+}
+
+/* ================= малюнки для тестів ================= */
+const m=s=>`<i class="m">${s}</i>`;
+const fr=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const PH=m('φ'),AL=m('α');
+const ang=s=>`∠${m(s)}`;
+const PLANE=(p,lab='α',lp)=>[{t:'poly',p,fill:'#a5d8ff',op:.32,stroke:GC.pl,sw:1.6},{t:'txt',p:lp||p[1],s:lab,c:GC.pl,size:1.15,lo:[1,1],off:.3}];
+const SEG=(a,b,c,w=3,x={})=>Object.assign({t:'seg',a,b,c,w},x);
+const PT=(id,lo,x={})=>Object.assign({t:'pt',id,lo},x);
+const TX=(p,s,c,lo,x={})=>Object.assign({t:'txt',p,s,c,lo,off:.6},x);
+const S3=Math.sqrt(3),S2=Math.SQRT2;
+const OPT={fs:27,zoom:1.04};
+function fRel(el){
+  const O=[0,0,0],M=[0,0,2.2],A=G3.pol(3.3,195);
+  scene3d(el,()=>({P:{O,M,A},prims:[...PLANE(planeXY(-1.2,0,2.9,1.8)),SEG(M,O,GC.perp),SEG(M,A,GC.sl),SEG(O,A,GC.pr),{t:'arc',O:A,A:O,B:M,r:.7,label:'φ'},{t:'rm',O,A,B:M,s:.25},
+    PT('M',[0,-1]),PT('O',[1,.5]),PT('A',[-1,.5]),TX(G3.lerp(M,O,.5),'d',GC.perp,[1,0]),TX(G3.lerp(M,A,.5),'l',GC.sl,[-1,-1]),TX(G3.lerp(O,A,.5),'p',GC.pr,[0,1],{off:.7})],ctr:[-1.3,0,0.8],R:2.8}),Object.assign({yaw:-0.15,pitch:0.3},OPT));
+}
+const CB=boxPts(2,2,2);CB.O=[1,1,0];
+const CL={A:[-1,.6],B:[-1,-.3],C:[1,-.3],D:[1,.6],A1:[-1,.3],B1:[-1,-.6],C1:[1,-.6],D1:[1,.3],O:[0,1]};
+function fCube(o={}){
+  return el=>scene3d(el,()=>{
+    const pr=[];
+    if(o.plane)pr.push({t:'poly',p:o.plane.map(k=>CB[k]),fill:'#74c0fc',op:.35,stroke:GC.pl,sw:2});
+    pr.push({t:'solid',faces:CUBEF,tint:'#2e7d5b'});
+    if(o.line)pr.push(SEG(o.line[0],o.line[1],GC.sl,4));
+    ['A','B','C','D','A1','B1','C1','D1'].forEach(k=>pr.push(PT(k,CL[k],{r:4.5})));
+    if(o.O)pr.push(PT('O',CL.O,{r:4.5}),SEG('O','A',GC.edge,1.4,{dash:true}));
+    return {P:CB,prims:pr,ctr:[1,1,1],R:2.25};
+  },Object.assign({yaw:-0.45,pitch:0.4},OPT));
+}
+function fBox(el){
+  const P=boxPts(4,3,5);   // AD = 4, AB = 3, AA1 = 5
+  scene3d(el,()=>({P,prims:[{t:'poly',p:['A','B','C','D'].map(k=>P[k]),fill:'#74c0fc',op:.3,stroke:GC.pl,sw:1.5},{t:'solid',faces:CUBEF,tint:'#2e7d5b'},SEG('B1','D',GC.sl,4),
+    ...['A','B','C','D','A1','B1','C1','D1'].map(k=>PT(k,CL[k],{r:4.5})),TX(G3.lerp(P.A,P.B,.5),'3',GC.ink,[-1,.2],{up:true,size:.8}),TX(G3.lerp(P.A,P.D,.5),'4',GC.ink,[0,1],{up:true,size:.8}),TX(G3.lerp(P.D,P.D1,.5),'5',GC.ink,[1,0],{up:true,size:.8})],ctr:[2,1.5,2.5],R:4.1}),Object.assign({yaw:-0.5,pitch:0.35},OPT));
+}
+/* MA ⊥ (ABC) */
+function fTriPerp(ma,ab,ac,angB=-60,angC=25){
+  return el=>{
+    const A=[0,0,0],M=[0,0,ma],B=G3.pol(ab,angB),C=G3.pol(ac,angC);
+    scene3d(el,()=>({P:{A,M,B,C},prims:[{t:'poly',p:[A,B,C],fill:'#a5d8ff',op:.35,stroke:GC.pl,sw:2},SEG(M,A,GC.perp),SEG(M,B,GC.sl),SEG(M,C,GC.sl),SEG(A,B,GC.edge,2.4),SEG(A,C,GC.edge,2.4),SEG(B,C,GC.edge,2.4),
+      {t:'rm',O:A,A:B,B:M,s:ab*.07},{t:'rm',O:A,A:C,B:M,s:ab*.07},PT('M',[0,-1]),PT('A',[-1,0]),PT('B',[0,1]),PT('C',[1,0])]}),Object.assign({yaw:-0.3,pitch:0.3},OPT));
+  };
+}
+function fRegTri(a,ma){
+  return el=>{
+    const R=a/S3,O=[0,0,0],A=G3.pol(R,180),B=G3.pol(R,-60),C=G3.pol(R,60),M=G3.add(A,[0,0,ma]);
+    scene3d(el,()=>({P:{A,B,C,O,M},prims:[{t:'poly',p:[A,B,C],fill:'#a5d8ff',op:.35,stroke:GC.pl,sw:2},SEG(A,B,GC.edge,2.4),SEG(B,C,GC.edge,2.4),SEG(C,A,GC.edge,2.4),SEG(M,A,GC.perp),SEG(M,O,GC.sl),
+      {t:'rm',O:A,A:O,B:M,s:a*.05},PT('M',[0,-1]),PT('A',[-1,0]),PT('B',[0,1]),PT('C',[1,0]),PT('O',[.5,.9])]}),Object.assign({yaw:-0.25,pitch:0.4},OPT));
+  };
+}
+/* точка над площиною, перпендикуляр і похилі (кути з площиною a1, a2 — у градусах, напрямки th1, th2) */
+function fSlants(o){
+  return el=>{
+    const h=o.h,H=[0,0,0],T=[0,0,h];
+    const B=G3.pol(h/Math.tan(o.a1*Math.PI/180),o.th1),C=G3.pol(h/Math.tan(o.a2*Math.PI/180),o.th2);
+    const n=o.names;  // [верхня, основа перпендикуляра, перша, друга]
+    const P={};P[n[0]]=T;P[n[1]]=H;P[n[2]]=B;P[n[3]]=C;
+    const xs=[H,B,C].map(q=>q[0]),ys=[H,B,C].map(q=>q[1]),mg=Math.max(...xs.concat(ys).map(Math.abs))*0.22+0.2;
+    const x0=Math.min(...xs)-mg,x1=Math.max(...xs)+mg,y0=Math.min(...ys)-mg,y1=Math.max(...ys)+mg;
+    const pr=[...PLANE(planeXY((x0+x1)/2,(y0+y1)/2,(x1-x0)/2,(y1-y0)/2)),SEG(T,H,GC.perp),SEG(T,B,GC.sl),SEG(T,C,GC.sl),SEG(H,B,GC.pr,2.4,{dash:true}),SEG(H,C,GC.pr,2.4,{dash:true}),{t:'rm',O:H,A:B,B:T,s:h*.1}];
+    if(o.base)pr.push(SEG(B,C,GC.edge,2.4));
+    if(o.arcs){pr.push({t:'arc',O:B,A:H,B:T,r:h*.28},{t:'arc',O:C,A:H,B:T,r:h*.28,n2:o.a1!==o.a2})}
+    pr.push(PT(n[0],[0,-1]),PT(n[1],o.hlo||[.4,1]),PT(n[2],[-1,.4]),PT(n[3],[1,.4]));
+    scene3d(el,()=>({P,prims:pr}),Object.assign({yaw:-0.3,pitch:0.4},OPT));
+  };
+}
+function fSquareM(s,h,K){
+  return el=>{
+    const a=s/2,A=[-a,-a,0],B=[-a,a,0],C=[a,a,0],D=[a,-a,0],O=[0,0,0],M=[0,0,h],Kp=[0,-a,0];
+    const pr=[{t:'poly',p:[A,B,C,D],fill:'#a5d8ff',op:.35,stroke:GC.pl,sw:2},SEG(M,A,GC.sl),SEG(M,B,GC.sl,2.4),SEG(M,C,GC.sl,2.4),SEG(M,D,GC.sl,2.4),SEG(M,O,GC.perp,2.6,{dash:true}),SEG(A,C,GC.edge,1.4,{dash:true}),SEG(B,D,GC.edge,1.4,{dash:true}),
+      PT('M',[0,-1]),PT('A',[-1,.6]),PT('B',[-1,-.4]),PT('C',[1,-.4]),PT('D',[1,.6]),PT('O',[.6,-.2])];
+    if(K)pr.push(SEG(M,Kp,'#e8590c',3),SEG(O,Kp,GC.edge,1.4,{dash:true}),{t:'pt',p:Kp,label:'K',lo:[0,1]});
+    scene3d(el,()=>({P:{A,B,C,D,O,M},prims:pr}),Object.assign({yaw:-0.4,pitch:0.4},OPT));
+  };
+}
+function fCross(el){
+  const hx=Math.sqrt(75)/2,A=[-hx,0,2],B=[hx,0,-3],A1=[-hx,0,0],B1=[hx,0,0],X=G3.lerp(A,B,2/5);
+  scene3d(el,()=>({P:{A,B,A1,B1,X},prims:[...PLANE(planeXY(0,0,5.4,1.6)),SEG(A,X,GC.sl,3.4),SEG(X,B,GC.sl,3.4,{dash:true}),SEG(A,A1,GC.perp,2.6),SEG(B,B1,GC.perp,2.6,{dash:true}),SEG(A1,B1,GC.pr,2.4,{dash:true}),
+    {t:'rm',O:A1,A:B1,B:A,s:.35},{t:'rm',O:B1,A:A1,B:B,s:.35},PT('A',[0,-1]),PT('B',[0,1]),PT('A1',[-1,.6]),PT('B1',[1,-.6]),TX(G3.lerp(A,A1,.5),'2',GC.perp,[-1,0],{up:true,size:.8}),TX(G3.lerp(B,B1,.5),'3',GC.perp,[1,0],{up:true,size:.8})]}),Object.assign({yaw:-0.15,pitch:0.36},OPT));
+}
+
+/* ================= Тест 1: базовий рівень ================= */
+const TEST={title:'Кут між прямою та площиною. Тест 1',about:'Домашнє завдання після 1-го уроку · базовий рівень',code:'3636',Q:[
+ {type:'choice',q:`Пряма ${m('a')} паралельна площині ${AL}. Чому дорівнює кут між прямою ${m('a')} і площиною ${AL}?`,
+  o:['0°','90°','45°','кут не визначений'],exp:'За означенням кут між прямою, паралельною площині (або яка лежить у ній), і площиною дорівнює 0°.'},
+ {type:'choice',q:`Пряма ${m('a')} перпендикулярна до площини ${AL}. Чому дорівнює кут між прямою ${m('a')} і площиною ${AL}?`,
+  o:['90°','0°','45°','180°'],exp:'За означенням кут між перпендикулярними прямою і площиною дорівнює 90°.'},
+ {type:'choice',q:'Якщо пряма перетинає площину й не перпендикулярна до неї, то кутом між прямою та площиною називають кут між …',
+  o:['прямою та її проекцією на площину','прямою та перпендикуляром до площини','прямою та будь-якою прямою площини','перпендикуляром до площини та проекцією прямої'],exp:'Означення: кут між прямою та її проекцією на площину.'},
+ {type:'choice',q:`Яких значень може набувати кут ${PH} між прямою та площиною?`,
+  o:[`0° ≤ ${PH} ≤ 90°`,`0° &lt; ${PH} &lt; 90°`,`0° ≤ ${PH} ≤ 180°`,`0° &lt; ${PH} ≤ 180°`],exp:'Кут може дорівнювати 0° (пряма паралельна площині або лежить у ній) і 90° (пряма перпендикулярна до площини).'},
+ {type:'choice',q:`На малюнку ${m('MO')} ⊥ ${AL}, ${m('d')} — відстань від точки ${m('M')} до площини, ${m('l')} — похила, ${m('p')} — її проекція, ${PH} — кут між похилою і площиною. Яка рівність правильна?`,fig:fRel,
+  o:[`sin ${PH} = ${fr(m('d'),m('l'))}`,`sin ${PH} = ${fr(m('p'),m('l'))}`,`sin ${PH} = ${fr(m('d'),m('p'))}`,`sin ${PH} = ${fr(m('l'),m('d'))}`],exp:`У прямокутному трикутнику ${m('MOA')} синус гострого кута дорівнює відношенню протилежного катета до гіпотенузи: sin ${PH} = ${fr(m('d'),m('l'))}.`},
+ {type:'num',q:'Похила утворює з площиною кут 35°. Знайдіть кут між цією похилою та перпендикуляром, проведеними з тієї самої точки (у градусах).',ans:55,ansTxt:'55°',alts:['55','55°','55 градусів'],
+  exp:'Перпендикуляр, похила і проекція утворюють прямокутний трикутник: 90° − 35° = 55°.'},
+ {type:'choice',q:`${m('ABCDA₁B₁C₁D₁')} — куб. Укажіть кут між прямою ${m('A₁C')} і площиною ${m('ABC')}.`,fig:fCube({line:['A1','C'],plane:['A','B','C','D']}),
+  o:[ang('A₁CA'),ang('A₁CB'),ang('A₁CD'),ang('CA₁A')],exp:`${m('A₁A')} ⊥ (${m('ABC')}), тому ${m('AC')} — проекція прямої ${m('A₁C')} на площину ${m('ABC')}; шуканий кут — ${ang('A₁CA')}.`},
+ {type:'num',q:`${m('ABCDA₁B₁C₁D₁')} — куб. Знайдіть кут між прямою ${m('A₁C₁')} і площиною ${m('ABC')} (у градусах).`,fig:fCube({line:['A1','C1'],plane:['A','B','C','D']}),ans:0,ansTxt:'0°',alts:['0','0°'],
+  exp:`${m('A₁C₁')} ∥ ${m('AC')}, а ${m('AC')} лежить у площині ${m('ABC')}, тому ${m('A₁C₁')} ∥ (${m('ABC')}) і кут дорівнює 0°.`},
+ {type:'num',q:'Похила завдовжки 10 см утворює з площиною кут 30°. Знайдіть відстань від кінця похилої, що не лежить у площині, до площини.',unit:'см',ans:5,ansTxt:'5',alts:['5','5,0','5.0','10/2'],
+  exp:`${m('d')} = ${m('l')} · sin 30° = 10 · ${fr(1,2)} = 5 (см).`},
+ {type:'num',q:'Проекція похилої на площину дорівнює 6 см, а кут між похилою і площиною — 60°. Знайдіть довжину похилої.',unit:'см',ans:12,ansTxt:'12',alts:['12','12,0','24/2'],
+  exp:`${m('l')} = ${fr(m('p'),'cos 60°')} = ${fr('6',fr(1,2))} = 12 (см).`},
+ {type:'choice',q:'Проекція похилої на площину у 2 рази менша від самої похилої. Чому дорівнює кут між похилою та площиною?',
+  o:['60°','30°','45°','90°'],exp:`cos ${PH} = ${fr(m('p'),m('l'))} = ${fr(1,2)}, тому ${PH} = 60°.`},
+ {type:'num',q:'Відстань від точки до площини дорівнює 7 см, а проекція похилої, проведеної з цієї точки, теж дорівнює 7 см. Знайдіть кут між похилою та площиною (у градусах).',ans:45,ansTxt:'45°',alts:['45','45°'],
+  exp:`tg ${PH} = ${fr(m('d'),m('p'))} = ${fr(7,7)} = 1, тому ${PH} = 45°.`},
+ {type:'num',q:'Із точки до площини проведено перпендикуляр і похилу. Кут між похилою і перпендикуляром дорівнює 20°. Знайдіть кут між похилою і площиною (у градусах).',ans:70,ansTxt:'70°',alts:['70','70°'],
+  exp:'Гострі кути прямокутного трикутника в сумі дають 90°: 90° − 20° = 70°.'},
+ {type:'num',q:`Пряма ${m('MA')} перпендикулярна до площини ${m('ABC')}, ${m('AB')} = ${m('AM')} = 5 см. Знайдіть кут між прямою ${m('MB')} і площиною ${m('ABC')} (у градусах).`,fig:fTriPerp(5,5,4,-60,30),ans:45,ansTxt:'45°',alts:['45','45°'],
+  exp:`${m('AB')} — проекція ${m('MB')}. △${m('MAB')} — прямокутний рівнобедрений (${m('AM')} = ${m('AB')}), тому ${ang('MBA')} = 45°.`},
+ {type:'choice',q:'Із точки до площини проведено дві похилі, які утворюють з площиною рівні кути. Яке твердження правильне?',
+  o:['похилі рівні','одна похила вдвічі довша за другу','проекції похилих різні','похилі перпендикулярні одна до одної'],exp:`Прямокутні трикутники «перпендикуляр — похила — проекція» рівні за катетом (спільний перпендикуляр) і протилежним гострим кутом, тому похилі рівні (№ 36.9).`}
+]};
+
+/* ================= перевірка відповідей ================= */
+/* обчислює вираз: числа (кома або крапка), √, /, *, ·, дужки, 4√3, √3/2, 1/√2, sqrt(3), корінь 3 */
+function evalAns(raw){
+  if(raw==null)return NaN;
+  let s=String(raw).toLowerCase().trim();
+  s=s.replace(/градус(ів|и|а)?|град\.?|см|°|\s/g,'');
+  s=s.replace(/sqrt|корінь|корень|кор\.?/g,'√').replace(/[−–—]/g,'-').replace(/[·×∙]/g,'*').replace(/:/g,'/').replace(/,/g,'.');
+  if(!s||/[^0-9.√*\/()+\-]/.test(s))return NaN;
+  let i=0;
+  const peek=()=>s[i];
+  function num(){const m=/^\d+(\.\d+)?|^\.\d+/.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;return parseFloat(m[0])}
+  function factor(){
+    const c=peek();
+    if(c==='-'){i++;return -factor()}
+    if(c==='+'){i++;return factor()}
+    if(c==='√'){i++;const v=atom();if(v<0)throw 0;return Math.sqrt(v)}
+    return atom();
+  }
+  function atom(){
+    const c=peek();
+    if(c==='('){i++;const v=expr();if(peek()!==')')throw 0;i++;return v}
+    if(c==='√')return factor();
+    if(c!==undefined&&/[0-9.]/.test(c))return num();
+    throw 0;
+  }
+  function term(){
+    let v=factor();
+    for(;;){const c=peek();
+      if(c==='*'){i++;v*=factor()}
+      else if(c==='/'){i++;const d=factor();if(d===0)throw 0;v/=d}
+      else if(c==='√'||c==='('){v*=factor()}   /* 4√3, 2(…) */
+      else break;}
+    return v;
+  }
+  function expr(){let v=term();for(;;){const c=peek();if(c==='+'){i++;v+=term()}else if(c==='-'){i++;v-=term()}else break}return v}
+  try{const v=expr();if(i!==s.length)return NaN;return v}catch(e){return NaN}
+}
+const same=(a,b)=>isFinite(a)&&Math.abs(a-b)<=1e-6*Math.max(1,Math.abs(b));
+function isRight(q,a){
+  if(q.type==='choice')return a!=null&&q.view[a]&&q.view[a].ok;
+  return same(evalAns(a),q.ans);
+}
+
+/* ================= інтерфейс тесту ================= */
+(function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const LET=['А','Б','В','Г','Д'];
+const Q=TEST.Q,N=Q.length;
+const S={screen:'start',sur:'',fn:'',i:0,ans:[],lock:[],mark:[],leaves:0,t0:0,ri:0};
+const PRAISE=['Правильно!','Чудово!','Так тримати!','Молодець!','Бездоганно!'];
+function prep(){
+  Q.forEach(q=>{if(q.type==='choice')q.view=shuffle(q.o.map((h,k)=>({h,ok:k===0})))});
+  S.ans=Array(N).fill(null);S.lock=Array(N).fill(false);S.mark=Array(N).fill(0);S.i=0;S.leaves=0;S.t0=Date.now();
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.screen==='task')S.leaves++});
+const score=()=>S.mark.reduce((a,b)=>a+b,0);
+const grade=x=>Math.round(x*12/N);
+function cells(mode){
+  return '<div class="cells">'+Q.map((q,k)=>{
+    let c='';if(mode==='task'){c=k===S.i?'cur':S.lock[k]?(S.mark[k]?'ok':'no'):''}else{c=(S.mark[k]?'ok':'no')+(k===S.ri?' cur':'')}
+    return `<button class="cell ${c}" data-k="${k}">${k+1}</button>`}).join('')+'</div>';
+}
+function bindCells(fn){document.querySelectorAll('.cell').forEach(b=>b.onclick=()=>fn(+b.dataset.k))}
+function render(){
+  $('#cellsWrap').innerHTML='';$('#bar').innerHTML='';
+  ({start:rStart,task:rTask,result:rResult,review:rReview})[S.screen]();
+}
+function rStart(){
+  $('#card').innerHTML=`<div class="center"><div class="big" style="font-size:2rem;margin-top:.6rem">${TEST.title}</div>
+   <div style="font-weight:700;color:var(--mut);margin:.4rem 0 1rem">${TEST.about}</div>
+   <label class="field"><span>Прізвище</span><input id="sur" autocomplete="off" value="${esc(S.sur)}"></label>
+   <label class="field"><span>Ім’я</span><input id="fn" autocomplete="off" value="${esc(S.fn)}"></label>
+   <div class="hint" id="nh"></div>
+   <div class="hint" style="max-width:34rem;margin:.8rem auto">Завдань: ${N}. За кожну правильну відповідь — 1 бал. Відповідь до завдання можна дати лише один раз.<br>Числові відповіді записуйте числом; корінь — кнопкою √ (наприклад, 4√3). Дріб — через «/» або десятковим дробом (1/2 або 0,5). Кути — у градусах, без знака °.</div>
+   <button class="nb" id="go" style="margin-top:.6rem;font-size:1.3rem;padding:.7rem 2.6rem">Почати ▶</button></div>`;
+  const go=()=>{S.sur=$('#sur').value.trim();S.fn=$('#fn').value.trim();
+    if(!S.sur||!S.fn){$('#nh').textContent='Введіть прізвище та ім’я';$('#nh').style.color='var(--bad)';return}
+    prep();S.screen='task';render()};
+  $('#go').onclick=go;$('#fn').onkeydown=e=>{if(e.key==='Enter')go()};$('#sur').onkeydown=e=>{if(e.key==='Enter')$('#fn').focus()};
+}
+function qHead(q,k){return `<span class="qnum">Завдання ${k+1} з ${N}</span><span class="kind">${q.type==='choice'?'вибір відповіді':'введіть відповідь'}</span><div class="q">${q.q}</div>${q.fig?'<div class="fig" id="qf"></div>':''}`}
+function rTask(){
+  const k=S.i,q=Q[k],L=S.lock[k];
+  $('#cellsWrap').innerHTML=cells('task');bindCells(j=>{S.i=j;render()});
+  let body='';
+  if(q.type==='choice'){
+    body='<div class="opts">'+q.view.map((o,j)=>{
+      let c='';if(L){if(j===S.ans[k])c=o.ok?'good':'bad'}else if(j===S.ans[k])c='sel';
+      return `<button class="opt ${c}" data-j="${j}" ${L?'disabled':''}><b class="l">${LET[j]}</b><span>${o.h}</span></button>`}).join('')+'</div>';
+  }else{
+    const v=S.ans[k]==null?'':S.ans[k];
+    body=`<div class="inrow"><span style="font-weight:800">${q.pre||'Відповідь:'}</span><input class="inp ${L?(S.mark[k]?'good':'bad'):''}" id="inp" autocomplete="off" value="${esc(v)}" ${L?'disabled':''}>${q.unit?`<span style="font-weight:800">${q.unit}</span>`:''}
+      ${L?'':'<button class="kbtn" data-ins="√">√</button><button class="kbtn" data-ins="/">/</button><button class="kbtn" data-ins=",">,</button>'}</div>`;
+  }
+  const fb=L?`<div class="fb ${S.mark[k]?'g':'r'}">${S.mark[k]?PRAISE[k%PRAISE.length]:'Помилка.'}</div>`:'';
+  $('#card').innerHTML=qHead(q,k)+body+fb;
+  if(q.fig)q.fig($('#qf'));
+  const allDone=S.lock.every(x=>x);
+  $('#bar').innerHTML=(k>0?'<button class="nb ghost" id="pv">← Назад</button>':'')+
+    (L?'':'<button class="nb" id="ok" disabled>Відповісти</button>')+
+    (L&&!allDone?'<button class="nb" id="nx">Далі →</button>':'')+
+    (allDone?'<button class="nb" id="fin">Результат →</button>':`<button class="nb ghost" id="end">Завершити</button>`);
+  const okB=$('#ok');
+  const refresh=()=>{if(okB)okB.disabled=S.ans[k]==null||String(S.ans[k]).trim()===''};
+  if(q.type==='choice'&&!L)document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{S.ans[k]=+b.dataset.j;document.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b));refresh()});
+  if(q.type==='num'&&!L){
+    const inp=$('#inp');inp.oninput=()=>{S.ans[k]=inp.value;refresh()};
+    inp.onkeydown=e=>{if(e.key==='Enter'&&okB&&!okB.disabled)answer()};
+    document.querySelectorAll('[data-ins]').forEach(b=>b.onclick=()=>{const p=inp.selectionStart??inp.value.length,t=b.dataset.ins;
+      inp.value=inp.value.slice(0,p)+t+inp.value.slice(inp.selectionEnd??p);inp.focus();inp.setSelectionRange(p+t.length,p+t.length);S.ans[k]=inp.value;refresh()});
+  }
+  refresh();
+  if(okB)okB.onclick=answer;
+  if($('#pv'))$('#pv').onclick=()=>{S.i--;render()};
+  if($('#nx'))$('#nx').onclick=()=>{let j=S.lock.findIndex((x,t)=>!x&&t>k);if(j<0)j=S.lock.findIndex(x=>!x);S.i=j;render()};
+  if($('#fin'))$('#fin').onclick=()=>{S.screen='result';render()};
+  if($('#end'))$('#end').onclick=()=>{const left=S.lock.filter(x=>!x).length;
+    const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="box center"><div style="font-weight:800;font-size:1.2rem">Без відповіді залишилось завдань: ${left}.<br>Завершити тест?</div><div class="bar"><button class="nb ghost" id="no">Повернутися</button><button class="nb" id="yes">Завершити</button></div></div>`;
+    document.body.appendChild(o);o.querySelector('#no').onclick=()=>o.remove();o.querySelector('#yes').onclick=()=>{o.remove();S.lock=S.lock.map(()=>true);S.screen='result';render()}};
+}
+function answer(){
+  const k=S.i,q=Q[k];S.lock[k]=true;S.mark[k]=isRight(q,S.ans[k])?1:0;render();
+}
+function ansText(q,a){
+  if(a==null||String(a).trim()==='')return '—';
+  if(q.type==='choice')return LET[a]+') '+q.view[a].h;
+  return esc(a)+(q.unit?' '+q.unit:'');
+}
+function rightText(q){
+  if(q.type==='choice'){const j=q.view.findIndex(o=>o.ok);return LET[j]+') '+q.view[j].h}
+  return q.ansTxt+(q.unit?' '+q.unit:'');
+}
+function rResult(){
+  const sc=score(),sec=Math.round((Date.now()-S.t0)/1000);
+  $('#card').innerHTML=`<div class="center"><div style="font-weight:800;font-size:1.3rem;margin-top:.4rem">${esc(S.sur+' '+S.fn)}</div>
+   <div style="color:var(--mut);font-weight:700">${TEST.title}</div>
+   <div class="big" style="margin-top:.6rem">${sc} з ${N}</div>
+   <div class="big" style="font-size:1.8rem">Оцінка: ${grade(sc)} ${['бал','бали','балів'][grade(sc)%10===1&&grade(sc)!==11?0:(grade(sc)%10>=2&&grade(sc)%10<=4&&(grade(sc)<10||grade(sc)>20))?1:2]} (з 12)</div>
+   <div style="font-weight:700;color:var(--mut)">Час виконання: ${Math.floor(sec/60)} хв ${sec%60} с</div>
+   ${S.leaves>=3?`<div class="warn">Ви виходили з вікна тесту ${S.leaves} разів.</div>`:''}
+   <div class="shot">Зробіть скриншот цього екрана та прикріпіть його до д/з</div></div>`;
+  $('#bar').innerHTML='<button class="nb ghost" id="rv">Переглянути помилки</button><button class="nb" id="ag">↻ Пройти ще раз</button>';
+  $('#rv').onclick=()=>{const f=S.mark.findIndex(x=>!x);S.ri=f<0?0:f;S.screen='review';render()};
+  $('#ag').onclick=()=>{S.screen='start';render()};
+}
+function rReview(){
+  const k=S.ri,q=Q[k],ok=S.mark[k];
+  $('#cellsWrap').innerHTML=cells('rev');bindCells(j=>{S.ri=j;render()});
+  $('#card').innerHTML=qHead(q,k)+`<div style="font-size:1.15rem;line-height:1.7">Ваша відповідь: <b style="color:${ok?'var(--ok)':'var(--bad)'}">${ansText(q,S.ans[k])}</b>${ok?' ✓':`<br>Правильна відповідь: <b style="color:var(--ok)">${rightText(q)}</b>`}</div>${q.exp?`<div class="exp">${q.exp}</div>`:''}`;
+  if(q.fig)q.fig($('#qf'));
+  $('#bar').innerHTML=`<button class="nb ghost" id="bk">← До результату</button><button class="nb ghost" id="p" ${k===0?'disabled':''}>←</button><button class="nb ghost" id="n" ${k===N-1?'disabled':''}>→</button>`;
+  $('#bk').onclick=()=>{S.screen='result';render()};$('#p').onclick=()=>{S.ri--;render()};$('#n').onclick=()=>{S.ri++;render()};
+}
+/* ---- ключ для вчителя ---- */
+$('#keyBtn').onclick=()=>{
+  const o=document.createElement('div');o.className='ov';
+  o.innerHTML=`<div class="box center"><div style="font-weight:900;font-size:1.2rem;color:var(--acc2)">Ключ відповідей для вчителя</div>
+   <label class="field"><span>Код вчителя</span><input id="pw" type="password" autocomplete="off"></label><div class="hint" id="pm"></div>
+   <div class="bar"><button class="nb ghost" id="cx">Скасувати</button><button class="nb" id="in">Відкрити</button></div></div>`;
+  document.body.appendChild(o);const pw=o.querySelector('#pw');pw.focus();
+  const open=()=>{
+    if(pw.value.trim()!==TEST.code){o.querySelector('#pm').textContent='Неправильний код';return}
+    o.innerHTML=`<div class="box"><div style="font-weight:900;font-size:1.25rem;color:var(--acc2);margin-bottom:.5rem">Ключ відповідей · ${TEST.title}</div>
+     <table class="k"><tr><th>№</th><th>Завдання</th><th>Відповідь</th><th>Розв’язання</th></tr>${Q.map((q,k)=>`<tr><td>${k+1}</td><td>${q.q}</td><td class="a">${q.type==='choice'?q.o[0]:q.ansTxt+(q.unit?' '+q.unit:'')}${q.type==="num"&&q.altShow?`<div style="font-weight:600;color:var(--mut);font-size:.85em;white-space:normal">також: ${q.altShow}</div>`:''}</td><td>${q.exp||''}</td></tr>`).join('')}</table>
+     <p class="hint">Оцінка: правильних відповідей × 12 / ${N}, округлено. Варіанти відповідей у тесті перемішуються, тому в ключі вказано саму відповідь, а не букву.</p>
+     <div class="bar"><button class="nb ghost" id="pr">Друк</button><button class="nb" id="cl">Закрити</button></div></div>`;
+    o.querySelector('#cl').onclick=()=>o.remove();o.querySelector('#pr').onclick=()=>window.print();
+  };
+  o.querySelector('#in').onclick=open;pw.onkeydown=e=>{if(e.key==='Enter')open()};o.querySelector('#cx').onclick=()=>o.remove();
+};
+render();
+})();
+
+</script>
+</body>
+</html>
