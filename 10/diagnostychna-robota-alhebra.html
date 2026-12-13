@@ -124,6 +124,7 @@ sup{font-size:.7em;line-height:0;vertical-align:super}.ov,m-ov{border-top:1.5px 
 m-ov{border-top:1.5px solid currentColor;padding:0 2px;margin-left:1px}m-fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.2}m-nu{display:block;border-bottom:1.6px solid currentColor;padding:0 4px}m-de{display:block;padding:0 4px}
 sup.sf{font-size:.95em;line-height:1;display:inline-flex;align-items:center;vertical-align:super;white-space:nowrap}.nw{white-space:nowrap}sup.sf m-fr{margin:0 1px}
 
+#fsgate{position:fixed;inset:0;background:rgba(59,18,40,.92);z-index:150;display:none;align-items:center;justify-content:center;padding:14px}#fsgate.on{display:flex}#fsgate .gb{background:#fff;border-radius:16px;max-width:420px;width:100%;padding:20px;text-align:center;line-height:1.5}
 </style>
 </head>
 <body>
@@ -668,7 +669,7 @@ function leave(){
   if(!(S.screen==='task'||S.screen==='pre')||S.saved||S.awayAt)return;
   S.awayAt=Date.now(); S.leaves++; S.leaveTasks.push(S.i+1);
   alarm(8000);
-  if(S.leaves>=END_AT){ clearTimeout(_sv); S.ended=true; S.saved=true; saveRecord(0,'exits'); } else saveProgress();
+  if(S.leaves>=END_AT){ clearTimeout(_sv); S.ended=true; S.saved=true; FS_REQ=false; saveRecord(0,'exits'); } else saveProgress();
 }
 function back(){
   if(!S.awayAt)return;
@@ -677,9 +678,51 @@ function back(){
   if(S.saved)return;
   showNotice();
 }
-document.addEventListener('visibilitychange',()=>{document.hidden?leave():back();});
-window.addEventListener('blur',leave);
-window.addEventListener('focus',back);
+/* повноекранний режим і ознаки другого вікна (розділений екран, плаваюче вікно) */
+const gate=document.createElement('div'); gate.id='fsgate'; document.body.appendChild(gate);
+const FS_OK=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
+let FS_REQ=false,_maxA=0,_gateKey='';
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
+function running(){return (S.screen==='task'||S.screen==='pre')&&!S.saved;}
+function areaNow(){return window.innerWidth*window.innerHeight;}
+function shrunk(){const a=areaNow(); if(a>_maxA)_maxA=a; return _maxA>0&&a<_maxA*0.78;}
+function enterFs(){
+  try{
+    const e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;
+    if(f){const p=f.call(e); if(p&&p.then)return p.then(()=>{FS_REQ=!!fsEl();check();}).catch(()=>{FS_REQ=!!fsEl();});FS_REQ=!!fsEl();}
+  }catch(err){}
+  return Promise.resolve();
+}
+function leaveFs(){
+  FS_REQ=false;
+  try{ if(fsEl()){const x=document.exitFullscreen||document.webkitExitFullscreen; if(x)x.call(document);} }catch(err){}
+  gate.classList.remove('on'); _gateKey='';
+}
+function away(){
+  return document.hidden||(S.touched&&!document.hasFocus())||(FS_REQ&&!fsEl())||shrunk();
+}
+function gateUpdate(){
+  const sh=running()&&shrunk(), nf=running()&&FS_REQ&&!fsEl();
+  const key=sh?'s':nf?'f':'';
+  if(key===_gateKey)return; _gateKey=key;
+  if(!key){gate.classList.remove('on');return;}
+  gate.innerHTML='<div class="gb"><div><b>'+(sh?'Закрийте друге вікно (розділений екран) і поверніть роботу на весь екран.':'Роботу можна виконувати лише на весь екран.')+'</b></div><div class="center" style="margin-top:14px"><button class="btn" id="fsback" type="button">Продовжити</button></div></div>';
+  gate.classList.add('on');
+  document.getElementById('fsback').onclick=()=>{enterFs().then(check);check();};
+}
+function check(){
+  if(S.awayAt||running()){ if(away())leave(); else back(); }
+  gateUpdate();
+}
+document.addEventListener('visibilitychange',check);
+window.addEventListener('blur',()=>{if(S.awayAt||running())leave();gateUpdate();});
+window.addEventListener('focus',check);
+window.addEventListener('resize',check);
+window.addEventListener('orientationchange',()=>{setTimeout(()=>{_maxA=Math.max(areaNow(),_maxA*0.95);check();},700);});
+document.addEventListener('fullscreenchange',check);
+document.addEventListener('webkitfullscreenchange',check);
+document.addEventListener('pointerdown',()=>{S.touched=true;},true);
+setInterval(check,500);
 const nt=document.getElementById('nt'),ntBox=document.getElementById('ntBox');
 function showNotice(){
   let h='<div>Під час тестування не можна виходити з екрана тестування, інакше тест може завершитися, і доведеться проходити все спочатку.</div>';
@@ -710,6 +753,7 @@ function bindCells(mode){
 }
 function refreshCells(){ const c=document.getElementById('cellsRow'); if(!c)return; const tmp=document.createElement('div'); tmp.innerHTML=cellsHtml('task'); c.innerHTML=tmp.firstChild.innerHTML; bindCells('task'); }
 function render(){
+  if(S.screen==='result'||S.screen==='errors'||S.screen==='ended'||S.screen==='start')leaveFs();
   if(S.screen==='start')return renderStart();
   if(S.screen==='task')return renderTask();
   if(S.screen==='pre')return renderPre();
@@ -721,7 +765,7 @@ function renderStart(){
   app.innerHTML=HEAD+'<div class="card"><label class="field"><span>Прізвище</span><input id="sur" autocomplete="off" autofocus value="'+esc(S.surname)+'" class="'+(S.badName&&!S.surname.trim()?'err':'')+'"></label>'+
     '<label class="field"><span>Ім’я</span><input id="fn" autocomplete="off" value="'+esc(S.first)+'" class="'+(S.badName&&!S.first.trim()?'err':'')+'"></label>'+
     '<div class="hint" id="nh">'+(S.badName?'Введіть прізвище та ім’я, щоб почати':'')+'</div>'+
-    '<div class="rule">Не виходьте з вікна тесту. Після 3-го виходу з вікна роботу буде завершено, і вам доведеться почати спочатку.</div>'+
+    '<div class="rule">'+(FS_OK?'Робота відкриється на весь екран. ':'')+'Не виходьте з вікна тесту й не відкривайте інші вікна. Після 3-го виходу з вікна роботу буде завершено, і вам доведеться почати спочатку.</div>'+
     '<div class="center"><button class="btn" id="go" type="button">Почати</button></div></div><div style="flex:1"></div>'+FOOT;
   const sur=document.getElementById('sur'),fn=document.getElementById('fn');
   sur.oninput=()=>{S.surname=sur.value;}; fn.oninput=()=>{S.first=fn.value;};
@@ -729,7 +773,7 @@ function renderStart(){
     audioInit();
     S.surname=sur.value; S.first=fn.value;
     if(!S.surname.trim()||!S.first.trim()){S.badName=true;renderStart();return;}
-    S.badName=false; begin();
+    S.badName=false; _maxA=areaNow(); S.touched=true; enterFs(); begin();
   };
   sur.addEventListener('keydown',e=>{if(e.key==='Enter')fn.focus();});
   fn.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('go').click();});
