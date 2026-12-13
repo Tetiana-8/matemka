@@ -266,6 +266,8 @@ footer{flex:none;text-align:center;font:10px/1.2 system-ui,-apple-system,"Segoe 
 .ctab.w2 th{font-size:1.4rem;color:var(--ink)}
 .ghost>*,.tw,.sv>*{min-width:0;max-width:100%}
 @media (max-width:700px){.cbg{grid-template-columns:repeat(2,1fr)!important}.ctab.w th{font-size:.9rem}}
+.pic{display:inline-flex;align-items:center;gap:.4rem}
+.it{display:inline-flex;flex-direction:column;align-items:center;font-weight:900;font-size:1.1rem;gap:.1rem}
 
 </style>
 </head>
@@ -458,28 +460,28 @@ function arrowPage(el, c){
   }
   draw();
 }
-/* задача з розв'язанням по кроках і полем відповіді внизу */
+/* задача з розв'язанням по кроках (без поля відповіді: відповідь з'являється в кінці розв'язання) */
 function solvePage(el, c){
   el.classList.add('top');
-  var s = 0, L = null, R;
+  var s = 0, L = null, R, scored = false;
   if (c.fig){ var sp = split(el); sp.L.parentNode.classList.add('top'); L = sp.L; R = sp.R; }
   else { R = mk('div', 'stack nf'); R.style.maxWidth = '62rem'; el.appendChild(R); }
   R.classList.add('sv');
   R.appendChild(mk('div', 'qhead', (c.num ? '<span class="badge">' + c.num + '</span>' : '') + '<div class="cond">' + c.cond + '</div>'));
   if (c.extra) R.appendChild(mk('div', 'stack', c.extra));
+  R.appendChild(mk('div', 'qbox qc1', '<div class="qrow"><span class="qtext">' + c.q + '</span></div>'));
+  function ans(){ return '<div class="fb ok">Відповідь: ' + c.a + (c.unit ? ' ' + c.unit : '') + '</div>'; }
   var work = mk('div', 'ghost'), ghost = mk('div', 'stack'), real = mk('div', 'stack');
-  ghost.style.visibility = 'hidden'; ghost.setAttribute('aria-hidden', 'true'); ghost.innerHTML = c.work(c.n);
+  ghost.style.visibility = 'hidden'; ghost.setAttribute('aria-hidden', 'true'); ghost.innerHTML = c.work(c.n) + ans();
   work.appendChild(ghost); work.appendChild(real); R.appendChild(work);
   var btns = mk('div', 'btns'), go = mk('button', 'go big', '↓'); go.title = 'Далі'; btns.appendChild(go); R.appendChild(btns);
-  var box = mk('div', 'qbox qc1'), fb = mk('div', 'fb'); fb.hidden = true;
-  box.innerHTML = '<div class="qrow"><span class="qtext">' + c.q + '</span></div>';
-  R.appendChild(box); R.appendChild(fb);
-  function draw(){ if (L) L.innerHTML = c.fig(s); real.innerHTML = c.work(s); go.hidden = s >= c.n; }
+  function draw(){
+    if (L) L.innerHTML = c.fig(s);
+    real.innerHTML = c.work(s) + (s >= c.n ? ans() : '');
+    go.hidden = s >= c.n;
+    if (s >= c.n && !scored){ scored = true; addScore(5); confetti(12); }
+  }
   go.onclick = function(){ if (s < c.n){ s++; draw(); } };
-  numFields(box, [{ a: c.a, unit: c.unit }], function(ok){
-    if (ok){ s = c.n; draw(); fb.className = 'fb ok'; fb.innerHTML = '✓ Правильно!'; fb.hidden = false; addScore(5); confetti(12); }
-    else { fb.className = 'fb bad'; fb.innerHTML = '✗ Неправильно. ' + (c.hint || 'Спробуйте ще раз.'); fb.hidden = false; }
-  });
   draw();
 }
 
@@ -625,7 +627,7 @@ function treeSVG(seqs, o){
 /* дерево варіантів, що росте вниз: корінь угорі, варіанти внизу */
 function treeDownSVG(seqs, o){
   o = o || {};
-  var D = seqs[0].length, L = seqs.length, cw = o.cw || 92, lh = o.lh || 66, left = o.heads ? 112 : 20, top = 26;
+  var D = seqs[0].length, L = seqs.length, cw = o.cw || 92, lh = o.lh || 66, left = (o.heads || o.pad) ? 112 : 20, top = 26;
   var shown = o.shown, miss = o.miss || {};
   function key(q){ return q.join(''); }
   function vis(i){ if (shown == null) return true; if (typeof shown === 'number') return i < shown; return !!shown[key(seqs[i])]; }
@@ -717,7 +719,7 @@ function builder(el, c){
   l2.appendChild(btns); l2.appendChild(cnt);
   [head, l1, l2, fb, ask, tr].forEach(function(x){ R.appendChild(x); });
   function tree(miss){
-    tr.innerHTML = treeDownSVG(st.all.map(function(q){ return q.map(String); }), { shown: st.found, miss: miss, cmap: dmap(c.digits), heads: HEADS[c.len] });
+    tr.innerHTML = treeDownSVG(st.all.map(function(q){ return q.map(String); }), { shown: st.found, miss: miss, cmap: dmap(c.digits), heads: st.done ? HEADS[c.len] : null, pad: true });
   }
   function paintSlots(){
     slots.innerHTML = '';
@@ -740,7 +742,7 @@ function builder(el, c){
     });
   }
   function finish(){
-    st.done = true; all.hidden = true; nxt.hidden = !c.gen; del.hidden = true;
+    st.done = true; all.hidden = true; nxt.hidden = !c.gen; del.hidden = true; tree();
     var N = st.all.length;
     if (c.askCount){ say('ok', '✓ Молодці! Усі числа записано.'); askCount(); return; }
     say('ok', '✓ Молодці! Знайдено всі ' + N + ' ' + plural(N, 'число', 'числа', 'чисел') + '.' + (c.ans ? '<br>' + c.ans : ''));
@@ -844,15 +846,22 @@ function mountSVG(){
 }
 /* плаття і туфлі: кольори для боксиків */
 var DRC = ['#d6336c', '#1971c2', '#2f9e44', '#7048e8'], SHC = ['#222222', '#e8590c'];
+function dressIcon(c, w){ w = w || 84; return '<svg viewBox="0 0 80 100" width="' + w + '" height="' + Math.round(w * 1.25) + '" style="vertical-align:middle"><path d="M22,4 L32,4 L40,18 L48,4 L58,4 L56,38 L78,98 L2,98 L24,38 Z" fill="' + c + '" stroke="#3a1736" stroke-width="3" stroke-linejoin="round"/></svg>'; }
+function shoeIcon(c, w){ w = w || 120; return '<svg viewBox="0 0 90 36" width="' + w + '" height="' + Math.round(w * .4) + '" style="vertical-align:middle"><path d="M2,32 L2,2 Q12,20 40,24 L42,32 Z" fill="' + c + '" stroke="#999" stroke-width="1.5" stroke-linejoin="round"/><path d="M48,32 L48,2 Q58,20 86,24 L88,32 Z" fill="' + c + '" stroke="#999" stroke-width="1.5" stroke-linejoin="round"/></svg>'; }
+function balloonIcon(c){ return '<svg viewBox="0 0 40 62" width="46" height="71" style="display:block;margin:0 auto"><path d="M20,46 q-5,7 1,15" fill="none" stroke="#6b7280" stroke-width="1.8"/><ellipse cx="20" cy="22" rx="16" ry="20" fill="' + c + '"/><ellipse cx="14" cy="14" rx="4" ry="7" fill="#fff" opacity=".45"/><path d="M15,41 L25,41 L20,47 Z" fill="' + c + '"/></svg>'; }
 var DRN = ['малинове', 'синє', 'зелене', 'фіолетове'], SHN = ['чорні', 'помаранчеві'];
+/* людинки: колір і підпис */
+var PLC = ['#1971c2', '#2f9e44', '#222222'], ENC = ['#e8590c', '#7048e8'];
+function personIcon(c, w){ w = w || 34; return '<svg viewBox="0 0 40 54" width="' + w + '" height="' + Math.round(w * 54 / 40) + '" style="vertical-align:middle"><circle cx="20" cy="12" r="10" fill="' + c + '"/><path d="M3,52 Q3,26 20,26 Q37,26 37,52 Z" fill="' + c + '"/></svg>'; }
 /* пілоти й інженери: k — скільки пілотів уже з'єднано з інженерами */
 function crewSVG(k){
-  var Pp = [[90, 60], [90, 160], [90, 260]], Ie = [[330, 110], [330, 210]], s = '';
-  Pp.forEach(function(p, pi){ if (pi < (k || 0)) Ie.forEach(function(q, qi){ s += '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" stroke="' + PAIRC[pi * 2 + qi] + '" stroke-width="4.5" stroke-linecap="round"/>'; }); });
-  Pp.forEach(function(p, i){ s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="30" fill="#1971c2"/>' + T(p[0], p[1], 'П' + (i + 1), { c: '#fff' }); });
-  Ie.forEach(function(p, i){ s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="30" fill="#e8590c"/>' + T(p[0], p[1], 'І' + (i + 1), { c: '#fff' }); });
-  s += T(90, 306, 'пілоти', { fs: 18, c: '#1971c2' }) + T(330, 256, 'інженери', { fs: 18, c: '#e8590c' });
-  return svgW(420, 325, s, '3 пілоти і 2 інженери');
+  var Pp = [[90, 85], [90, 185], [90, 285]], Ie = [[330, 135], [330, 235]], s = '';
+  Pp.forEach(function(p, pi){ if (pi < (k || 0)) Ie.forEach(function(q, qi){ s += '<line x1="' + p[0] + '" y1="' + (p[1] - 10) + '" x2="' + q[0] + '" y2="' + (q[1] - 10) + '" stroke="' + PAIRC[pi * 2 + qi] + '" stroke-width="4.5" stroke-linecap="round"/>'; }); });
+  function person(p, c, lab){ return '<g transform="translate(' + (p[0] - 26) + ',' + (p[1] - 44) + ') scale(1.3)"><circle cx="20" cy="12" r="10" fill="' + c + '" stroke="#fff" stroke-width="2"/><path d="M3,52 Q3,26 20,26 Q37,26 37,52 Z" fill="' + c + '" stroke="#fff" stroke-width="2"/></g>' + T(p[0], p[1] + 38, lab, { c: c, fs: 22 }); }
+  Pp.forEach(function(p, i){ s += person(p, PLC[i], 'П' + (i + 1)); });
+  Ie.forEach(function(p, i){ s += person(p, ENC[i], 'І' + (i + 1)); });
+  s += T(90, 16, 'пілоти', { fs: 20, c: '#555' }) + T(330, 66, 'інженери', { fs: 20, c: '#555' });
+  return svgW(420, 345, s, '3 пілоти і 2 інженери');
 }
 /* план району: сітка 2×2 квартали */
 var ROUTES = ['ППСС', 'ПСПС', 'ПССП', 'СППС', 'СПСП', 'ССПП'];
@@ -937,13 +946,13 @@ var GNM = { 'О': 'Олена', 'В': 'Валентина', 'К': 'Катери�
 var DUTY = perms(['О', 'В', 'К'], 3);
 function cs(t, c){ return '<span style="color:' + c + '">' + t + '</span>'; }
 /* таблиця «по стовпчику на варіант»: rows — підписи рядків, P — варіанти, n — скільки стовпчиків заповнено */
-function permTable(rows, P, n, nm, col){
+function permTable(rows, P, n, nm, col, cellFn){
   var h = '<table class="ctab w"><tbody>';
   rows.forEach(function(r, i){
     h += '<tr><th>' + r + '</th>';
-    for (var j = 0; j < P.length; j++){
+    for (var j = 0; j < Math.min(n, P.length); j++){
       var t = P[j][i];
-      h += j < n ? '<td' + (j === n - 1 ? ' class="hl"' : '') + ' style="color:' + col[t] + '">' + nm[t] + '</td>' : '<td class="e"></td>';
+      h += '<td' + (j === n - 1 ? ' class="hl"' : '') + (cellFn ? '' : ' style="color:' + col[t] + '"') + '>' + (cellFn ? cellFn(t) : nm[t]) + '</td>';
     }
     h += '</tr>';
   });
@@ -1016,23 +1025,25 @@ function pageOrder(el){
 }
 function pageTable(el){
   var IC = ['пломбір', 'шоколадне', 'полуничне'], SY = ['карамельний', 'ягідний'], ICc = ['#b45309', '#7c3aed', '#d6336c'], SYc = ['#e8590c', '#2f9e44'];
-  arrowPage(el, { title: 'Таблиця варіантів', n: 4, layout: 'col',
+  arrowPage(el, { title: 'Таблиця варіантів', n: 7, layout: 'col',
     top: function(){ return '<div class="tx big">У кафе є 3 види морозива і 2 види сиропу. Скільки є варіантів вибрати морозиво з одним сиропом?</div>'; },
     fig: function(s){
+      var cells = Math.min(s, 6), rws = Math.ceil(cells / 2);
+      if (!cells) return '';
       var h = '<table class="ctab w2"><thead><tr><th></th>';
-      SY.forEach(function(y, j){ h += '<th style="color:' + SYc[j] + '">сироп ' + y + '</th>'; });
+      SY.forEach(function(y, j){ if (cells >= j + 1) h += '<th style="color:' + SYc[j] + '">сироп ' + y + '</th>'; });
       h += '</tr></thead><tbody>';
-      IC.forEach(function(x, i){
-        h += '<tr><th style="color:' + ICc[i] + '">' + x + '</th>';
-        SY.forEach(function(y, j){ h += s >= i + 1 ? '<td' + (s === i + 1 ? ' class="hl"' : '') + '>' + cs(x, ICc[i]) + ' + ' + cs(y, SYc[j]) + '</td>' : '<td class="e"></td>'; });
+      for (var i = 0; i < rws; i++){
+        h += '<tr><th style="color:' + ICc[i] + '">' + IC[i] + '</th>';
+        for (var j = 0; j < 2; j++){ var k = i * 2 + j; if (k < cells) h += '<td' + (k === cells - 1 ? ' class="hl"' : '') + '>' + cs(IC[i], ICc[i]) + ' + ' + cs(SY[j], SYc[j]) + '</td>'; }
         h += '</tr>';
-      });
+      }
       return h + '</tbody></table>'; },
     txt: function(s){
-      if (s === 1) return '<div class="fb warn">Пломбір можна полити одним із 2 сиропів: 2 варіанти.</div>';
-      if (s === 2) return '<div class="fb warn">Шоколадне теж із 2 сиропами: ще 2 варіанти.</div>';
-      if (s === 3) return '<div class="fb warn">Полуничне теж із 2 сиропами: ще 2 варіанти.</div>';
-      if (s >= 4) return '<div class="cnt">6 варіантів</div><div class="fm">3 · 2 = 6</div><div class="def">Рядків 3, стовпців 2, тому клітинок — варіантів — 3 · 2 = 6.</div>';
+      if (s === 2) return '<div class="fb warn">Пломбір можна полити одним із 2 сиропів: 2 варіанти.</div>';
+      if (s === 4) return '<div class="fb warn">Шоколадне теж із 2 сиропами: ще 2 варіанти.</div>';
+      if (s === 6) return '<div class="fb warn">Полуничне теж із 2 сиропами: ще 2 варіанти.</div>';
+      if (s >= 7) return '<div class="cnt">6 варіантів</div><div class="fm">3 · 2 = 6</div><div class="def">Рядків 3, стовпців 2, тому клітинок — варіантів — 3 · 2 = 6.</div>';
       return ''; } });
 }
 
@@ -1087,17 +1098,17 @@ function p708(el){
 }
 function p701(el){
   var P = perms(['Ч', 'З', 'Ж'], 3);
-  solvePage(el, { num: '№ 701', n: 6, a: 6, hint: 'Заповнюйте таблицю по стовпчиках: кожен стовпчик — один спосіб',
+  solvePage(el, { num: '№ 701', n: 6, a: 6, unit: 'варіантів', hint: 'Заповнюйте таблицю по стовпчиках: кожен стовпчик — один спосіб',
     cond: 'Віслюк Іа має три надувні кульки: ' + cs('червону', BLC['Ч']) + ', ' + cs('зелену', BLC['З']) + ' та ' + cs('жовту', BLC['Ж']) + '. Він хоче подарувати по одній кульці своїм друзям: Вінні-Пуху, П’ятачку і Кролику.',
     q: 'Скільки варіантів зробити подарунки є у віслюка Іа?',
     work: function(s){
-      var h = '<div class="tw">' + permTable(['Вінні-Пух', 'П’ятачок', 'Кролик'], P, s, BLN, BLC) + '</div>';
+      var h = '<div class="tw">' + permTable(['Вінні-Пух', 'П’ятачок', 'Кролик'], P, s, BLN, BLC, function(t){ return balloonIcon(BLC[t]); }) + '</div>';
       if (s >= 6) h += '<div class="cnt">3 · 2 = 6</div>';
       return h; } });
 }
 function p702(el){
   var T3 = ['5-А', '5-Б', '5-В'], P = perms(T3, 2), nm = {}; T3.forEach(function(t){ nm[t] = t; });
-  solvePage(el, { num: '№ 702', n: 6, a: 6, hint: 'Одна команда не може зайняти одразу і перше, і друге місце',
+  solvePage(el, { num: '№ 702', n: 6, a: 6, unit: 'способів', hint: 'Одна команда не може зайняти одразу і перше, і друге місце',
     cond: 'У футбольному турнірі беруть участь команди ' + cs('5-А', TMC['5-А']) + ', ' + cs('5-Б', TMC['5-Б']) + ' і ' + cs('5-В', TMC['5-В']) + ' класів.',
     q: 'Скільки існує способів розподілу першого та другого місць серед цих команд?',
     work: function(s){
@@ -1107,7 +1118,7 @@ function p702(el){
 }
 var SEGP = ['AB', 'AC', 'AD', 'BC', 'BD', 'CD'], SEGG = [[0, 1, 2], [3, 4], [5]], SEGN = ['A', 'B', 'C'];
 function p716(el){
-  solvePage(el, { num: '№ 716', n: 3, a: 6, hint: 'Відрізки AB і BA однакові. Перебирайте за порядком: спочатку всі з точки A',
+  solvePage(el, { num: '№ 716', n: 3, a: 6, unit: 'відрізків', hint: 'Відрізки AB і BA однакові. Перебирайте за порядком: спочатку всі з точки A',
     cond: 'На площині позначили чотири точки: A, B, C і D.',
     q: 'Скільки існує відрізків з кінцями в позначених точках?',
     fig: function(s){ return segSVG([0, 3, 5, 6][s]); },
@@ -1118,7 +1129,7 @@ function p716(el){
       return h; } });
 }
 function p717(el){
-  solvePage(el, { num: '№ 717', n: 3, a: 9, hint: 'Спуститися можна будь-якою з трьох стежок, навіть тією, якою піднімалися',
+  solvePage(el, { num: '№ 717', n: 3, a: 9, unit: 'маршрутів', hint: 'Спуститися можна будь-якою з трьох стежок, навіть тією, якою піднімалися',
     cond: 'Підніжжя гори та її вершину зв’язують три стежки.',
     q: 'Скільки існує маршрутів, які ведуть від підніжжя до вершини й потім униз до підніжжя?',
     fig: function(){ return mountSVG(); },
@@ -1130,26 +1141,26 @@ function p717(el){
       return h; } });
 }
 function p718(el){
-  var leg = '<div class="chips">' + DRN.map(function(n, i){ return '<span class="chip"><span class="dotc" style="background:' + DRC[i] + '"></span>' + n + '</span>'; }).join('') + '</div>' +
-    '<div class="chips">' + SHN.map(function(n, i){ return '<span class="chip"><span class="dotc" style="background:' + SHC[i] + '"></span>' + n + '</span>'; }).join('') + '</div>';
-  solvePage(el, { num: '№ 718', n: 4, a: 8, hint: 'До кожного плаття можна взути будь-яку з двох пар туфель',
-    cond: 'Тетянка має чотири плаття (' + DRN.map(function(n, i){ return cs(n, DRC[i]); }).join(', ') + ') та дві пари туфель (' + SHN.map(function(n, i){ return cs(n, SHC[i]); }).join(' і ') + ').',
+  var ex = '<div class="row" style="gap:1.2rem">' + DRN.map(function(n, i){ return '<span class="it">' + dressIcon(DRC[i], 56) + cs(n, DRC[i]) + '</span>'; }).join('') + '</div>' +
+    '<div class="row" style="gap:1.6rem">' + SHN.map(function(n, i){ return '<span class="it">' + shoeIcon(SHC[i], 84) + cs(n, SHC[i]) + '</span>'; }).join('') + '</div>';
+  solvePage(el, { num: '№ 718', n: 4, a: 8, unit: 'варіантів',
+    cond: 'Тетянка має чотири плаття та дві пари туфель.', extra: ex,
     q: 'Скільки у Тетянки є варіантів вибрати наряд?',
     work: function(s){
       var items = [];
-      for (var i = 0; i < Math.min(s, 4); i++) for (var j = 0; j < 2; j++) items.push(cbx(cs(DRN[i], DRC[i]) + ' + ' + cs(SHN[j], SHC[j]), DRC[i], i === s - 1));
+      for (var i = 0; i < Math.min(s, 4); i++) for (var j = 0; j < 2; j++) items.push(cbx('<span class="pic">' + dressIcon(DRC[i]) + '<b>+</b>' + shoeIcon(SHC[j]) + '</span>', DRC[i], i === s - 1));
       var h = cbGrid(items, 4);
       if (s >= 4) h += '<div class="cnt">4 · 2 = 8</div>';
       return h; } });
 }
 function p719(el){
-  solvePage(el, { num: '№ 719', n: 3, a: 6, hint: 'Кожного пілота можна поєднати з кожним інженером',
+  solvePage(el, { num: '№ 719', n: 3, a: 6, unit: 'способів', hint: 'Кожного пілота можна поєднати з кожним інженером',
     cond: 'У загоні космонавтів є три пілоти та два інженери.',
     q: 'Скільки існує способів скласти екіпаж з одного пілота й одного інженера?',
     fig: function(s){ return crewSVG(s); },
     work: function(s){
       var items = [];
-      for (var p = 0; p < Math.min(s, 3); p++) for (var e = 0; e < 2; e++) items.push(cbx(cs('П' + (p + 1), '#1971c2') + ' + ' + cs('І' + (e + 1), '#e8590c'), PAIRC[p * 2 + e], p === s - 1));
+      for (var p = 0; p < Math.min(s, 3); p++) for (var e = 0; e < 2; e++) items.push(cbx('<span class="pic">' + personIcon(PLC[p], 46) + cs('П' + (p + 1), PLC[p]) + '<b>+</b>' + personIcon(ENC[e], 46) + cs('І' + (e + 1), ENC[e]) + '</span>', PAIRC[p * 2 + e], p === s - 1));
       var h = cbGrid(items, 2);
       if (s >= 3) h += '<div class="cnt">3 · 2 = 6</div>';
       return h; } });
@@ -1159,7 +1170,7 @@ function p719(el){
 }
 function p720(el){
   function letters(r){ return r.split('').map(function(m){ return cs(m, m === 'П' ? '#1971c2' : '#e8590c'); }).join(' '); }
-  solvePage(el, { num: '№ 720', n: 7, a: 6, hint: 'Кожен маршрут складається з 2 відрізків на північ і 2 на схід. Переберіть, у якому порядку вони йдуть',
+  solvePage(el, { num: '№ 720', n: 7, a: 6, unit: 'маршрутів', hint: 'Кожен маршрут складається з 2 відрізків на північ і 2 на схід. Переберіть, у якому порядку вони йдуть',
     cond: 'На рисунку зображено план району міста. Відрізками зображено вулиці. Пересуватися дозволено вулицями, що ведуть на північ або на схід.',
     extra: '<div class="tx">' + cs('П', '#1971c2') + ' — крок на північ, ' + cs('С', '#e8590c') + ' — крок на схід</div>',
     q: 'Скільки існує маршрутів з точки A в точку B?',
