@@ -112,6 +112,7 @@ button.cell{cursor:pointer}
 details.pri summary{cursor:pointer;font-weight:800;color:var(--acc);margin:6px 0}
 .sys{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}.sysb{font-size:3.1rem;font-weight:300;line-height:1;transform:scaleX(.7);color:var(--acc2)}.sysc div{margin:3px 0}
 .opts.gr{grid-template-columns:repeat(2,minmax(0,1fr))}.opts.gr .opt{flex-direction:column;align-items:stretch;gap:4px;padding:8px}.opts.gr .opt .lt{align-self:flex-start}.opts.gr .fig{margin:0 auto;max-width:100%;max-height:24dvh;width:auto}
+#fsgate{position:fixed;inset:0;background:rgba(59,18,40,.92);z-index:3000;display:none;align-items:center;justify-content:center;padding:14px}#fsgate.on{display:flex}#fsgate .gb{background:#fff;border-radius:16px;max-width:420px;width:100%;padding:20px;text-align:center;line-height:1.5;color:#222}
 </style>
 </head>
 <body>
@@ -798,8 +799,51 @@ function back(){
   if(S.screen==='ended'&&S.pendingSiren){S.pendingSiren=false;alarm(5000);return}
   if(had&&active())showNotice(S.leaves);
 }
-document.addEventListener('visibilitychange',function(){document.hidden?leave():back()});
-window.addEventListener('blur',leave);window.addEventListener('focus',back);
+/* повноекранний режим і ознаки другого вікна (розділений екран, плаваюче вікно) */
+const gate=document.createElement('div'); gate.id='fsgate'; document.body.appendChild(gate);
+const FS_OK=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
+let FS_REQ=false,_maxA=0,_gateKey='',_touched=false;
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
+function running(){return S.screen==='task'&&!S.checked;}
+function areaNow(){return window.innerWidth*window.innerHeight;}
+function shrunk(){const a=areaNow(); if(a>_maxA)_maxA=a; return _maxA>0&&a<_maxA*0.78;}
+function enterFs(){
+  try{
+    const e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;
+    if(f){const p=f.call(e); if(p&&p.then)return p.then(()=>{FS_REQ=!!fsEl();check();}).catch(()=>{FS_REQ=!!fsEl();});FS_REQ=!!fsEl();}
+  }catch(err){}
+  return Promise.resolve();
+}
+function leaveFs(){
+  FS_REQ=false;
+  try{ if(fsEl()){const x=document.exitFullscreen||document.webkitExitFullscreen; if(x)x.call(document);} }catch(err){}
+  gate.classList.remove('on'); _gateKey='';
+}
+function away(){
+  return document.hidden||(_touched&&!document.hasFocus())||(FS_REQ&&!fsEl())||shrunk();
+}
+function gateUpdate(){
+  const sh=running()&&shrunk(), nf=running()&&FS_REQ&&!fsEl();
+  const key=sh?'s':nf?'f':'';
+  if(key===_gateKey)return; _gateKey=key;
+  if(!key){gate.classList.remove('on');return;}
+  gate.innerHTML='<div class="gb"><div><b>'+(sh?'Закрийте друге вікно (розділений екран) і поверніть роботу на весь екран.':'Роботу можна виконувати лише на весь екран.')+'</b></div><div style="margin-top:14px;text-align:center"><button class="btn" id="fsback" type="button">Продовжити</button></div></div>';
+  gate.classList.add('on');
+  document.getElementById('fsback').onclick=()=>{enterFs().then(check);check();};
+}
+function check(){
+  if(S.awayAt||running()){ if(away())leave(); else back(); }
+  gateUpdate();
+}
+document.addEventListener('visibilitychange',check);
+window.addEventListener('blur',()=>{if(S.awayAt||running())leave();gateUpdate();});
+window.addEventListener('focus',check);
+window.addEventListener('resize',check);
+window.addEventListener('orientationchange',()=>{setTimeout(()=>{_maxA=Math.max(areaNow(),_maxA*0.95);check();},700);});
+document.addEventListener('fullscreenchange',check);
+document.addEventListener('webkitfullscreenchange',check);
+document.addEventListener('pointerdown',()=>{_touched=true;},true);
+setInterval(check,500);
 function showNotice(n){
   n=Math.min(n,MAXLEAVES-1);
   $('#nt').textContent='⚠️ Вихід з вікна: '+n+' з '+MAXLEAVES;
@@ -904,6 +948,7 @@ function layoutKB(show){
 }
 function render(){
   const sc=S.screen;
+  if(sc!=='task')leaveFs();
   layoutKB(false);
   if(sc==='start'){
     head.innerHTML='';
@@ -913,7 +958,7 @@ function render(){
       '<div class="msg" id="smsg"></div>'+
       '<ul class="rules"><li>На роботу відведено <b>45 хвилин</b>, таймер вгорі.</li>'+
       '<li>Відповідь <b>фіксується</b> після натискання «Далі», повернутися до завдання не можна. Якщо не знаєте, як розв’язати, натисніть «Не знаю».</li>'+
-                  '<li><b>Не виходьте з вікна тесту.</b> Після '+MAXLEAVES+'-го виходу з вікна роботу буде завершено, і вам доведеться почати спочатку.</li>'+
+                  '<li>'+(FS_OK?'Робота відкриється на весь екран. ':'')+'<b>Не виходьте з вікна тесту й не відкривайте інші вікна.</b> Після '+MAXLEAVES+'-го виходу з вікна роботу буде завершено, і вам доведеться почати спочатку.</li>'+
       '</ul>';
     nav.innerHTML='<span></span><button class="btn" id="go">Почати</button>';
     setTimeout(function(){const s=$('#sur');if(s&&!document.activeElement.id)s.focus()},50);
@@ -970,7 +1015,7 @@ document.addEventListener('click',function(e){
     const s=$('#sur'),n=$('#nam');S.sur=s.value.trim();S.nam=n.value.trim();
     s.classList.toggle('err',!S.sur);n.classList.toggle('err',!S.nam);
     if(!S.sur||!S.nam){$('#smsg').textContent='Введіть прізвище та ім’я, щоб почати';return}
-    sirenStop();startTest();return;
+    sirenStop();_maxA=areaNow();_touched=true;enterFs();startTest();return;
   }
   if(id==='next'){if(S.screen==='review')show('review',S.cur+1);else doNext(false);return}
   if(id==='skip'){doNext(true);return}
