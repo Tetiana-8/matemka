@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>№24 Довжина кола. Площа круга</title>
+<meta name="claude:search" content="Інтерактивний урок математики для 6 класу: довжина кола та площа круга. Короткі схеми (коло котиться по прямій, діаметр у довжині кола, квадрати в крузі), формули l = 2πr і S = πr², далі вправи з підручника із записом у зошит і світлофор. Українською, персиково-помаранчева гама.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=STIX+Two+Text:ital,wght@1,500;1,700&display=swap" rel="stylesheet">
+<style>
+/* Кольори 6 класу (персиковий / помаранчевий) — задано один раз */
+:root{
+  --bg1:#FFF1E3; --bg2:#FFF9F1;
+  --acc:#C2410C; --accH:#9A3412; --acc2:#EA580C;
+  --soft:#FFEDD5; --line:#FED7AA; --line2:#FDBA74;
+  --ink:#3b1d0e; --muted:#8a5a3c;
+  --ok:#1e9e62; --okbg:#e6f7ee; --oktx:#14663f; --okln:#8fd3b0;
+  --bad:#e0464e; --badbg:#fdecee; --badtx:#a3232b; --badln:#efa3a8;
+  --warnbg:#fff6e5; --warntx:#8a5a00; --warnln:#f3d9a4;
+  --cr:#1d6fb8;  /* радіус — синій */
+  --cd:#7c3aed;  /* діаметр — фіолетовий */
+}
+*{box-sizing:border-box}
+html{font-size:clamp(13px,min(2.2vh,1.3vw),26px)}
+html,body{margin:0}
+body{height:100dvh;overflow:hidden;font-family:'Nunito',system-ui,'Segoe UI',Arial,sans-serif;background:var(--bg2);color:var(--ink);touch-action:manipulation}
+button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+[hidden]{display:none!important}
+#app{height:100dvh;width:100%;display:flex;flex-direction:column}
+
+/* математичні позначення */
+.v{font-family:'STIX Two Text','Cambria Math','Times New Roman',serif;font-style:italic;font-size:1.12em;font-weight:500}
+.cr{color:var(--cr)} .cd{color:var(--cd)}
+.pi{color:var(--acc);font-family:'STIX Two Text','Cambria Math','Times New Roman',serif;font-size:1.12em;font-weight:500}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .12em;line-height:1.15;font-size:.9em}
+.fr>span{padding:0 .22em}.fr>span:first-child{border-bottom:.08em solid currentColor}
+
+/* кнопки */
+.btn{min-height:2.7rem;padding:.35rem 1.3rem;border-radius:99px;border:2px solid var(--acc);background:var(--acc);color:#fff;font-weight:800;font-size:1.1rem;white-space:nowrap;transition:.15s}
+.btn:hover{background:var(--accH);border-color:var(--accH)}
+.btn:active{transform:scale(.96)}
+.btn.light{background:var(--soft);color:var(--acc);border-color:var(--line2)}
+.btn.light:hover{background:var(--line)}
+.btn.grey{background:#fff;color:var(--muted);border-color:var(--line2)}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+
+/* стартовий екран */
+.screen{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6rem;background:var(--bg1);text-align:center;position:relative;padding:1rem}
+.screen .small{font-size:1.2rem;color:var(--muted);font-weight:700}
+.screen h1{margin:0;font-size:3.1rem;line-height:1.15;font-weight:900;color:var(--acc);text-wrap:balance}
+.screen .circ{width:7rem;height:7rem}
+.startbtn{display:flex;align-items:center;gap:1rem;background:#fff;color:var(--acc);border:2px solid var(--line2);border-radius:99px;padding:.5rem 2rem .5rem .55rem;font-weight:900;font-size:1.4rem;letter-spacing:.12em;box-shadow:0 3px 10px rgba(194,65,12,.15)}
+.startbtn span{width:3rem;height:3rem;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;padding-left:.2rem}
+.startbtn:hover{box-shadow:0 5px 14px rgba(194,65,12,.25)}
+.gembtn{background:transparent;border:0;padding:.3rem;border-radius:.7rem;display:flex}
+.gembtn:hover{background:var(--soft)}
+.gembtn svg{width:2.2rem;height:2.2rem}
+.screen .gembtn{position:absolute;top:.8rem;right:.8rem}
+
+/* основний екран */
+#main{flex:1;min-height:0;display:flex;flex-direction:column}
+header{flex:none;background:var(--bg1);border-bottom:2px solid var(--line);padding:.35rem 1rem;text-align:center}
+header h1{margin:0;font-size:1.6rem;font-weight:900;color:var(--acc);line-height:1.2}
+#page{flex:1;min-height:0;overflow:auto;display:flex;background:var(--bg2)}
+.inner{margin:auto;width:100%;max-width:74rem;padding:1rem 1.4rem}
+nav{flex:none;display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.4rem .8rem;background:var(--bg1);border-top:2px solid var(--line)}
+nav .mid{display:flex;align-items:center;gap:.9rem}
+#plabel{font-weight:800;color:var(--muted);font-size:.95rem;white-space:nowrap}
+.timer{position:relative;width:.75rem;height:2.6rem;flex:none;cursor:pointer}
+.timer .tin{position:absolute;inset:0;border:2px solid var(--line2);border-radius:.5rem;background:#fff;overflow:hidden}
+.timer .fill{position:absolute;left:0;right:0;bottom:0;background:var(--acc2);transition:height .5s linear}
+.timer .tip{display:none;position:absolute;bottom:130%;left:50%;transform:translateX(-50%);background:#fff;border:2px solid var(--line2);border-radius:.6rem;padding:.25rem .6rem;white-space:nowrap;font-weight:800;font-size:.95rem;color:var(--ink);box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.timer:hover .tip,.timer:focus .tip{display:block}
+.sign{flex:none;text-align:center;font:10px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.05em;color:#6b7280;padding:2px 0 5px;background:var(--bg1)}
+
+/* загальні блоки */
+.rule{background:var(--soft);border-left:.5rem solid var(--acc2);border-radius:.8rem;padding:.9rem 1.2rem;font-size:1.45rem;font-weight:700;line-height:1.4}
+.big{font-size:2.3rem;line-height:1.6;font-weight:700}
+.fig{min-width:0}
+.svg{width:100%;height:auto;max-height:62vh;display:block}
+.svt{font-family:'STIX Two Text','Times New Roman',serif;font-style:italic;font-size:22px;fill:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1.4rem;align-items:center}
+.side{display:flex;flex-direction:column;gap:1rem;align-items:flex-start}
+.steps .step{animation:up .35s both}
+@keyframes up{from{opacity:0;transform:translateY(.5rem)}to{opacity:1;transform:none}}
+.arrow{display:inline-flex;align-items:center;gap:.7rem;border:0;background:var(--acc2);color:#fff;border-radius:99px;min-height:3rem;min-width:3rem;padding:0 .9rem;font-weight:800;font-size:1.1rem;justify-content:center;margin-top:.6rem;animation:bob 1.2s ease-in-out infinite;box-shadow:0 3px 8px rgba(194,65,12,.3)}
+.arrow b{font-size:1.5rem;line-height:1}
+.arrow:hover{background:var(--acc)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(.3rem)}}
+
+/* запитання актуалізації */
+.qwrap{max-width:50rem;margin:0 auto;background:#fff;border:2px solid var(--line);border-left:.6rem solid var(--acc2);border-radius:1rem;padding:1.3rem 1.6rem;display:flex;flex-direction:column;gap:1rem}
+.qtxt{font-size:2rem;font-weight:800;line-height:1.35}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.opt{display:flex;align-items:center;gap:.8rem;text-align:left;border:2px solid var(--line2);background:var(--bg2);border-radius:.9rem;padding:.6rem 1rem;font-size:1.6rem;font-weight:800;color:var(--ink)}
+.opt b{flex:none;width:2.1rem;height:2.1rem;border-radius:50%;background:var(--soft);color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.opt:hover:not(:disabled){background:var(--soft)}
+.opt.ok{background:var(--okbg);border-color:var(--ok);color:var(--oktx)}
+.opt.bad{background:var(--badbg);border-color:var(--bad);color:var(--badtx)}
+.opt:disabled{cursor:default}
+.fb{min-height:1.7rem;font-weight:800;font-size:1.2rem}
+.fb.ok{color:var(--oktx)} .fb.bad{color:var(--badtx)}
+
+/* вправи */
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:1.4rem;align-items:start}
+.badge{display:inline-block;background:var(--soft);color:var(--acc);border:2px solid var(--line2);border-radius:99px;padding:.15rem .9rem;font-weight:900;font-size:1.1rem;margin-bottom:.7rem}
+.cond{color:var(--oktx);font-weight:800;font-size:1.7rem;line-height:1.4}
+.cond .part{color:var(--ink);font-weight:700;margin-top:.5rem}
+.ans{margin-top:1.1rem;display:flex;flex-direction:column;gap:.7rem}
+.arow{display:flex;align-items:center;gap:.6rem;font-size:1.6rem;font-weight:800}
+.inp{width:8rem;font:inherit;font-size:1.6rem;font-weight:800;padding:.25rem .6rem;border:2px solid var(--line2);border-radius:.7rem;background:#fff;color:var(--ink);text-align:center}
+.inp.ok{border-color:var(--ok);background:var(--okbg)} .inp.bad{border-color:var(--bad);background:var(--badbg)}
+.unit{color:var(--muted)}
+.chs{display:flex;gap:.7rem;flex-wrap:wrap}
+.chs .opt{font-size:1.4rem}
+.rec{background:#fff;border:2px solid var(--line);border-radius:1rem;padding:.8rem 1.2rem 1rem;min-height:12rem}
+.rhead{font-size:.95rem;font-weight:900;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;margin-bottom:.3rem}
+.step{font-size:1.6rem;font-weight:700;line-height:1.5;padding:.3rem .1rem;border-bottom:1px dashed var(--line)}
+.step.final{margin-top:.5rem;border:2px solid var(--ok);background:var(--okbg);color:var(--oktx);border-radius:.8rem;padding:.4rem .8rem;font-weight:900}
+.formula{font-size:2.6rem;font-weight:700;padding:.5rem 0}
+
+/* кроки формул */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.mcard{background:#fff;border:2px solid var(--line);border-radius:1rem;padding:.9rem 1.2rem}
+.mcard h3{margin:0 0 .4rem;font-size:1.2rem;color:var(--acc);font-weight:900}
+.mcard .f{font-size:2.1rem;font-weight:700;line-height:1.5}
+.mcard .t{font-size:1.3rem;font-weight:700;line-height:1.4}
+
+/* світлофор */
+.lights{display:flex;justify-content:center;gap:1.5rem;flex-wrap:wrap}
+.lt{display:flex;flex-direction:column;align-items:center;gap:.4rem;background:#fff;border:2px solid var(--line);border-radius:1rem;padding:.8rem 1.2rem;min-width:11rem;font-weight:800;font-size:1.15rem}
+.lt i{display:block;width:4.2rem;height:4.2rem;border-radius:50%;border:3px solid rgba(0,0,0,.12)}
+.lt .cnt{font-size:2rem;font-weight:900}
+.lt:hover{background:var(--soft)}
+.lamp{display:flex;align-items:center;gap:1.2rem;justify-content:center;margin-top:1rem}
+
+/* вікна */
+.modal{position:fixed;inset:0;z-index:2147483000;background:rgba(60,30,10,.38);display:flex;align-items:center;justify-content:center;padding:1rem}
+.mbox{background:#fff;border:3px solid var(--line2);border-radius:1.2rem;max-width:46rem;width:100%;max-height:92vh;overflow:auto;padding:1.2rem 1.6rem;position:relative}
+.mbox h2{margin:0 0 .6rem;color:var(--acc);font-size:1.7rem;font-weight:900}
+.mbox h3{margin:1rem 0 .3rem;font-size:1.15rem;color:var(--muted);font-weight:900}
+.mbox p,.mbox li{font-size:1.15rem;line-height:1.45;font-weight:600}
+.mbox ul{margin:.2rem 0;padding-left:1.3rem}
+.mclose{position:absolute;top:.6rem;right:.8rem;border:0;background:var(--soft);color:var(--acc);width:2.4rem;height:2.4rem;border-radius:50%;font-size:1.4rem;font-weight:900}
+.stl{display:flex;justify-content:space-between;align-items:center;gap:1rem;width:100%;text-align:left;background:var(--bg2);border:2px solid var(--line);border-radius:.8rem;padding:.45rem .9rem;margin:.3rem 0;font-size:1.15rem;font-weight:800;color:var(--ink)}
+.stl:hover{background:var(--soft)}
+.stl span{color:var(--muted);white-space:nowrap}
+.cf{position:fixed;top:-2rem;width:.7rem;height:1.1rem;z-index:2147483100;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(720deg);opacity:.9}}
+
+@media (max-width:860px){
+  .two,.tgrid,.cards{grid-template-columns:1fr}
+  .opts{grid-template-columns:1fr}
+  .screen h1{font-size:2.2rem}
+  .qtxt{font-size:1.5rem}
+  .inner{padding:.7rem .8rem}
+  #plabel{display:none}
+  nav .btn{padding:.3rem .8rem;font-size:1rem}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="start" class="screen">
+    <button class="gembtn" id="gem0" title="Методична картка" aria-label="Методична картка"></button>
+    <div class="small">Математика, 6 клас · § 24</div>
+    <svg class="circ" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="#FFEDD5" stroke="#C2410C" stroke-width="5"/><line x1="10" y1="50" x2="90" y2="50" stroke="#7c3aed" stroke-width="4" stroke-linecap="round"/><line x1="50" y1="50" x2="50" y2="10" stroke="#1d6fb8" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="50" r="3.5" fill="#C2410C"/></svg>
+    <h1>Довжина кола.<br>Площа круга</h1>
+    <button class="startbtn" id="startBtn"><span>▶</span>ПОЧАТИ</button>
+  </section>
+
+  <section id="main" hidden>
+    <header><h1 id="stTitle"></h1></header>
+    <div id="page"></div>
+    <nav>
+      <button class="btn grey" id="prev">← Назад</button>
+      <div class="mid">
+        <button class="gembtn" id="gem1" title="Методична картка" aria-label="Методична картка"></button>
+        <div class="timer" id="timer" tabindex="0" role="button" aria-label="Таймер етапу. Клік — почати знову">
+          <div class="tin"><div class="fill" id="tfill"></div></div><span class="tip" id="ttip"></span>
+        </div>
+        <span id="plabel"></span>
+      </div>
+      <button class="btn" id="next">Далі →</button>
+    </nav>
+  </section>
+  <div class="sign">Автор розробки <b>Ковтун Тетяна</b></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ---------- допоміжне ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const nf=x=>String(Math.round(x*1e4)/1e4).replace('.',',');
+const norm=x=>Math.round(x*100)/100;
+const fr=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const PI='<span class="pi">π</span>';
+const V=(c,k)=>`<i class="v ${k||''}">${c}</i>`;
+const L=V('l'), S=V('S'), R=V('r','cr'), D=V('d','cd');
+const LET=['А','Б','В','Г'];
+const GEM='<svg viewBox="0 0 24 24"><polygon points="6,3 18,3 23,9 12,22 1,9" fill="#FFEDD5" stroke="#C2410C" stroke-width="1.6" stroke-linejoin="round"/><path d="M1 9h22M6 3l3.5 6L12 22M18 3l-3.5 6L12 22M9.5 9L12 3l2.5 6" fill="none" stroke="#C2410C" stroke-width="1.1" stroke-linejoin="round"/></svg>';
+$('#gem0').innerHTML=GEM; $('#gem1').innerHTML=GEM;
+
+const state={si:-1,pi:0,scored:{},light:{g:0,y:0,r:0}};
+let tStart=Date.now();
+
+/* ---------- кроки з ↓ ---------- */
+function revealer(box,lines,label){
+  let n=0;
+  const wrap=document.createElement('div'); wrap.className='steps'; box.appendChild(wrap);
+  const ab=document.createElement('button'); ab.className='arrow'; ab.setAttribute('aria-label','Показати далі');
+  ab.innerHTML=(label?`<span>${label}</span>`:'')+'<b>↓</b>'; box.appendChild(ab);
+  ab.onclick=()=>{
+    const ln=lines[n++]; const el=document.createElement('div');
+    el.className='step'+(ln.cls?' '+ln.cls:''); el.innerHTML=ln.h; wrap.appendChild(el);
+    const sp=ab.querySelector('span'); if(sp) sp.remove();
+    if(n>=lines.length) ab.remove(); else ab.scrollIntoView({block:'nearest',behavior:'smooth'});
+  };
+}
+
+/* ---------- актуалізація ---------- */
+function mkOpts(c,cands,unit){
+  c=norm(c); const seen=new Set([c]); const out=[c];
+  for(const v0 of cands){const v=norm(v0); if(v>0&&!seen.has(v)){seen.add(v);out.push(v);if(out.length===4)break;}}
+  let k=1; while(out.length<4){const v=norm(c+k); if(!seen.has(v)){seen.add(v);out.push(v);} k++;}
+  const sh=shuffle(out);
+  return {opts:sh.map(v=>nf(v)+(unit?' '+unit:'')),correct:sh.indexOf(c)};
+}
+function genRD(){
+  if(Math.random()<.5){
+    const r=rnd(2,15);
+    return Object.assign({q:`Радіус кола дорівнює ${r} см. Чому дорівнює діаметр?`},mkOpts(2*r,[r,r/2,r+2,2*r+2,3*r],'см'));
+  }
+  const d=2*rnd(1,15);
+  return Object.assign({q:`Діаметр кола дорівнює ${d} см. Чому дорівнює радіус?`},mkOpts(d/2,[d,2*d,d-2,d/2+2,d/2-1],'см'));
+}
+function genSq(){
+  const n=rnd(3,12);
+  return Object.assign({q:`Обчисліть: ${n}²`},mkOpts(n*n,[2*n,n*n-n,n*n+n,(n-1)*(n-1),n*3]));
+}
+function genPi(){
+  const k=[2,3,4,5,6,7,8,9,10,20,50][rnd(0,10)];
+  const c=314*k/100;
+  return Object.assign({q:`Обчисліть: 3,14 · ${k}`},mkOpts(c,[c*10,c/10,c+.9,c-.18]));
+}
+function quizPage(gen){
+  return function(root){
+    function build(){
+      const q=gen();
+      root.innerHTML=`<div class="inner"><div class="qwrap"><div class="qtxt">${q.q}</div>
+        <div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><b>${LET[i]}</b>${o}</button>`).join('')}</div>
+        <div class="fb" id="fb">&nbsp;</div>
+        <div><button class="btn light" id="nq">Нове запитання ↻</button></div></div></div>`;
+      const fb=$('#fb',root);
+      root.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+        const i=+b.dataset.i;
+        if(i===q.correct){
+          b.classList.add('ok'); fb.className='fb ok'; fb.textContent='Правильно!';
+          root.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+        }else{
+          b.classList.add('bad'); b.disabled=true; fb.className='fb bad'; fb.textContent='Неправильно. Спробуйте інший варіант.';
+        }
+      });
+      $('#nq',root).onclick=build;
+    }
+    build();
+  };
+}
+
+/* ---------- теорія: довжина кола ---------- */
+function pRoll(root){
+  const Rr=40, cx0=70, cy=160, Ltot=2*Math.PI*Rr, xe=cx0+Ltot;
+  root.innerHTML=`<div class="inner two"><div class="fig"><svg class="svg" viewBox="20 96 370 164" role="img" aria-label="Коло котиться по прямій">
+    <line x1="30" y1="200" x2="380" y2="200" stroke="#8a5a3c" stroke-width="2"/>
+    <line id="trail" x1="${cx0}" y1="200" x2="${cx0}" y2="200" stroke="#C2410C" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="${cx0}" cy="200" r="5.5" fill="#C2410C"/><text class="svt" x="${cx0}" y="228" text-anchor="middle">A</text>
+    <circle id="bdot" cx="${xe}" cy="200" r="5.5" fill="#C2410C" opacity="0"/><text id="bt" class="svt" x="${xe}" y="228" text-anchor="middle" opacity="0">B</text>
+    <text id="lt" class="svt" x="${(cx0+xe)/2}" y="250" text-anchor="middle" opacity="0">l = AB</text>
+    <g id="wheel" transform="translate(${cx0} ${cy}) rotate(0)"><circle r="${Rr}" fill="#FFEDD5" stroke="#C2410C" stroke-width="3"/><line x1="0" y1="0" x2="0" y2="${Rr}" stroke="#C2410C" stroke-width="2"/><circle cx="0" cy="${Rr}" r="6" fill="#EA580C" stroke="#fff" stroke-width="2"/><circle r="3" fill="#C2410C"/></g>
+  </svg></div>
+  <div class="side"><button class="btn" id="go">Прокотити ▶</button>
+  <div class="rule" id="res" style="visibility:hidden">Довжина відрізка <b>AB</b> дорівнює довжині кола.</div></div></div>`;
+  const wheel=$('#wheel',root), trail=$('#trail',root), go=$('#go',root);
+  function setPos(p){const dist=Ltot*p; wheel.setAttribute('transform',`translate(${cx0+dist} ${cy}) rotate(${dist/Rr*180/Math.PI})`); trail.setAttribute('x2',cx0+dist);}
+  go.onclick=()=>{
+    go.disabled=true; ['bdot','bt','lt'].forEach(i=>$('#'+i,root).setAttribute('opacity','0')); $('#res',root).style.visibility='hidden'; setPos(0);
+    const t0=performance.now(), T=2600;
+    (function step(t){
+      const p=Math.min(1,(t-t0)/T); setPos(p);
+      if(p<1) requestAnimationFrame(step); else{
+        ['bdot','bt','lt'].forEach(i=>$('#'+i,root).setAttribute('opacity','1'));
+        $('#res',root).style.visibility='visible'; go.disabled=false; go.textContent='Ще раз ↺';
+      }
+    })(t0);
+  };
+}
+function pDiam(root){
+  const x0=230, dd=80, Lx=Math.PI*dd;
+  let n=0;
+  root.innerHTML=`<div class="inner two"><div class="fig"><svg class="svg" viewBox="50 60 450 190" role="img" aria-label="Діаметр у довжині кола">
+    <circle cx="110" cy="110" r="40" fill="#FFEDD5" stroke="#C2410C" stroke-width="3"/>
+    <line x1="70" y1="110" x2="150" y2="110" stroke="#7c3aed" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="110" cy="110" r="3.5" fill="#C2410C"/>
+    <text class="svt" x="110" y="98" text-anchor="middle" fill="#7c3aed" style="fill:#7c3aed">d</text>
+    <line x1="${x0}" y1="200" x2="${x0+Lx}" y2="200" stroke="#C2410C" stroke-width="7" stroke-linecap="round"/>
+    <text class="svt" x="${x0+Lx/2}" y="236" text-anchor="middle">l</text>
+    ${[0,1,2].map(i=>`<g class="blk" id="b${i}" opacity="0"><rect x="${x0+dd*i}" y="156" width="${dd}" height="36" fill="#EDE4FD" stroke="#7c3aed" stroke-width="2.5"/><text class="svt" x="${x0+dd*i+dd/2}" y="182" text-anchor="middle" style="fill:#7c3aed">d</text></g>`).join('')}
+    <g id="b3" opacity="0"><rect x="${x0+3*dd}" y="156" width="${Lx-3*dd}" height="36" fill="#FDBA74" stroke="#C2410C" stroke-width="2.5"/><text class="svt" x="${x0+Lx}" y="144" text-anchor="end" style="font-size:20px">≈ 0,14 d</text></g>
+  </svg></div>
+  <div class="side"><button class="btn" id="go">Відкласти діаметр ▶</button>
+  <div class="rule" id="res" style="visibility:hidden">${L} ≈ 3,14 · ${D}<br><span style="font-size:1.15rem;font-weight:700">Так — для будь-якого кола.</span></div></div></div>`;
+  const go=$('#go',root);
+  go.onclick=()=>{
+    if(n>=4){n=0;[0,1,2,3].forEach(i=>$('#b'+i,root).setAttribute('opacity','0'));$('#res',root).style.visibility='hidden';go.textContent='Відкласти діаметр ▶';return;}
+    $('#b'+n,root).setAttribute('opacity','1'); n++;
+    if(n===3) go.textContent='Що лишилось? ▶';
+    if(n===4){go.textContent='Спочатку ↺';$('#res',root).style.visibility='visible';}
+  };
+}
+function pRule(root){
+  root.innerHTML=`<div class="inner"><div id="box"></div></div>`;
+  revealer($('#box',root),[
+    {h:`<div class="rule">Число ${PI} — це відношення довжини кола до його діаметра.</div><div class="formula">${fr(L,D)} = ${PI} <span style="font-size:1.4rem;color:var(--muted)">&nbsp;≈ 3,14</span></div>`},
+    {h:`<div class="formula">${L} = ${PI}${D}</div>`},
+    {h:`<div class="formula">${D} = 2${R} &nbsp;⇒&nbsp; ${L} = 2${PI}${R}</div>`},
+    {h:`<div class="formula">${R} = ${L} : (2${PI})</div>`}
+  ]);
+}
+
+/* ---------- теорія: площа круга ---------- */
+function pArea(root){
+  root.innerHTML=`<div class="inner"><div id="box"></div></div>`;
+  revealer($('#box',root),[
+    {h:`<div class="rule">Площу ${S} круга радіуса ${R} обчислюють за формулою</div><div class="formula">${S} = ${PI}${R}²</div>`},
+    {h:`<div class="formula">${R}² = ${R} · ${R}</div>`},
+    {h:`<div class="formula" style="font-size:2.1rem">${R} = 5 см<br>${S} = ${PI}${R}² = 3,14 · 5² = 3,14 · 25 = 78,5 (см²)</div>`},
+    {h:`<div class="formula">${R}² = ${S} : ${PI}</div>`}
+  ]);
+}
+function pMem(root){
+  root.innerHTML=`<div class="inner"><div class="cards">
+    <div class="mcard"><h3>Число ${'π'}</h3><div class="t">Відношення довжини кола до його діаметра</div><div class="f">${PI} ≈ 3,14</div></div>
+    <div class="mcard"><h3>Довжина кола</h3><div class="f">${L} = ${PI}${D}</div><div class="f">${L} = 2${PI}${R}</div></div>
+    <div class="mcard"><h3>Площа круга</h3><div class="f">${S} = ${PI}${R}²</div></div>
+    <div class="mcard"><h3>Радіус</h3><div class="f">${R} = ${L} : (2${PI})</div><div class="f">${R}² = ${S} : ${PI}</div></div>
+  </div></div>`;
+}
+
+/* ---------- вправи ---------- */
+const r3=x=>Math.round(x*1000)/1000;
+const mk=(n,cond,pre,unit,ans,tol,hint,rec,fin)=>({n,cond,inp:[{pre,unit,ans,tol}],hint,rec,fin});
+const T725=mk('725','Обчисліть довжину кола, діаметр якого 3,2 см.',`${L} =`,'см',10.048,.006,`${L} = ${PI}${D}`,[`${L} = ${PI}${D}`,`${L} = 3,14 · 3,2 = 10,048 (см)`],'10,048 см');
+const T726=mk('726','Обчисліть довжину кола, радіус якого 6 см.',`${L} =`,'см',37.68,.01,`${L} = 2${PI}${R}`,[`${L} = 2${PI}${R}`,`${L} = 2 · 3,14 · 6 = 37,68 (см)`],'37,68 см');
+const T727=mk('727','Обчисліть площу круга, радіус якого 8 см.',`${S} =`,'см²',200.96,.01,`${S} = ${PI}${R}²`,[`${S} = ${PI}${R}²`,`${S} = 3,14 · 8² = 3,14 · 64 = 200,96 (см²)`],'200,96 см²');
+const T728=mk('728','Обчисліть площу круга, діаметр якого дорівнює 18 см.',`${S} =`,'см²',254.34,.01,`Спочатку радіус: ${R} = ${D} : 2`,[`${R} = ${D} : 2 = 18 : 2 = 9 (см)`,`${S} = ${PI}${R}²`,`${S} = 3,14 · 9² = 3,14 · 81 = 254,34 (см²)`],'254,34 см²');
+const T729=mk('729','Обчисліть радіус кола, довжина якого дорівнює 18,84 см.',`${R} =`,'см',3,.01,`${R} = ${L} : (2${PI})`,[`${L} = 2${PI}${R}`,`${R} = ${L} : (2${PI})`,`${R} = 18,84 : (2 · 3,14) = 18,84 : 6,28 = 3 (см)`],'3 см');
+const T730=mk('730','Знайдіть радіус круга, площа якого дорівнює 314 см².',`${R} =`,'см',10,.01,`${R}² = ${S} : ${PI}, потім яке число в квадраті дає цей результат`,[`${S} = ${PI}${R}²`,`${R}² = ${S} : ${PI}`,`${R}² = 314 : 3,14 = 100`,`${R} = 10 (см), бо 10 · 10 = 100`],'10 см');
+/* нові дані для 725–730 */
+function g725(){const dt=rnd(12,98),d=dt/10,l=r3(3.14*d);return mk('725',`Обчисліть довжину кола, діаметр якого ${nf(d)} см.`,`${L} =`,'см',l,.006,`${L} = ${PI}${D}`,[`${L} = ${PI}${D}`,`${L} = 3,14 · ${nf(d)} = ${nf(l)} (см)`],nf(l)+' см');}
+function g726(){const r=rnd(2,15),l=r3(6.28*r);return mk('726',`Обчисліть довжину кола, радіус якого ${r} см.`,`${L} =`,'см',l,.01,`${L} = 2${PI}${R}`,[`${L} = 2${PI}${R}`,`${L} = 2 · 3,14 · ${r} = ${nf(l)} (см)`],nf(l)+' см');}
+function g727(){const r=rnd(2,12),a=r3(3.14*r*r);return mk('727',`Обчисліть площу круга, радіус якого ${r} см.`,`${S} =`,'см²',a,.01,`${S} = ${PI}${R}²`,[`${S} = ${PI}${R}²`,`${S} = 3,14 · ${r}² = 3,14 · ${r*r} = ${nf(a)} (см²)`],nf(a)+' см²');}
+function g728(){const r=rnd(2,15),d=2*r,a=r3(3.14*r*r);return mk('728',`Обчисліть площу круга, діаметр якого дорівнює ${d} см.`,`${S} =`,'см²',a,.01,`Спочатку радіус: ${R} = ${D} : 2`,[`${R} = ${D} : 2 = ${d} : 2 = ${r} (см)`,`${S} = ${PI}${R}²`,`${S} = 3,14 · ${r}² = 3,14 · ${r*r} = ${nf(a)} (см²)`],nf(a)+' см²');}
+function g729(){const r=rnd(2,15),l=r3(6.28*r);return mk('729',`Обчисліть радіус кола, довжина якого дорівнює ${nf(l)} см.`,`${R} =`,'см',r,.01,`${R} = ${L} : (2${PI})`,[`${L} = 2${PI}${R}`,`${R} = ${L} : (2${PI})`,`${R} = ${nf(l)} : (2 · 3,14) = ${nf(l)} : 6,28 = ${r} (см)`],r+' см');}
+function g730(){const r=rnd(2,15),a=r3(3.14*r*r);return mk('730',`Знайдіть радіус круга, площа якого дорівнює ${nf(a)} см².`,`${R} =`,'см',r,.01,`${R}² = ${S} : ${PI}, потім яке число в квадраті дає цей результат`,[`${S} = ${PI}${R}²`,`${R}² = ${S} : ${PI}`,`${R}² = ${nf(a)} : 3,14 = ${r*r}`,`${R} = ${r} (см), бо ${r} · ${r} = ${r*r}`],r+' см');}
+const baseTasks=[[T725,g725],[T726,g726],[T727,g727],[T728,g728],[T729,g729],[T730,g730]];
+/* різнотипні задачі */
+const otherTasks=[
+ mk('731','Колесо проїхало 400 м, зробивши при цьому 150 обертів. Знайдіть радіус кола в сантиметрах. Відповідь округліть до одиниць.',`${R} ≈`,'см',42,.5,`Один оберт — це ${L}. Далі ${R} = ${L} : (2${PI})`,[`400 м = 40&nbsp;000 см`,`${L} = 40&nbsp;000&nbsp;:&nbsp;150 ≈ 266,7 (см)`,`${R} = ${L} : (2${PI})`,`${R} ≈ 266,7 : (2 · 3,14) = 266,7 : 6,28 ≈ 42 (см)`],'42 см'),
+ mk('732','Довжина кола дорівнює 100,48 см. Знайдіть площу круга, обмеженого цим колом.',`${S} =`,'см²',803.84,.01,`Спочатку радіус: ${R} = ${L} : (2${PI})`,[`${L} = 2${PI}${R}`,`${R} = 100,48 : (2 · 3,14) = 100,48 : 6,28 = 16 (см)`,`${S} = ${PI}${R}²`,`${S} = 3,14 · 16² = 3,14 · 256 = 803,84 (см²)`],'803,84 см²'),
+ {n:'734',cond:`<div class="part">1) Радіус першого кола дорівнює 6 см, а радіус другого — 2 см. У скільки разів довжина першого кола більша за довжину другого?</div><div class="part">2) Радіус першого кола в 4 рази більший за радіус другого. У скільки разів довжина першого кола більша за довжину другого?</div>`,
+  inp:[{pre:'1) у',unit:'рази',ans:3,tol:.01},{pre:'2) у',unit:'рази',ans:4,tol:.01}],hint:`${L} = 2${PI}${R} для кожного кола, потім частка ${L}₁ : ${L}₂`,
+  rec:[`1) ${L}₁ : ${L}₂ = (2${PI} · 6) : (2${PI} · 2) = 6 : 2 = 3`,`2) Нехай ${R}₂ = 1, тоді ${R}₁ = 4`,`${L}₁ : ${L}₂ = (2${PI} · 4) : (2${PI} · 1) = 4 : 1 = 4`],fin:'1) у 3 рази; 2) у 4 рази'},
+ mk('735','Знайдіть довжину дуги, що становить 0,6 кола, радіус якого дорівнює 3,5 см.',`${L} =`,'см',13.188,.006,`Спочатку довжина всього кола: ${L} = 2${PI}${R}`,[`${L} = 2${PI}${R} = 2 · 3,14 · 3,5 = 21,98 (см)`,`21,98 · 0,6 = 13,188 (см)`],'13,188 см'),
+ mk('738',`Знайдіть площу круга, якщо ${fr(2,3)} довжини кола цього круга дорівнюють 24,8 см (число π округліть до десятих).`,`${S} =`,'см²',111.6,.05,`Спочатку вся довжина кола: ${L} = 24,8 : ${fr(2,3)}`,[`${L} = 24,8 : ${fr(2,3)} = 24,8 · ${fr(3,2)} = 37,2 (см)`,`${R} = ${L} : (2${PI}) = 37,2 : (2 · 3,1) = 37,2 : 6,2 = 6 (см)`,`${S} = ${PI}${R}² = 3,1 · 6² = 3,1 · 36 = 111,6 (см²)`],'111,6 см²'),
+ mk('740','Накресліть прямокутник зі сторонами 3 см і 4 см. Проведіть діагоналі прямокутника. Узявши точку перетину діагоналей за центр кола, а половину діагоналі — за радіус, проведіть це коло. Виміряйте лінійкою діаметр утвореного кола (у сантиметрах, з точністю до одиниць). На скільки площа круга, обмеженого цим колом, більша за площу прямокутника?',`${S}₁ − ${S}₂ ≈`,'см²',7.625,.03,`Діаметр кола дорівнює діагоналі прямокутника: виміряйте її`,[`${D} = 5 см, ${R} = 5 : 2 = 2,5 (см)`,`${S}₁ = ${PI}${R}² = 3,14 · 2,5² = 3,14 · 6,25 = 19,625 (см²)`,`${S}₂ = 3 · 4 = 12 (см²)`,`${S}₁ − ${S}₂ = 19,625 − 12 = 7,625 (см²)`],'7,625 см² (≈ 7,6 см²)'),
+ {n:'743',cond:'Піца, діаметр якої дорівнює 30 см, коштує стільки ж, скільки дві піци, діаметр яких 20 см. У якому випадку Дмитрик з’їсть більше піци: коли придбає одну велику чи дві менші, якщо всі піци мають однакову товщину?',
+  choice:['одну велику','дві менші'],correct:0,hint:`Порівняйте площі: ${S} = ${PI}${R}²`,
+  rec:[`${R}₁ = 30 : 2 = 15 (см), ${R}₂ = 20 : 2 = 10 (см)`,`${S}₁ = ${PI} · 15² = 3,14 · 225 = 706,5 (см²)`,`${S}₂ = 2 · ${PI} · 10² = 2 · 3,14 · 100 = 628 (см²)`,`706,5 > 628`],fin:'одну велику піцу'},
+ mk('744','Діаметр колеса автомобіля дорівнює 65 см. Автомобіль їде з такою швидкістю, що колеса роблять 6 обертів щосекунди. Знайдіть швидкість автомобіля в кілометрах за годину. Відповідь округліть до десятих.','v ≈','км/год',44.1,.06,`${L} = ${PI}${D} — це шлях за 1 оберт. Далі за 1 с, потім за 1 год`,[`${L} = ${PI}${D} = 3,14 · 65 = 204,1 (см)`,`За 1 с: 204,1 · 6 = 1224,6 (см) = 12,246 (м)`,`За 1 год: 12,246 · 3600 = 44&nbsp;085,6 (м) ≈ 44,1 (км)`],'44,1 км/год'),
+ mk('746','Знайдіть довжину дуги, яку описує годинна стрілка завдовжки 6 см за 1 год.',`${L} =`,'см',3.14,.01,`За 1 год годинна стрілка проходить ${fr(1,12)} кола`,[`За 1 год — ${fr(1,12)} кола`,`${L} = 2${PI}${R} = 2 · 3,14 · 6 = 37,68 (см)`,`37,68 · ${fr(1,12)} = 37,68 : 12 = 3,14 (см)`],'3,14 см')
+];
+const TOTAL=baseTasks.length+otherTasks.length;
+function taskPage(t,gen){
+  return function(root){
+    function draw(cur,isNew){
+      let ansHTML='';
+      if(cur.choice){
+        ansHTML=`<div class="chs">${cur.choice.map((c,i)=>`<button class="opt" data-i="${i}"><b>${LET[i]}</b>${c}</button>`).join('')}</div>`;
+      }else{
+        ansHTML=cur.inp.map((x,i)=>`<div class="arow"><span>${x.pre}</span><input class="inp" data-i="${i}" inputmode="decimal" autocomplete="off"><span class="unit">${x.unit}</span></div>`).join('')+`<div><button class="btn" id="chk">Перевірити</button></div>`;
+      }
+      root.innerHTML=`<div class="inner tgrid"><div><div class="badge">${isNew?`Вправа ${cur.n} · нові дані`:`Вправа ${cur.n} підручника`}</div><div class="cond" style="${cur.cond.length>250?'font-size:1.25rem':''}">${cur.cond}</div>
+        <div class="ans">${ansHTML}</div><div class="fb" id="fb">&nbsp;</div>${gen?'<div><button class="btn light" id="newt">Нова задача ↻</button></div>':''}</div>
+        <div class="rec"><div class="rhead">У зошит</div><div id="rbox"></div></div></div>`;
+      const fb=$('#fb',root);
+      function good(){ fb.className='fb ok'; fb.textContent='Правильно!'; if(!isNew) state.scored[cur.n]=1; }
+      function badm(){ fb.className='fb bad'; fb.innerHTML='Ще раз. Підказка: '+cur.hint; }
+      if(cur.choice){
+        root.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+          if(+b.dataset.i===cur.correct){b.classList.add('ok');root.querySelectorAll('.opt').forEach(x=>x.disabled=true);good();}
+          else{b.classList.add('bad');b.disabled=true;badm();}
+        });
+      }else{
+        const inps=[...root.querySelectorAll('.inp')];
+        const check=()=>{
+          let all=true;
+          inps.forEach((el,i)=>{
+            const v=parseFloat(el.value.replace(',','.').replace(/\s/g,''));
+            const ok=!isNaN(v)&&Math.abs(v-cur.inp[i].ans)<=cur.inp[i].tol;
+            el.classList.toggle('ok',ok); el.classList.toggle('bad',!ok); if(!ok) all=false;
+          });
+          all?good():badm();
+        };
+        $('#chk',root).onclick=check;
+        inps.forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter')check();}));
+      }
+      if(gen) $('#newt',root).onclick=()=>{let nt,k=0;do{nt=gen();k++;}while(nt.cond===cur.cond&&k<20);draw(nt,true);};
+      const lines=cur.rec.map(h=>({h}));
+      lines.push({h:'Відповідь: '+cur.fin+'.',cls:'final'});
+      revealer($('#rbox',root),lines,'Показати запис');
+    }
+    draw(t,false);
+  };
+}
+
+/* ---------- світлофор ---------- */
+function pLight(root){
+  const C={g:['#22c55e','Усе зрозуміло'],y:['#facc15','Є запитання'],r:['#ef4444','Потрібна допомога']};
+  const MSG={g:'Відмінно! Тему засвоєно.',y:'Є запитання — розберемо їх.',r:'Тема потребує повторення — повернемося до неї.'};
+  function draw(res){
+    root.innerHTML=`<div class="inner"><div class="lights">${['g','y','r'].map(k=>`<button class="lt" data-k="${k}"><i style="background:${C[k][0]}"></i>${C[k][1]}<span class="cnt">${state.light[k]}</span></button>`).join('')}</div>
+      <div style="display:flex;gap:.8rem;justify-content:center;margin-top:1rem;flex-wrap:wrap"><button class="btn" id="ok">ОК</button><button class="btn grey" id="rs">Скинути</button></div>
+      <div id="out"></div></div>`;
+    root.querySelectorAll('.lt').forEach(b=>b.onclick=()=>{state.light[b.dataset.k]++;draw(null);});
+    $('#rs',root).onclick=()=>{state.light={g:0,y:0,r:0};draw(null);};
+    $('#ok',root).onclick=()=>{
+      const l=state.light; if(l.g+l.y+l.r===0) return;
+      let w='g'; const mx=Math.max(l.g,l.y,l.r);
+      if(l.r===mx) w='r'; else if(l.y===mx) w='y';
+      $('#out',root).innerHTML=`<div class="lamp"><svg width="70" height="170" viewBox="0 0 70 170"><rect x="5" y="5" width="60" height="160" rx="14" fill="#5b3a29"/>
+        ${[['r',32],['y',85],['g',138]].map(([k,y])=>`<circle cx="35" cy="${y}" r="21" fill="${C[k][0]}" opacity="${k===w?1:.18}"/>`).join('')}</svg>
+        <div style="font-size:1.6rem;font-weight:900;max-width:20rem">${MSG[w]}</div></div>
+        <div style="display:flex;gap:.8rem;justify-content:center;margin-top:1rem;flex-wrap:wrap"><button class="btn" id="fin">Завершити урок</button><button class="btn light" id="again">↻ Почати спочатку</button></div>`;
+      $('#fin',root).onclick=finish; $('#again',root).onclick=restart;
+    };
+  }
+  draw(null);
+}
+function finish(){
+  const n=Object.keys(state.scored).length;
+  const m=document.createElement('div'); m.className='modal';
+  m.innerHTML=`<div class="mbox" style="text-align:center"><h2>Урок завершено!</h2><p style="font-size:1.4rem">Правильно розв’язано вправ: <b>${n}</b> з ${TOTAL}</p><button class="btn" id="cl">Закрити</button></div>`;
+  document.body.appendChild(m); $('#cl',m).onclick=()=>m.remove();
+  const cols=['#C2410C','#EA580C','#FDBA74','#1e9e62','#7c3aed','#1d6fb8','#FED7AA'];
+  for(let i=0;i<80;i++){const c=document.createElement('div');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=cols[i%cols.length];c.style.animationDuration=(2+Math.random()*2.5)+'s';c.style.animationDelay=(Math.random()*.8)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),6000);}
+}
+function restart(){state.scored={};state.light={g:0,y:0,r:0};state.si=-1;showStart();}
+
+/* ---------- етапи ---------- */
+const stages=[
+  {name:'Радіус і діаметр',min:4,pages:[quizPage(genRD),quizPage(genSq),quizPage(genPi)]},
+  {name:'Довжина кола і площа круга',min:8,pages:[pRoll,pDiam,pRule,pArea,pMem]},
+  {name:'Вправи 725–730',min:14,pages:baseTasks.map(([t,g])=>taskPage(t,g))},
+  {name:'Різнотипні задачі',min:14,pages:otherTasks.map(t=>taskPage(t))},
+  {name:'Світлофор',min:5,pages:[pLight]}
+];
+
+/* ---------- навігація ---------- */
+function showStart(){ $('#start').hidden=false; $('#main').hidden=true; }
+function render(){
+  const st=stages[state.si];
+  $('#start').hidden=true; $('#main').hidden=false;
+  $('#stTitle').textContent=st.name;
+  const pg=$('#page'); pg.innerHTML=''; pg.scrollTop=0;
+  const holder=document.createElement('div'); holder.style.cssText='display:flex;width:100%;min-height:100%'; pg.appendChild(holder);
+  const wrap=document.createElement('div'); wrap.style.cssText='display:flex;width:100%'; holder.appendChild(wrap);
+  st.pages[state.pi](wrap);
+  $('#plabel').textContent=st.pages.length>1?`Сторінка ${state.pi+1} з ${st.pages.length}`:'';
+  const last=state.si===stages.length-1&&state.pi===st.pages.length-1;
+  $('#next').hidden=last;
+}
+function go(si,pi){ if(si!==state.si) tStart=Date.now(); state.si=si; state.pi=pi||0; render(); }
+function next(){ const st=stages[state.si]; if(state.pi<st.pages.length-1) go(state.si,state.pi+1); else if(state.si<stages.length-1) go(state.si+1,0); }
+function prev(){ if(state.pi>0) go(state.si,state.pi-1); else if(state.si>0) go(state.si-1,stages[state.si-1].pages.length-1); else{state.si=-1;showStart();} }
+$('#startBtn').onclick=()=>{tStart=Date.now();go(0,0);};
+$('#next').onclick=next; $('#prev').onclick=prev;
+document.addEventListener('keydown',e=>{
+  if(state.si<0||/INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if(e.key==='ArrowRight') next(); else if(e.key==='ArrowLeft') prev();
+});
+
+/* ---------- таймер ---------- */
+function tick(){
+  if(state.si<0) return;
+  const tot=stages[state.si].min*60, el=(Date.now()-tStart)/1000, left=Math.max(0,tot-el);
+  $('#tfill').style.height=(left/tot*100)+'%';
+  const f=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+  $('#ttip').textContent='Залишилось '+f(left)+' з '+f(tot);
+}
+$('#timer').onclick=()=>{tStart=Date.now();tick();};
+setInterval(tick,500);
+
+/* ---------- методична картка ---------- */
+function methodCard(){
+  const m=document.createElement('div'); m.className='modal';
+  m.innerHTML=`<div class="mbox"><button class="mclose" aria-label="Закрити">×</button><h2>Довжина кола. Площа круга</h2>
+  <h3>Мета уроку</h3><p>З’ясувати, що таке число ${PI}; ознайомити з формулами довжини кола ${L} = 2${PI}${R} і площі круга ${S} = ${PI}${R}²; навчити обчислювати довжину кола й площу круга та знаходити радіус за довжиною кола чи площею круга (${PI} ≈ 3,14).</p>
+  <h3>Ключові компетентності</h3><ul><li>Математична: застосовує формули довжини кола й площі круга до розв’язування задач.</li><li>Уміння вчитися: пояснює, звідки береться число ${PI}; перевіряє результат.</li><li>Спілкування державною мовою: записує розв’язання за зразком.</li></ul>
+  <h3>Перебіг уроку</h3>${stages.map((s,i)=>`<button class="stl" data-i="${i}">${s.name}<span>${nf(s.min)} хв</span></button>`).join('')}</div>`;
+  document.body.appendChild(m);
+  const close=()=>m.remove();
+  $('.mclose',m).onclick=close; m.addEventListener('click',e=>{if(e.target===m)close();});
+  m.querySelectorAll('.stl').forEach(b=>b.onclick=()=>{close();go(+b.dataset.i,0);});
+}
+$('#gem0').onclick=methodCard; $('#gem1').onclick=methodCard;
+})();
+</script>
+<!-- ===================== ПАНЕЛЬКА-ОЛІВЕЦЬ v2 (початок) =====================
+     Вставити цей блок цілком перед </body> будь-якої розробки.
+     Тонка смужка збоку: урок трохи звужується і ніколи не перекривається панелькою.
+     Малюнок тимчасовий: нічого не зберігається, після закриття уроку все зникає. -->
+<style>
+#pm-ink{position:fixed;left:0;top:0;z-index:2147483200;pointer-events:none;touch-action:none;-webkit-user-select:none;user-select:none}
+#pm-ink.on{pointer-events:auto;cursor:crosshair}
+#pm-paper{position:absolute;left:0;top:0;width:0;height:0;overflow:visible;z-index:2147483100}
+.pm-sheet{position:absolute;background:#fff;border:1px solid #c9c9c9;box-shadow:0 2px 10px rgba(0,0,0,.2);box-sizing:border-box}
+.pm-sheet.grid{background-image:linear-gradient(#cfe0f3 1px,transparent 1px),linear-gradient(90deg,#cfe0f3 1px,transparent 1px);background-size:24px 24px}
+.pm-sheet.pm-prev{border:2px dashed #f08a00;background-color:rgba(255,255,255,.85)}
+
+/* місце під панельку забираємо в уроку, а не перекриваємо ним */
+html.pm-dock-r{padding-right:var(--pm-w,26px)!important;box-sizing:border-box!important}
+html.pm-dock-l{padding-left:var(--pm-w,26px)!important;box-sizing:border-box!important}
+
+#pm-panel,#pm-fab{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation;box-sizing:border-box}
+#pm-panel *{box-sizing:border-box}
+#pm-panel[hidden],#pm-fab[hidden]{display:none!important}
+#pm-panel{position:fixed;right:4px;top:50%;transform:translateY(-50%);z-index:2147483600;width:42px;max-height:calc(100vh - 10px);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
+  display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;
+  background:#e3e7ee;border:1px solid #aeb7c4;border-radius:14px;box-shadow:0 2px 12px rgba(40,50,70,.22)}
+#pm-panel::-webkit-scrollbar{display:none}
+#pm-panel.pm-left{right:auto;left:4px}
+.pm-b{flex:none;width:32px;height:32px;padding:0;border:0;border-radius:9px;background:transparent;color:#465162;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pm-b svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.pm-b:hover{background:#d3d9e3}
+.pm-b:active{transform:scale(.93)}
+.pm-b.on{background:#c5cedb;color:#26303f;box-shadow:inset 0 0 0 1px #8f9db2}
+#pm-panel.pm-left [data-a="hide"] svg{transform:scaleX(-1)}
+.pm-sep{flex:none;width:18px;height:1px;margin:3px 0;background:#bcc4d0}
+.pm-colors{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:3px 0}
+.pm-c{width:15px;height:15px;padding:0;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #9aa4b3;cursor:pointer}
+.pm-c.on{box-shadow:0 0 0 2px #3b4452}
+
+#pm-fab{position:fixed;right:0;top:50%;margin-top:-26px;z-index:2147483600;width:20px;height:52px;padding:0;
+  display:flex;align-items:center;justify-content:center;color:#465162;cursor:pointer;
+  background:#e3e7ee;border:1px solid #aeb7c4;border-right:0;border-radius:12px 0 0 12px;box-shadow:0 2px 8px rgba(40,50,70,.2)}
+#pm-fab.pm-left{right:auto;left:0;border:1px solid #aeb7c4;border-left:0;border-radius:0 12px 12px 0}
+#pm-fab svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+
+/* низький екран: кнопки стають у дві колонки */
+@media (max-height:600px){
+  #pm-panel{width:78px;flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:center;gap:2px 2px}
+  .pm-sep{display:none}
+  .pm-colors{width:100%;grid-template-columns:repeat(4,auto);justify-content:center;gap:4px;padding:4px 0}
+  .pm-c{width:14px;height:14px}
+}
+</style>
+
+<canvas id="pm-ink"></canvas>
+<div id="pm-paper"></div>
+
+<button id="pm-fab" type="button" title="Відкрити панельку для письма"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"/><path d="M14 7l3 3"/></svg></button>
+
+<div id="pm-panel" hidden>
+  <button type="button" class="pm-b" data-a="cursor" title="Керувати уроком (не писати)"><svg viewBox="0 0 24 24"><path d="M5.5 3.5l6.2 16 2.4-6.6 6.6-2.4z"/></svg></button>
+  <button type="button" class="pm-b" data-a="pen" title="Писати"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"/><path d="M14 7l3 3"/></svg></button>
+  <button type="button" class="pm-b" data-a="eraser" title="Гумка"><svg viewBox="0 0 24 24"><path d="M15.6 4.6l3.8 3.8a1.8 1.8 0 010 2.5L11.2 19H7.6l-3-3a1.8 1.8 0 010-2.5l8.5-8.9a1.8 1.8 0 012.5 0z"/><path d="M8.8 10.8l5.4 5.4"/><path d="M11.5 19H20"/></svg></button>
+  <div class="pm-sep"></div>
+  <div class="pm-colors">
+    <button type="button" class="pm-c" data-a="color" data-c="#e53935" style="background:#e53935" title="Червоний"></button>
+    <button type="button" class="pm-c" data-a="color" data-c="#1e5fd6" style="background:#1e5fd6" title="Синій"></button>
+    <button type="button" class="pm-c" data-a="color" data-c="#222222" style="background:#222" title="Чорний"></button>
+    <button type="button" class="pm-c" data-a="color" data-c="#1f9d55" style="background:#1f9d55" title="Зелений"></button>
+  </div>
+  <button type="button" class="pm-b" data-a="width" title="Тонка / товста лінія"><svg viewBox="0 0 24 24"><path d="M4 8h16" style="stroke-width:1.1"/><path d="M4 15.5h16" style="stroke-width:3.4"/></svg></button>
+  <button type="button" class="pm-b" data-a="smart" title="Рівні фігури: трикутник, коло, пряма"><svg viewBox="0 0 24 24"><path d="M3.5 19.5l6-12 6 12z"/><circle cx="17" cy="8" r="3.4"/></svg></button>
+  <div class="pm-sep"></div>
+  <button type="button" class="pm-b" data-a="paper" title="Виділити прямокутник білим"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="13" rx="2" stroke-dasharray="3 2.6"/></svg></button>
+  <button type="button" class="pm-b" data-a="board" title="Закрити весь екран білим"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2" style="fill:currentColor;fill-opacity:.14"/></svg></button>
+  <button type="button" class="pm-b" data-a="grid" title="Клітинка: відкриває білу дошку в клітинку, а якщо біле поле вже є, вмикає й вимикає клітинку на ньому"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></svg></button>
+  <button type="button" class="pm-b" data-a="rmpaper" title="Прибрати біле, залишити написане"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="13" rx="2"/><path d="M4.5 19L19.5 5"/></svg></button>
+  <div class="pm-sep"></div>
+  <button type="button" class="pm-b" data-a="undo" title="Скасувати останнє"><svg viewBox="0 0 24 24"><path d="M9 8h6a5 5 0 010 10H8"/><path d="M12 4.5L8.5 8 12 11.5"/></svg></button>
+  <button type="button" class="pm-b" data-a="clear" title="Стерти все написане і біле"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7"/><path d="M10.5 11v5.5M13.5 11v5.5"/></svg></button>
+  <div class="pm-sep"></div>
+  <button type="button" class="pm-b" data-a="side" title="Перемістити на інший бік"><svg viewBox="0 0 24 24"><path d="M5 8h14M15.2 4.6L19 8l-3.8 3.4"/><path d="M19 16H5M8.8 12.6L5 16l3.8 3.4"/></svg></button>
+  <button type="button" class="pm-b" data-a="hide" title="Сховати панельку"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+
+<script>
+(function(){
+  if (window.__pmLoaded) return; window.__pmLoaded = true;
+
+  var ink = document.getElementById('pm-ink'), ctx = ink.getContext('2d');
+  var panel = document.getElementById('pm-panel'), fab = document.getElementById('pm-fab');
+  var layer = document.getElementById('pm-paper');
+  document.documentElement.appendChild(layer);   // біле поле лежить у координатах сторінки і гортається разом з нею
+
+  var st = { tool: null, color: '#e53935', thick: false, smart: true, grid: false };
+  var strokes = [], sheets = [], hist = [], cur = null, penSeen = false, dpr = 1, sheetSeq = 0;
+
+  /* ---------- розмір і перемальовування ---------- */
+  function sx(){ return window.pageXOffset || 0; }
+  function sy(){ return window.pageYOffset || 0; }
+  function size(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = window.innerWidth, h = window.innerHeight;
+    ink.style.width = w + 'px'; ink.style.height = h + 'px';
+    ink.width = Math.round(w * dpr); ink.height = Math.round(h * dpr);
+    redraw();
+  }
+  function setup(){ ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function drawStroke(s){
+    var p = s.p, ox = -sx(), oy = -sy(), i;
+    ctx.save();
+    ctx.globalCompositeOperation = s.e ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = s.e ? '#000' : s.c; ctx.fillStyle = s.e ? '#000' : s.c;
+    ctx.lineWidth = s.w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (p.length === 1){
+      ctx.beginPath(); ctx.arc(p[0][0] + ox, p[0][1] + oy, s.w / 2, 0, 7); ctx.fill();
+    } else {
+      ctx.beginPath(); ctx.moveTo(p[0][0] + ox, p[0][1] + oy);
+      if (s.raw === false || p.length < 3){
+        for (i = 1; i < p.length; i++) ctx.lineTo(p[i][0] + ox, p[i][1] + oy);
+      } else {
+        for (i = 1; i < p.length - 1; i++){
+          var mx = (p[i][0] + p[i+1][0]) / 2 + ox, my = (p[i][1] + p[i+1][1]) / 2 + oy;
+          ctx.quadraticCurveTo(p[i][0] + ox, p[i][1] + oy, mx, my);
+        }
+        ctx.lineTo(p[p.length-1][0] + ox, p[p.length-1][1] + oy);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // напис, зроблений ДО білого поля, ховається під ним
+  function clipUnderSheets(s){
+    var W = ink.width / dpr, H = ink.height / dpr;
+    for (var k = 0; k < sheets.length; k++){
+      var sh = sheets[k];
+      if (!sh._r || sh._seq <= s.seq) continue;
+      ctx.beginPath(); ctx.rect(0, 0, W, H);
+      ctx.rect(sh._r.x - sx(), sh._r.y - sy(), sh._r.w, sh._r.h);
+      ctx.clip('evenodd');
+    }
+  }
+  function redraw(){
+    setup(); ctx.clearRect(0, 0, ink.width / dpr, ink.height / dpr);
+    for (var i = 0; i < strokes.length; i++){
+      ctx.save(); clipUnderSheets(strokes[i]); drawStroke(strokes[i]); ctx.restore();
+    }
+  }
+  function seg(s, a, b){
+    ctx.save();
+    ctx.globalCompositeOperation = s.e ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = s.e ? '#000' : s.c; ctx.lineWidth = s.w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(a[0] - sx(), a[1] - sy()); ctx.lineTo(b[0] - sx(), b[1] - sy()); ctx.stroke();
+    ctx.restore();
+  }
+  var raf = 0;
+  window.addEventListener('scroll', function(){ if (!raf) raf = requestAnimationFrame(function(){ raf = 0; redraw(); }); }, { passive: true });
+  window.addEventListener('resize', size);
+
+  /* ---------- рівні фігури ---------- */
+  function dist(a, b){ return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+  function perp(p, a, b){
+    var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy);
+    if (!l) return dist(p, a);
+    return Math.abs(dx * (a[1] - p[1]) - dy * (a[0] - p[0])) / l;
+  }
+  function rdp(P, eps){
+    if (P.length < 3) return P.slice();
+    var d = 0, idx = 0, A = P[0], B = P[P.length - 1];
+    for (var i = 1; i < P.length - 1; i++){ var dd = perp(P[i], A, B); if (dd > d){ d = dd; idx = i; } }
+    if (d > eps){ var l = rdp(P.slice(0, idx + 1), eps), r = rdp(P.slice(idx), eps); return l.slice(0, -1).concat(r); }
+    return [A, B];
+  }
+  function resample(P, n){
+    var L = 0, i; for (i = 1; i < P.length; i++) L += dist(P[i-1], P[i]);
+    var step = L / (n - 1), out = [[P[0][0], P[0][1]]], acc = 0, prev = P[0];
+    for (i = 1; i < P.length; i++){
+      var cu = P[i], d = dist(prev, cu);
+      while (d > 0 && acc + d >= step){
+        var t = (step - acc) / d, q = [prev[0] + (cu[0] - prev[0]) * t, prev[1] + (cu[1] - prev[1]) * t];
+        out.push(q); prev = q; d = dist(prev, cu); acc = 0;
+      }
+      acc += d; prev = cu;
+    }
+    if (out.length < n) out.push([P[P.length-1][0], P[P.length-1][1]]);
+    return out;
+  }
+  function recognize(P){
+    var n = P.length, i;
+    if (n < 8) return null;
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, L = 0;
+    for (i = 0; i < n; i++){
+      x0 = Math.min(x0, P[i][0]); x1 = Math.max(x1, P[i][0]); y0 = Math.min(y0, P[i][1]); y1 = Math.max(y1, P[i][1]);
+      if (i) L += dist(P[i-1], P[i]);
+    }
+    var w = x1 - x0, h = y1 - y0, diag = Math.hypot(w, h);
+    if (diag < 80) return null;                       // дрібне (цифри, літери) не чіпаємо
+    var a = P[0], b = P[n-1], d = dist(a, b);
+
+    // пряма лінія
+    var dev = 0; for (i = 1; i < n - 1; i++) dev = Math.max(dev, perp(P[i], a, b));
+    if (d > 80 && d > 0.88 * L && dev < 0.07 * d){
+      var A = [a[0], a[1]], B = [b[0], b[1]];
+      if (Math.abs(B[1] - A[1]) < 0.1 * d){ var m = (A[1] + B[1]) / 2; A[1] = B[1] = m; }
+      else if (Math.abs(B[0] - A[0]) < 0.1 * d){ var m2 = (A[0] + B[0]) / 2; A[0] = B[0] = m2; }
+      return [A, B];
+    }
+    // далі тільки замкнені фігури
+    if (d > 0.3 * L || L < diag * 1.6) return null;
+    if (Math.min(w, h) < 0.18 * Math.max(w, h)) return null;
+
+    // коло / еліпс
+    var R = resample(P, 96), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = w / 2, ry = h / 2, sum = 0, sum2 = 0;
+    for (i = 0; i < R.length; i++){
+      var r = Math.hypot((R[i][0] - cx) / rx, (R[i][1] - cy) / ry); sum += r; sum2 += r * r;
+    }
+    var mean = sum / R.length, sd = Math.sqrt(Math.max(0, sum2 / R.length - mean * mean));
+    if (sd < 0.09 && Math.abs(mean - 1) < 0.1){
+      if (Math.abs(w - h) < 0.18 * Math.max(w, h)){ rx = ry = (w + h) / 4; }
+      var out = [];
+      for (i = 0; i <= 72; i++){ var ang = i / 72 * 2 * Math.PI; out.push([cx + rx * Math.cos(ang), cy + ry * Math.sin(ang)]); }
+      return out;
+    }
+
+    // багатокутник (3–6 кутів)
+    var k = 0, md = -1;
+    for (i = 1; i < R.length; i++){ var dd = dist(R[i], R[0]); if (dd > md){ md = dd; k = i; } }
+    var eps = Math.max(7, 0.05 * diag);
+    var p1 = rdp(R.slice(0, k + 1), eps), p2 = rdp(R.slice(k).concat([R[0]]), eps);
+    var V = p1.concat(p2.slice(1, -1));
+    var changed = true;
+    while (changed && V.length > 3){
+      changed = false;
+      for (i = 0; i < V.length; i++){
+        var pv = V[(i + V.length - 1) % V.length], c = V[i], q = V[(i + 1) % V.length];
+        var a1 = Math.atan2(c[1] - pv[1], c[0] - pv[0]), a2 = Math.atan2(q[1] - c[1], q[0] - c[0]);
+        var t = Math.abs(a2 - a1); if (t > Math.PI) t = 2 * Math.PI - t;
+        if (t < 0.38 || dist(c, pv) < 0.08 * diag){ V.splice(i, 1); changed = true; break; }
+      }
+    }
+    if (V.length < 3 || V.length > 6) return null;
+    // тільки опуклі
+    var sign = 0;
+    for (i = 0; i < V.length; i++){
+      var o = V[i], p = V[(i + 1) % V.length], z = V[(i + 2) % V.length];
+      var cr = (p[0] - o[0]) * (z[1] - p[1]) - (p[1] - o[1]) * (z[0] - p[0]);
+      if (Math.abs(cr) < 1e-6) continue;
+      if (!sign) sign = cr > 0 ? 1 : -1; else if ((cr > 0 ? 1 : -1) !== sign) return null;
+    }
+    // майже горизонтальні / вертикальні сторони робимо рівними
+    var t5 = Math.tan(5 * Math.PI / 180), j, e;
+    for (i = 0; i < V.length; i++){ j = (i + 1) % V.length; var dx = V[j][0] - V[i][0], dy = V[j][1] - V[i][1];
+      if (Math.abs(dy) < t5 * Math.abs(dx)){ e = (V[i][1] + V[j][1]) / 2; V[i][1] = V[j][1] = e; } }
+    for (i = 0; i < V.length; i++){ j = (i + 1) % V.length; var dx2 = V[j][0] - V[i][0], dy2 = V[j][1] - V[i][1];
+      if (Math.abs(dx2) < t5 * Math.abs(dy2)){ e = (V[i][0] + V[j][0]) / 2; V[i][0] = V[j][0] = e; } }
+    V.push([V[0][0], V[0][1]]);
+    return V;
+  }
+
+  /* ---------- біле поле ---------- */
+  function mkSheet(x, y, w, h, preview){
+    var el = document.createElement('div');
+    el.className = 'pm-sheet' + (st.grid ? ' grid' : '') + (preview ? ' pm-prev' : '');
+    placeSheet(el, x, y, w, h);
+    layer.appendChild(el);
+    return el;
+  }
+  function placeSheet(el, x, y, w, h){
+    el._r = { x: x, y: y, w: w, h: h };
+    el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.width = w + 'px'; el.style.height = h + 'px';
+  }
+  function addSheet(el){ el._seq = ++sheetSeq; sheets.push(el); push({ t: 'p', el: el }); redraw(); }
+
+  /* ---------- історія ---------- */
+  function push(a){ hist.push(a); if (hist.length > 150) hist.shift(); }
+  function undo(){
+    var a = hist.pop(); if (!a) return;
+    if (a.t === 's'){ var i = strokes.lastIndexOf(a.s); if (i >= 0) strokes.splice(i, 1); redraw(); }
+    else if (a.t === 'p'){ var j = sheets.indexOf(a.el); if (j >= 0) sheets.splice(j, 1); a.el.remove(); redraw(); }
+    else if (a.t === 'clear'){
+      a.strokes.forEach(function(s){ strokes.push(s); });
+      a.sheets.forEach(function(el){ layer.appendChild(el); sheets.push(el); });
+      redraw();
+    } else if (a.t === 'rm'){
+      a.sheets.forEach(function(el){ layer.appendChild(el); sheets.push(el); });
+      redraw();
+    }
+  }
+  function clearAll(){
+    if (!strokes.length && !sheets.length) return;
+    var s = strokes.splice(0), sh = sheets.splice(0);
+    sh.forEach(function(el){ el.remove(); });
+    push({ t: 'clear', strokes: s, sheets: sh }); redraw();
+  }
+  function removePaper(){
+    if (!sheets.length) return;
+    var sh = sheets.splice(0); sh.forEach(function(el){ el.remove(); });
+    push({ t: 'rm', sheets: sh }); redraw();
+  }
+
+  /* ---------- малювання ---------- */
+  function lw(eraser){ return eraser ? (st.thick ? 50 : 26) : (st.thick ? 6 : 3); }
+  ink.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  ink.addEventListener('pointerdown', function(e){
+    if (e.pointerType === 'pen') penSeen = true;
+    else if (e.pointerType === 'touch' && penSeen) return;   // долоня не малює, коли працює стилус
+    if (cur || e.button > 0 && e.pointerType !== 'pen') return;
+    e.preventDefault();
+    try { ink.setPointerCapture(e.pointerId); } catch (_) {}
+    var t = st.tool;
+    if (e.pointerType === 'pen' && (e.buttons & 32)) t = 'eraser';   // гумка на кінці стилуса
+    var pt = [e.clientX + sx(), e.clientY + sy()];
+    if (t === 'paper'){
+      cur = { id: e.pointerId, m: 'paper', x0: pt[0], y0: pt[1], el: mkSheet(pt[0], pt[1], 0, 0, true) };
+    } else {
+      var s = { c: st.color, w: lw(t === 'eraser'), e: t === 'eraser', p: [pt], seq: sheetSeq };
+      cur = { id: e.pointerId, m: 'draw', s: s };
+      setup(); drawStroke(s);
+    }
+  });
+  ink.addEventListener('pointermove', function(e){
+    if (!cur || e.pointerId !== cur.id) return;
+    e.preventDefault();
+    var evs = (e.getCoalescedEvents && e.getCoalescedEvents()) || [];
+    if (!evs.length) evs = [e];
+    for (var i = 0; i < evs.length; i++){
+      var pt = [evs[i].clientX + sx(), evs[i].clientY + sy()];
+      if (cur.m === 'paper'){
+        placeSheet(cur.el, Math.min(cur.x0, pt[0]), Math.min(cur.y0, pt[1]), Math.abs(pt[0] - cur.x0), Math.abs(pt[1] - cur.y0));
+      } else {
+        var last = cur.s.p[cur.s.p.length - 1];
+        if (dist(last, pt) < 1.2) continue;
+        cur.s.p.push(pt); setup(); seg(cur.s, last, pt);
+      }
+    }
+  });
+  function end(e){
+    if (!cur || e.pointerId !== cur.id) return;
+    var c = cur; cur = null;
+    if (c.m === 'paper'){
+      var el = c.el, w = parseFloat(el.style.width) || 0, h = parseFloat(el.style.height) || 0;
+      if (w < 30 || h < 30){ el.remove(); return; }
+      el.classList.remove('pm-prev'); addSheet(el); setTool('pen');
+    } else {
+      var s = c.s;
+      if (!s.e && st.smart){ var r = recognize(s.p); if (r){ s.p = r; s.raw = false; } }
+      strokes.push(s); push({ t: 's', s: s }); redraw();
+    }
+  }
+  ink.addEventListener('pointerup', end);
+  ink.addEventListener('pointercancel', end);
+
+  /* ---------- панель ---------- */
+  var root = document.documentElement, dockW = 26;
+  function q(a){ return panel.querySelector('[data-a="' + a + '"]'); }
+  function isLeft(){ return panel.classList.contains('pm-left'); }
+  // забираємо місце під панельку в уроку: він звужується, а не перекривається
+  function dock(){
+    dockW = (panel.hidden ? fab.offsetWidth : panel.offsetWidth + 4) + 4;
+    root.style.setProperty('--pm-w', dockW + 'px');
+    root.classList.toggle('pm-dock-l', isLeft());
+    root.classList.toggle('pm-dock-r', !isLeft());
+  }
+  function ui(){
+    ink.classList.toggle('on', !!st.tool);
+    q('cursor').classList.toggle('on', !st.tool);
+    q('pen').classList.toggle('on', st.tool === 'pen');
+    q('eraser').classList.toggle('on', st.tool === 'eraser');
+    q('paper').classList.toggle('on', st.tool === 'paper');
+    q('width').classList.toggle('on', st.thick);
+    q('smart').classList.toggle('on', st.smart);
+    q('grid').classList.toggle('on', st.grid);
+    var cs = panel.querySelectorAll('.pm-c');
+    for (var i = 0; i < cs.length; i++) cs[i].classList.toggle('on', cs[i].getAttribute('data-c') === st.color);
+  }
+  function setTool(t){ st.tool = t; ui(); }
+  function board(){
+    // біла дошка закриває тільки сам урок, не смужку з панелькою
+    var el = mkSheet(sx() + (isLeft() ? dockW : 0), sy(), root.clientWidth - dockW, root.clientHeight);
+    addSheet(el); setTool('pen');
+  }
+  panel.addEventListener('click', function(e){
+    var b = e.target.closest('[data-a]'); if (!b) return;
+    var a = b.getAttribute('data-a');
+    if (a === 'cursor') setTool(null);
+    else if (a === 'pen') setTool('pen');
+    else if (a === 'eraser') setTool(st.tool === 'eraser' ? 'pen' : 'eraser');
+    else if (a === 'paper') setTool(st.tool === 'paper' ? 'pen' : 'paper');
+    else if (a === 'color'){ st.color = b.getAttribute('data-c'); st.tool = 'pen'; ui(); }
+    else if (a === 'width'){ st.thick = !st.thick; ui(); }
+    else if (a === 'smart'){ st.smart = !st.smart; ui(); }
+    else if (a === 'grid'){
+      if (!sheets.length){ st.grid = true; board(); }          // білого поля ще немає: одразу відкриваємо дошку в клітинку
+      else { st.grid = !st.grid; sheets.forEach(function(el){ el.classList.toggle('grid', st.grid); }); }
+      ui();
+    }
+    else if (a === 'board') board();
+    else if (a === 'rmpaper'){ removePaper(); st.grid = false; ui(); }
+    else if (a === 'undo') undo();
+    else if (a === 'clear'){ clearAll(); st.grid = false; ui(); }
+    else if (a === 'side'){ panel.classList.toggle('pm-left'); fab.classList.toggle('pm-left'); dock(); }
+    else if (a === 'hide'){ panel.hidden = true; fab.hidden = false; setTool(null); dock(); }
+  });
+  fab.addEventListener('click', function(){ fab.hidden = true; panel.hidden = false; setTool('pen'); dock(); });
+  window.addEventListener('resize', dock);
+  document.addEventListener('keydown', function(e){
+    if (!panel.hidden && (e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'я')){ e.preventDefault(); undo(); }
+  });
+
+  window.pencilOverlay = { get strokes(){ return strokes; }, get sheets(){ return sheets; }, recognize: recognize };
+  size(); ui(); dock();
+})();
+</script>
+<!-- ===================== ПАНЕЛЬКА-ОЛІВЕЦЬ v2 (кінець) ===================== -->
+
+</body>
+</html>
