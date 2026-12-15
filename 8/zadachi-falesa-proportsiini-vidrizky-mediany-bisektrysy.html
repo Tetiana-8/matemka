@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок. Теорема Фалеса, пропорційні відрізки, медіани, бісектриси (8 клас)</title>
+<meta name="claude:search" content="Інтерактивний урок із задач для 8 класу з геометрії: пропорційні відрізки, теорема Фалеса, медіани та бісектриси трикутника. Умова без малюнка, кнопки показати малюнок і розв’язання, поле відповіді та нова задача з іншими числами. 20 задач, що чергуються за темами.">
+<style>
+*{box-sizing:border-box}
+html{font-size:22px}
+body{margin:0;height:100vh;overflow:hidden;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:#f1f5f9;color:#0f172a;display:flex;flex-direction:column}
+#tabs{display:flex;gap:.25rem;padding:.35rem .5rem;background:#fff;border-bottom:2px solid #e2e8f0;align-items:center;flex-wrap:nowrap}
+.tab{flex:1;min-width:0;border:2px solid var(--c);color:var(--c);background:#fff;border-radius:.45rem;font-weight:700;font-size:.7rem;padding:.2rem 0;cursor:pointer;position:relative}
+.tab.on{background:var(--c);color:#fff}
+.tab.ok::after{content:"✓";position:absolute;top:-.35rem;right:-.1rem;font-size:.7rem;background:#16a34a;color:#fff;border-radius:50%;width:1rem;height:1rem;line-height:1rem}
+.nav{border:none;background:#e2e8f0;border-radius:.45rem;font-size:.9rem;padding:.15rem .6rem;cursor:pointer;font-weight:700}
+#main{flex:1;min-height:0;display:grid;grid-template-columns:1.1fr .9fr;gap:.6rem;padding:.6rem}
+#left{background:#fff;border-radius:.8rem;padding:.7rem .9rem;overflow:auto;box-shadow:0 1px 4px #0002;min-height:0}
+#right{background:#fff;border-radius:.8rem;box-shadow:0 1px 4px #0002;display:flex;align-items:center;justify-content:center;min-height:0;padding:.4rem}
+#right.empty{border:3px dashed #cbd5e1;box-shadow:none;background:#f8fafc;color:#94a3b8;font-size:1rem;text-align:center}
+#right svg{width:100%;height:100%}
+.badge{display:inline-block;color:#fff;font-weight:700;border-radius:2rem;padding:.05rem .8rem;font-size:.8rem;margin-bottom:.35rem}
+.txt{font-size:1.15rem;line-height:1.4;font-weight:500}
+.txt b{color:#1d4ed8}
+.ctl{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.6rem 0 .3rem}
+button.b{font-size:.85rem;font-weight:700;border:none;border-radius:.5rem;padding:.35rem .7rem;cursor:pointer;color:#fff;background:#2563eb}
+button.b.g{background:#16a34a}button.b.o{background:#ea580c}button.b.p{background:#7c3aed}button.b.s{background:#475569}
+button.b:hover{filter:brightness(1.1)}
+input.ans{font-size:.95rem;width:7.5rem;border:2px solid #94a3b8;border-radius:.5rem;padding:.3rem .5rem;font-weight:700;text-align:center}
+.res{font-weight:800;font-size:.95rem}
+.res.ok{color:#16a34a}.res.no{color:#dc2626}
+.sol{margin-top:.5rem;border-top:2px dashed #cbd5e1;padding-top:.45rem;font-size:1rem;line-height:1.5}
+.sol .why{margin-bottom:.3rem}
+.chip{display:inline-block;font-size:.7rem;font-weight:800;color:#fff;border-radius:.4rem;padding:0 .45rem;margin-right:.4rem}
+.chip.l{background:#2563eb}.chip.n{background:#16a34a}
+.row{margin:.15rem 0;padding-left:.2rem}
+.ansline{margin-top:.3rem;font-weight:800;background:#dcfce7;border-radius:.5rem;padding:.2rem .6rem;display:inline-block}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15rem;line-height:1.15}
+.fr .n{border-bottom:2px solid currentColor;padding:0 .2rem}
+.fr .d{padding:0 .2rem}
+svg text{font-family:"Segoe UI",Arial,sans-serif}
+.pn{font-size:24px;font-weight:700;fill:#0f172a}
+.gv{font-size:21px;font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<div id="tabs"></div>
+<div id="main"><div id="left"></div><div id="right" class="empty"></div></div>
+
+<script>
+/* ---------- допоміжне ---------- */
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fr=(n,d)=>`<span class="fr"><span class="n">${n}</span><span class="d">${d}</span></span>`;
+const A1='A₁',B1='B₁',C1='C₁',D1='D₁';
+const f=n=>Math.round(n*10)/10;
+const add=(p,q)=>[p[0]+q[0],p[1]+q[1]],sub=(p,q)=>[p[0]-q[0],p[1]-q[1]],sc=(p,k)=>[p[0]*k,p[1]*k];
+const mid=(a,b,t=.5)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+const unit=v=>{const l=Math.hypot(v[0],v[1]);return[v[0]/l,v[1]/l]};
+const lin=(a,b,o={})=>`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${o.c||'#1e293b'}" stroke-width="${o.w||3}" ${o.d?`stroke-dasharray="${o.d}"`:''} stroke-linecap="round"/>`;
+const pt=(p,n,dx,dy)=>`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="5.5" fill="#1e293b"/><text class="pn" x="${f(p[0]+dx)}" y="${f(p[1]+dy)}">${n}</text>`;
+const tx=(x,y,t,c,an)=>`<text class="gv" x="${f(x)}" y="${f(y)}" fill="${c}" text-anchor="${an||'middle'}">${t}</text>`;
+const lab=(a,b,t,dx,dy,text,unk)=>{const m=mid(a,b,t);return tx(m[0]+dx,m[1]+dy,text,unk?'#dc2626':'#2563eb')};
+const tick=(a,b,t=.5)=>{const m=mid(a,b,t);const u=unit(sub(b,a));return lin([m[0]-u[1]*9,m[1]+u[0]*9],[m[0]+u[1]*9,m[1]-u[0]*9],{w:3,c:'#dc2626'})};
+const inter=(p,d,q,e)=>{const den=d[0]*e[1]-d[1]*e[0];const t=((q[0]-p[0])*e[1]-(q[1]-p[1])*e[0])/den;return[p[0]+d[0]*t,p[1]+d[1]*t]};
+const arc=(V,p,q,r,c)=>{const u=unit(sub(p,V)),w=unit(sub(q,V));const a=[V[0]+u[0]*r,V[1]+u[1]*r],b=[V[0]+w[0]*r,V[1]+w[1]*r];const cr=u[0]*w[1]-u[1]*w[0];return `<path d="M${f(a[0])} ${f(a[1])} A${r} ${r} 0 0 ${cr>0?1:0} ${f(b[0])} ${f(b[1])}" fill="none" stroke="${c}" stroke-width="3.5"/>`};
+const wrap=s=>`<svg viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">${s}</svg>`;
+const BLUE='#0ea5e9';
+
+/* ---------- ПРОПОРЦІЙНІ ВІДРІЗКИ ---------- */
+function genP1(){ // кут і паралельні прямі
+  const a=R(2,6),k=R(2,4),b=R(2,7),c=a*k,ans=b*k;
+  const A=[40,160],u1=[340,-100],u2=[340,100];
+  const B=add(A,sc(u1,.42)),D=add(A,sc(u1,.85)),C=add(A,sc(u2,.42)),E=add(A,sc(u2,.85));
+  const fig=wrap(lin(A,add(A,u1))+lin(A,add(A,u2))+lin(B,C,{c:BLUE})+lin(D,E,{c:BLUE})
+    +pt(A,'A',-26,8)+pt(B,'B',-26,-8)+pt(D,'D',-6,-14)+pt(C,'C',-26,24)+pt(E,'E',-6,28)
+    +lab(A,B,.5,-4,-14,a)+lab(B,D,.5,-2,-16,b)+lab(A,C,.5,-4,32,c)+lab(C,E,.5,2,34,'?',1));
+  return{
+    text:`Сторони кута <b>A</b> перетнули двома паралельними прямими <b>BC</b> і <b>DE</b> (точки <b>B</b>, <b>D</b> лежать на одній стороні кута, а <b>C</b>, <b>E</b> — на другій). AB = ${a} см, BD = ${b} см, AC = ${c} см. Знайдіть CE.`,
+    fig,ans,unit:'см',
+    sol:{why:'Прямі <b>BC ∥ DE</b> перетинають сторони кута, тому за теоремою про пропорційні відрізки відрізки на сторонах кута пропорційні.',
+      letters:[`${fr('AB','BD')} = ${fr('AC','CE')}`,`CE = ${fr('BD · AC','AB')}`],
+      nums:[`CE = ${fr(`${b} · ${c}`,a)} = ${ans} см`]}};
+}
+function genP2(){ // трикутник, DE ∥ AC
+  const a=R(2,6),b=R(2,6),k=R(1,3),c=(a+b)*k,ans=b*k;
+  const A=[40,270],C=[360,270],B=[200,40];
+  const D=mid(A,B,.45),E=mid(C,B,.45);
+  const fig=wrap(lin(A,B)+lin(B,C)+lin(A,C)+lin(D,E,{c:BLUE})
+    +pt(A,'A',-26,8)+pt(C,'C',10,8)+pt(B,'B',-8,-14)+pt(D,'D',-30,4)+pt(E,'E',10,6)
+    +lab(A,D,.5,-24,0,a)+lab(D,B,.5,-24,0,b)+lab(B,C,.8,24,4,c)+lab(B,E,.5,-26,-2,'?',1).replace('text-anchor="middle"','text-anchor="middle"'));
+  return{
+    text:`У трикутнику <b>ABC</b> точка <b>D</b> лежить на стороні AB, точка <b>E</b> — на стороні BC, причому <b>DE ∥ AC</b>. AD = ${a} см, DB = ${b} см, BC = ${c} см. Знайдіть BE.`,
+    fig,ans,unit:'см',
+    sol:{why:'Пряма <b>DE ∥ AC</b> перетинає сторони кута B, тому за теоремою про пропорційні відрізки <b>BD</b> і <b>BA</b> пропорційні до <b>BE</b> і <b>BC</b>. Пам’ятаємо: AB = AD + DB.',
+      letters:[`${fr('BD','AB')} = ${fr('BE','BC')}, де AB = AD + DB`,`BE = ${fr('BC · BD','AD + DB')}`],
+      nums:[`BE = ${fr(`${c} · ${b}`,`${a} + ${b}`)} = ${fr(c*b,a+b)} = ${ans} см`]}};
+}
+function genP3(){ // три паралельні прямі, дві січні
+  let p,q;do{p=R(1,4);q=R(1,4)}while(p===q);
+  const m=R(1,3),n=R(2,4),AB=p*m,BC=q*m,A1B1=p*n,ans=q*n;
+  const xs=[100,200,305],d=[0.3,-1];
+  const lines=xs.map(x=>[[x+0.3*150,10],[x-0.3*150,310]]);
+  const t1=[[20,95],[1,.12]],t2=[[20,235],[1,-.1]];
+  const up=xs.map(x=>inter(t1[0],t1[1],[x,160],d)),dn=xs.map(x=>inter(t2[0],t2[1],[x,160],d));
+  const fig=wrap(lines.map(l=>lin(l[0],l[1],{c:BLUE,w:3})).join('')+lin([20,95],[385,95+.12*365])+lin([20,235],[385,235-.1*365])
+    +pt(up[0],'A',-26,-10)+pt(up[1],'B',-6,-14)+pt(up[2],'C',-6,-14)
+    +pt(dn[0],A1,-30,30)+pt(dn[1],B1,-6,32)+pt(dn[2],C1,-6,32)
+    +lab(up[0],up[1],.5,-6,-36,AB)+lab(up[1],up[2],.5,-6,-36,BC)
+    +lab(dn[0],dn[1],.5,-6,50,A1B1)+lab(dn[1],dn[2],.5,-6,50,'?',1));
+  return{
+    text:`Паралельні прямі <b>AA₁</b>, <b>BB₁</b>, <b>CC₁</b> перетинають дві січні: точки A, B, C лежать на першій, а A₁, B₁, C₁ — на другій. AB = ${AB} см, BC = ${BC} см, A₁B₁ = ${A1B1} см. Знайдіть B₁C₁.`,
+    fig,ans,unit:'см',
+    sol:{why:'Паралельні прямі відтинають на двох січних пропорційні відрізки (теорема про пропорційні відрізки).',
+      letters:[`${fr('AB','BC')} = ${fr('A₁B₁','B₁C₁')}`,`B₁C₁ = ${fr('BC · A₁B₁','AB')}`],
+      nums:[`B₁C₁ = ${fr(`${BC} · ${A1B1}`,AB)} = ${ans} см`]}};
+}
+
+/* ---------- ТЕОРЕМА ФАЛЕСА ---------- */
+function genF1(){ // рівні відрізки на стороні кута
+  const x=R(2,7),mode=R(0,1);
+  const A=[40,250],u1=[340,-160],u2=[340,30],dp=[.5,1];
+  const B=add(A,sc(u1,.2)),C=add(A,sc(u1,.4)),D=add(A,sc(u1,.6));
+  const b1=inter(B,dp,A,u2),c1=inter(C,dp,A,u2),d1=inter(D,dp,A,u2);
+  const fig=wrap(lin(A,add(A,u1))+lin(A,add(A,u2))+lin(B,b1,{c:BLUE})+lin(C,c1,{c:BLUE})+lin(D,d1,{c:BLUE})
+    +tick(A,B)+tick(B,C)+tick(C,D)
+    +pt(A,'A',-26,8)+pt(B,'B',-28,-6)+pt(C,'C',-28,-6)+pt(D,'D',-28,-6)
+    +pt(b1,B1,-8,32)+pt(c1,C1,-8,32)+pt(d1,D1,-6,32)
+    +lab(c1,b1,.5,0,50,mode?'?':x,mode)
+    +tx(120,60,mode?'AD₁ = '+3*x:'AD₁ = ?',mode?'#2563eb':'#dc2626'));
+  const given=mode?`AD₁ = ${3*x} см. Знайдіть B₁C₁.`:`B₁C₁ = ${x} см. Знайдіть AD₁.`;
+  return{
+    text:`На одній стороні кута <b>A</b> від вершини відкладено рівні відрізки <b>AB = BC = CD</b>. Через точки B, C, D проведено паралельні прямі, які перетинають другу сторону кута в точках B₁, C₁, D₁. ${given}`,
+    fig,ans:mode?x:3*x,unit:'см',
+    sol:{why:'Паралельні прямі відтинають на одній стороні кута рівні відрізки, тому за теоремою Фалеса вони відтинають рівні відрізки і на другій стороні: <b>AB₁ = B₁C₁ = C₁D₁</b>.',
+      letters:mode?[`AD₁ = AB₁ + B₁C₁ + C₁D₁ = 3 · B₁C₁`,`B₁C₁ = ${fr('AD₁','3')}`]:[`AD₁ = AB₁ + B₁C₁ + C₁D₁ = 3 · B₁C₁`],
+      nums:mode?[`B₁C₁ = ${fr(3*x,3)} = ${x} см`]:[`AD₁ = 3 · ${x} = ${3*x} см`]}};
+}
+function genF2(){ // середня лінія через середину сторони
+  const y=R(2,9),mode=R(0,1);
+  const A=[40,270],B=[110,50],C=[360,270],M=mid(A,B),N=mid(A,C);
+  const fig2=wrap(lin(A,B)+lin(B,C)+lin(A,C)+lin(M,N,{c:BLUE})+tick(A,M)+tick(M,B)
+    +pt(A,'A',-26,8)+pt(B,'B',-26,-4)+pt(C,'C',10,8)+pt(M,'M',-30,6)+pt(N,'N',-8,-14)
+    +(mode?tx(N[0]+(C[0]-N[0])/2,300,'NC = '+y,'#2563eb')+tx(110,300,'AC = ?','#dc2626')
+          :tx(N[0]+(C[0]-N[0])/2,300,'AC = '+2*y,'#2563eb')+tx(110,300,'AN = ?','#dc2626')));
+  return{
+    text:`У трикутнику <b>ABC</b> точка <b>M</b> — середина сторони AB. Через M проведено пряму, паралельну BC, яка перетинає сторону AC у точці <b>N</b>. ${mode?`NC = ${y} см. Знайдіть AC.`:`AC = ${2*y} см. Знайдіть AN.`}`,
+    fig:fig2,ans:mode?2*y:y,unit:'см',
+    sol:{why:'<b>AM = MB</b> і <b>MN ∥ BC</b>, тому за теоремою Фалеса пряма MN відтинає на стороні AC рівні відрізки: <b>AN = NC</b>.',
+      letters:mode?[`AC = AN + NC = 2 · NC`]:[`AN = NC, AC = AN + NC ⇒ AN = ${fr('AC','2')}`],
+      nums:mode?[`AC = 2 · ${y} = ${2*y} см`]:[`AN = ${fr(2*y,2)} = ${y} см`]}};
+}
+function genF3(){ // трапеція
+  const y=R(2,9),mode=R(0,1);
+  const A=[40,275],D=[360,275],B=[115,75],C=[290,75],M=mid(A,B),N=mid(C,D);
+  const fig=wrap(lin(A,B)+lin(B,C)+lin(C,D)+lin(A,D)+lin(M,N,{c:BLUE})+tick(A,M)+tick(M,B)
+    +pt(A,'A',-26,8)+pt(B,'B',-26,-8)+pt(C,'C',6,-10)+pt(D,'D',10,8)+pt(M,'M',-32,8)+pt(N,'N',12,8)
+    +(mode?tx(110,312,'DN = '+y,'#2563eb')+tx(290,312,'CD = ?','#dc2626')
+          :tx(110,312,'CD = '+2*y,'#2563eb')+tx(290,312,'CN = ?','#dc2626')));
+  return{
+    text:`У трапеції <b>ABCD</b> основи <b>BC ∥ AD</b>. Точка <b>M</b> — середина бічної сторони AB. Через M проведено пряму, паралельну основам, яка перетинає CD у точці <b>N</b>. ${mode?`DN = ${y} см. Знайдіть CD.`:`CD = ${2*y} см. Знайдіть CN.`}`,
+    fig,ans:mode?2*y:y,unit:'см',
+    sol:{why:'<b>BC ∥ MN ∥ AD</b> і <b>AM = MB</b>, тому за теоремою Фалеса ці паралельні прямі відтинають на іншій бічній стороні рівні відрізки: <b>CN = ND</b>.',
+      letters:mode?[`CD = CN + ND = 2 · ND`]:[`CN = ND, CD = CN + ND ⇒ CN = ${fr('CD','2')}`],
+      nums:mode?[`CD = 2 · ${y} = ${2*y} см`]:[`CN = ${fr(2*y,2)} = ${y} см`]}};
+}
+
+/* ---------- МЕДІАНИ ---------- */
+const MA=[50,250],MB=[360,270],MC=[190,40];
+function medBase(){
+  const A1p=mid(MB,MC),B1p=mid(MA,MC),C1p=mid(MA,MB);
+  const O=[(MA[0]+MB[0]+MC[0])/3,(MA[1]+MB[1]+MC[1])/3];
+  const base=lin(MA,MB)+lin(MB,MC)+lin(MA,MC)+lin(MA,A1p,{c:'#ea580c'})+lin(MB,B1p,{c:'#ea580c'})+lin(MC,C1p,{c:'#ea580c'})
+    +pt(MA,'A',-26,8)+pt(MB,'B',10,8)+pt(MC,'C',-8,-14)+pt(A1p,A1,12,-4)+pt(B1p,B1,-34,-6)+pt(C1p,C1,-8,32)+pt(O,'O',8,24);
+  return{A1p,B1p,C1p,O,base};
+}
+function genM1(){
+  const t=R(2,9),mode=R(0,2);
+  const {A1p,O,base}=medBase();
+  const fig=wrap(base+(mode===0?tx(395,60,'AA₁ = '+3*t,'#2563eb','end')+tx(395,92,'AO = ?','#dc2626','end')
+    :mode===1?tx(395,60,'OA₁ = '+t,'#2563eb','end')+tx(395,92,'AA₁ = ?','#dc2626','end')
+    :tx(395,60,'AO = '+2*t,'#2563eb','end')+tx(395,92,'OA₁ = ?','#dc2626','end')));
+  const data=[`AA₁ = ${3*t} см. Знайдіть AO.`,`OA₁ = ${t} см. Знайдіть AA₁.`,`AO = ${2*t} см. Знайдіть OA₁.`][mode];
+  const sol=[
+   {letters:[`AO = ${fr('2','3')} · AA₁`],nums:[`AO = ${fr('2','3')} · ${3*t} = ${2*t} см`],ans:2*t},
+   {letters:[`AA₁ = AO + OA₁ = 2 · OA₁ + OA₁ = 3 · OA₁`],nums:[`AA₁ = 3 · ${t} = ${3*t} см`],ans:3*t},
+   {letters:[`OA₁ = ${fr('AO','2')}`],nums:[`OA₁ = ${fr(2*t,2)} = ${t} см`],ans:t}][mode];
+  return{text:`Медіани трикутника <b>ABC</b> перетинаються в точці <b>O</b>. <b>AA₁</b> — одна з медіан. ${data}`,
+    fig,ans:sol.ans,unit:'см',
+    sol:{why:'Медіани трикутника перетинаються в одній точці й діляться нею у відношенні <b>2 : 1</b>, починаючи від вершини: <b>AO : OA₁ = 2 : 1</b>.',letters:sol.letters,nums:sol.nums}};
+}
+function genM2(){
+  const p=R(2,7),q=R(2,7),a=3*p,b=3*q,mode=R(0,1);
+  const {base}=medBase();
+  const fig=wrap(base+tx(395,52,'AA₁ = '+a,'#2563eb','end')+tx(395,82,'BB₁ = '+b,'#2563eb','end')+tx(395,114,mode?'OA₁ + OB₁ = ?':'AO + BO = ?','#dc2626','end'));
+  const ans=mode?p+q:2*(p+q);
+  return{text:`Медіани <b>AA₁</b> і <b>BB₁</b> трикутника ABC перетинаються в точці <b>O</b>. AA₁ = ${a} см, BB₁ = ${b} см. Знайдіть ${mode?'суму OA₁ + OB₁':'суму AO + BO'}.`,
+    fig,ans,unit:'см',
+    sol:{why:'Точка перетину медіан ділить кожну медіану у відношенні <b>2 : 1</b>, починаючи від вершини. Тому <b>AO = ⅔ AA₁</b>, <b>OA₁ = ⅓ AA₁</b>, і так само для BB₁.',
+      letters:mode?[`OA₁ + OB₁ = ${fr('1','3')} · AA₁ + ${fr('1','3')} · BB₁ = ${fr('1','3')} · (AA₁ + BB₁)`]:[`AO + BO = ${fr('2','3')} · AA₁ + ${fr('2','3')} · BB₁ = ${fr('2','3')} · (AA₁ + BB₁)`],
+      nums:mode?[`OA₁ + OB₁ = ${fr('1','3')} · (${a} + ${b}) = ${fr('1','3')} · ${a+b} = ${ans} см`]:[`AO + BO = ${fr('2','3')} · (${a} + ${b}) = ${fr('2','3')} · ${a+b} = ${ans} см`]}};
+}
+function genM3(){
+  const x=R(1,8),y=R(1,8),z=R(1,8),ans=3*(x+y+z);
+  const {A1p,B1p,C1p,O,base}=medBase();
+  const fig=wrap(base+lab(O,A1p,.5,22,-6,x)+lab(O,B1p,.5,-6,-14,y)+lab(O,C1p,.5,22,6,z)+tx(395,60,'AA₁ + BB₁ + CC₁','#dc2626','end')+tx(395,90,'= ?','#dc2626','end'));
+  return{text:`Медіани трикутника <b>ABC</b> — AA₁, BB₁, CC₁ — перетинаються в точці <b>O</b>. OA₁ = ${x} см, OB₁ = ${y} см, OC₁ = ${z} см. Знайдіть суму довжин усіх трьох медіан.`,
+    fig,ans,unit:'см',
+    sol:{why:'Точка перетину медіан ділить кожну медіану у відношенні <b>2 : 1</b> від вершини, тому кожна медіана вдвічі довша за AO чи її частину OA₁ разом із нею: <b>AA₁ = AO + OA₁ = 2 · OA₁ + OA₁ = 3 · OA₁</b>. Так само BB₁ = 3 · OB₁, CC₁ = 3 · OC₁.',
+      letters:[`AA₁ + BB₁ + CC₁ = 3 · (OA₁ + OB₁ + OC₁)`],
+      nums:[`AA₁ + BB₁ + CC₁ = 3 · (${x} + ${y} + ${z}) = 3 · ${x+y+z} = ${ans} см`]}};
+}
+
+/* ---------- БІСЕКТРИСИ ---------- */
+const BA=[230,45],BB=[50,245],BC=[360,245];
+function bisBase(){
+  const lAB=Math.hypot(BA[0]-BB[0],BA[1]-BB[1]),lAC=Math.hypot(BA[0]-BC[0],BA[1]-BC[1]);
+  const D=mid(BB,BC,lAB/(lAB+lAC));
+  const base=`<polygon points="${BA} ${BB} ${BC}" fill="#f5f3ff" stroke="none"/>`+lin(BA,BB)+lin(BA,BC)+lin(BB,BC)+lin(BA,D,{c:'#7c3aed',w:3.5})
+    +arc(BA,BB,D,32,'#7c3aed')+arc(BA,D,BC,32,'#7c3aed')
+    +pt(BA,'A',-8,-14)+pt(BB,'B',-28,10)+pt(BC,'C',10,10)+pt(D,'D',-8,32);
+  return{D,base};
+}
+function genB1(){
+  let a,b;do{a=R(2,9);b=R(2,9)}while(a===b);
+  const k=R(1,3),c=(a+b)*k,ans=a*k;
+  const {D,base}=bisBase();
+  const fig=wrap(base+lab(BA,BB,.5,-26,-4,a)+lab(BA,BC,.5,26,-4,b)+tx(205,312,'BC = '+c,'#2563eb')+lab(BB,D,.5,0,-12,'?',1));
+  return{text:`У трикутнику <b>ABC</b> проведено бісектрису <b>AD</b> (точка D лежить на стороні BC). AB = ${a} см, AC = ${b} см, BC = ${c} см. Знайдіть BD.`,
+    fig,ans,unit:'см',
+    sol:{why:'Бісектриса трикутника ділить протилежну сторону на відрізки, пропорційні прилеглим сторонам: <b>BD : DC = AB : AC</b>. Пам’ятаємо: DC = BC − BD.',
+      letters:[`${fr('BD','DC')} = ${fr('AB','AC')}, DC = BC − BD`,`BD · AC = AB · (BC − BD) ⇒ BD · (AB + AC) = AB · BC`,`BD = ${fr('AB · BC','AB + AC')}`],
+      nums:[`BD = ${fr(`${a} · ${c}`,`${a} + ${b}`)} = ${fr(a*c,a+b)} = ${ans} см`]}};
+}
+function genB2(){
+  let p,q;do{p=R(2,5);q=R(2,5)}while(p===q);
+  const s=R(1,3),t=R(1,3),AB=p*t,BD=p*s,DC=q*s,ans=q*t;
+  const {D,base}=bisBase();
+  const fig=wrap(base+lab(BA,BB,.5,-26,-4,AB)+lab(BA,BC,.5,26,-4,'?',1)+lab(BB,D,.5,0,-12,BD)+lab(D,BC,.5,0,-12,DC));
+  return{text:`<b>AD</b> — бісектриса трикутника <b>ABC</b> (D лежить на стороні BC). AB = ${AB} см, BD = ${BD} см, DC = ${DC} см. Знайдіть AC.`,
+    fig,ans,unit:'см',
+    sol:{why:'Бісектриса трикутника ділить протилежну сторону на відрізки, пропорційні прилеглим сторонам: <b>BD : DC = AB : AC</b>.',
+      letters:[`${fr('BD','DC')} = ${fr('AB','AC')}`,`AC = ${fr('AB · DC','BD')}`],
+      nums:[`AC = ${fr(`${AB} · ${DC}`,BD)} = ${ans} см`]}};
+}
+function genB3(){
+  let m,n;do{m=R(2,6);n=R(2,6)}while(m===n);
+  const k=R(1,3),P=(m+n)*(k+1),ans=m*k;
+  const {D,base}=bisBase();
+  const fig=wrap(base+lab(BA,BB,.5,-26,-4,'?',1)+lab(BB,D,.5,0,-12,m)+lab(D,BC,.5,0,-12,n)+tx(205,312,'P = '+P,'#2563eb'));
+  return{text:`<b>AD</b> — бісектриса трикутника <b>ABC</b> (D лежить на стороні BC). BD = ${m} см, DC = ${n} см, периметр трикутника ABC дорівнює ${P} см. Знайдіть AB.`,
+    fig,ans,unit:'см',
+    sol:{why:'За властивістю бісектриси <b>BD : DC = AB : AC</b>, тобто AB і AC відносяться як BD і DC. Сума AB + AC = P − BC, де BC = BD + DC.',
+      letters:[`BC = BD + DC, AB + AC = P − BC`,`AB = (AB + AC) · ${fr('BD','BD + DC')} = (P − BD − DC) · ${fr('BD','BD + DC')}`],
+      nums:[`AB = (${P} − ${m} − ${n}) · ${fr(m,`${m} + ${n}`)} = ${P-m-n} · ${fr(m,m+n)} = ${ans} см`]}};
+}
+
+
+/* ---------- ДОДАТКОВІ ЗАДАЧІ ---------- */
+function genP4(){ // трапеція, пряма паралельна основам
+  let p,q;do{p=R(1,4);q=R(1,4)}while(p===q);
+  const m=R(1,3),n=R(2,4),AM=p*m,MB=q*m,NC=q*n,ans=p*n;
+  const A=[40,275],D=[360,275],B=[115,75],C=[290,75],M=mid(A,B,.45),N=mid(D,C,.45);
+  const fig=wrap(lin(A,B)+lin(B,C)+lin(C,D)+lin(A,D)+lin(M,N,{c:BLUE})
+    +pt(A,'A',-26,8)+pt(B,'B',-26,-8)+pt(C,'C',6,-10)+pt(D,'D',10,8)+pt(M,'M',-32,8)+pt(N,'N',12,8)
+    +lab(A,M,.5,-26,6,AM)+lab(M,B,.5,-26,6,MB)+lab(N,C,.5,28,6,NC)+lab(D,N,.5,28,6,'?',1));
+  return{
+    text:`У трапеції <b>ABCD</b> основи <b>BC ∥ AD</b>. Точка <b>M</b> лежить на стороні AB, точка <b>N</b> — на стороні CD, причому <b>MN ∥ AD</b>. AM = ${AM} см, MB = ${MB} см, CN = ${NC} см. Знайдіть DN.`,
+    fig,ans,unit:'см',
+    sol:{why:'Паралельні прямі <b>BC ∥ MN ∥ AD</b> перетинають дві бічні сторони трапеції, тому відтинають на них пропорційні відрізки.',
+      letters:[`${fr('AM','MB')} = ${fr('DN','NC')}`,`DN = ${fr('AM · NC','MB')}`],
+      nums:[`DN = ${fr(`${AM} · ${NC}`,MB)} = ${ans} см`]}};
+}
+function genP5(){ // відношення відрізків
+  let m,n;do{m=R(1,5);n=R(1,5)}while(m===n);
+  const k=R(1,3),c=(m+n)*k,ans=m*k;
+  const A=[40,270],C=[360,270],B=[200,40],t=m/(m+n);
+  const K=mid(A,B,t),M=mid(A,C,t);
+  const fig=wrap(lin(A,B)+lin(B,C)+lin(A,C)+lin(K,M,{c:BLUE})
+    +pt(A,'A',-26,8)+pt(C,'C',10,8)+pt(B,'B',-8,-14)+pt(K,'K',-30,4)+pt(M,'M',10,-12)
+    +lab(A,K,.5,-26,6,'?',1)+tx(395,40,'AB = '+c,'#2563eb','end')+tx(200,312,'AM : MC = '+m+' : '+n,'#2563eb'));
+  return{
+    text:`У трикутнику <b>ABC</b> на стороні AC позначили точку <b>M</b> так, що AM : MC = ${m} : ${n}. Через M проведено пряму, паралельну BC, яка перетинає сторону AB у точці <b>K</b>. AB = ${c} см. Знайдіть AK.`,
+    fig,ans,unit:'см',
+    sol:{why:'Пряма <b>KM ∥ BC</b> перетинає сторони кута A, тому за теоремою про пропорційні відрізки <b>AK : AB = AM : AC</b>. Пам’ятаємо: AC = AM + MC.',
+      letters:[`${fr('AK','AB')} = ${fr('AM','AC')}, де AC = AM + MC`,`AK = AB · ${fr('AM','AM + MC')}`],
+      nums:[`Оскільки AM : MC = ${m} : ${n}, то ${fr('AM','AM + MC')} = ${fr(m,`${m} + ${n}`)}`,`AK = ${c} · ${fr(m,m+n)} = ${ans} см`]}};
+}
+function genF4(){ // 4 рівні відрізки
+  const x=R(2,7),mode=R(0,1);
+  const A=[40,250],u1=[340,-160],u2=[340,30],dp=[.5,1];
+  const ts=[.15,.3,.45,.6],nm=['B','C','D','E'],nm1=[B1,C1,D1,'E₁'];
+  const P1=ts.map(t=>add(A,sc(u1,t))),P2=P1.map(p=>inter(p,dp,A,u2));
+  let g=lin(A,add(A,u1))+lin(A,add(A,u2));
+  P1.forEach((p,i)=>{g+=lin(p,P2[i],{c:BLUE})});
+  for(let i=0;i<4;i++)g+=tick(i?P1[i-1]:A,P1[i]);
+  g+=pt(A,'A',-26,8);
+  P1.forEach((p,i)=>{g+=pt(p,nm[i],-30,-6)+pt(P2[i],nm1[i],-8,32)});
+  g+=tx(120,60,mode?'C₁D₁ = '+x:'AE₁ = '+4*x,'#2563eb')+tx(120,92,mode?'AE₁ = ?':'AC₁ = ?','#dc2626');
+  return{
+    text:`На одній стороні кута <b>A</b> від вершини відкладено рівні відрізки <b>AB = BC = CD = DE</b>. Через точки B, C, D, E проведено паралельні прямі, які перетинають другу сторону кута в точках B₁, C₁, D₁, E₁. ${mode?`C₁D₁ = ${x} см. Знайдіть AE₁.`:`AE₁ = ${4*x} см. Знайдіть AC₁.`}`,
+    fig:wrap(g),ans:mode?4*x:2*x,unit:'см',
+    sol:{why:'Паралельні прямі відтинають на одній стороні кута рівні відрізки, тому за теоремою Фалеса вони відтинають рівні відрізки й на другій стороні: <b>AB₁ = B₁C₁ = C₁D₁ = D₁E₁</b>.',
+      letters:mode?[`AE₁ = AB₁ + B₁C₁ + C₁D₁ + D₁E₁ = 4 · C₁D₁`]:[`AE₁ = 4 · AB₁, AC₁ = AB₁ + B₁C₁ = 2 · AB₁ ⇒ AC₁ = ${fr('AE₁','2')}`],
+      nums:mode?[`AE₁ = 4 · ${x} = ${4*x} см`]:[`AC₁ = ${fr(4*x,2)} = ${2*x} см`]}};
+}
+function genF5(){ // середня лінія трапеції
+  const a=R(2,9),b=a+2*R(1,6),m=(a+b)/2,mode=R(0,1);
+  const A=[40,275],D=[360,275],B=[115,75],C=[290,75],M=mid(A,B),N=mid(C,D);
+  const fig=wrap(lin(A,B)+lin(B,C)+lin(C,D)+lin(A,D)+lin(M,N,{c:BLUE})+tick(A,M)+tick(M,B)+tick(C,N)+tick(N,D)
+    +pt(A,'A',-26,8)+pt(B,'B',-26,-8)+pt(C,'C',6,-10)+pt(D,'D',10,8)+pt(M,'M',-32,8)+pt(N,'N',12,8)
+    +tx(202,55,'BC = '+a,'#2563eb')
+    +(mode?tx(202,155,'MN = '+m,'#2563eb')+tx(202,312,'AD = ?','#dc2626'):tx(202,155,'MN = ?','#dc2626')+tx(202,312,'AD = '+b,'#2563eb')));
+  return{
+    text:`У трапеції <b>ABCD</b> основи <b>BC ∥ AD</b>. Точки <b>M</b> і <b>N</b> — середини бічних сторін AB і CD. BC = ${a} см, ${mode?`MN = ${m} см. Знайдіть AD.`:`AD = ${b} см. Знайдіть MN.`}`,
+    fig,ans:mode?b:m,unit:'см',
+    sol:{why:'<b>MN</b> — середня лінія трапеції. За теоремою Фалеса вона паралельна основам, а її довжина дорівнює <b>півсумі основ</b>.',
+      letters:mode?[`MN = ${fr('BC + AD','2')}`,`AD = 2 · MN − BC`]:[`MN = ${fr('BC + AD','2')}`],
+      nums:mode?[`AD = 2 · ${m} − ${a} = ${b} см`]:[`MN = ${fr(`${a} + ${b}`,2)} = ${fr(a+b,2)} = ${m} см`]}};
+}
+function genM4(){
+  const p=R(2,8),q=R(2,8),ans=3*p+3*q;
+  const {base}=medBase();
+  const fig=wrap(base+tx(395,52,'AO = '+2*p,'#2563eb','end')+tx(395,82,'OB₁ = '+q,'#2563eb','end')+tx(395,114,'AA₁ + BB₁ = ?','#dc2626','end'));
+  return{text:`Медіани <b>AA₁</b> і <b>BB₁</b> трикутника ABC перетинаються в точці <b>O</b>. AO = ${2*p} см, OB₁ = ${q} см. Знайдіть суму медіан AA₁ + BB₁.`,
+    fig,ans,unit:'см',
+    sol:{why:'Точка перетину медіан ділить кожну медіану у відношенні <b>2 : 1</b>, починаючи від вершини: <b>AO : OA₁ = 2 : 1</b>, <b>BO : OB₁ = 2 : 1</b>.',
+      letters:[`AA₁ = AO + OA₁ = AO + ${fr('AO','2')} = ${fr('3','2')} · AO`,`BB₁ = BO + OB₁ = 2 · OB₁ + OB₁ = 3 · OB₁`,`AA₁ + BB₁ = ${fr('3','2')} · AO + 3 · OB₁`],
+      nums:[`AA₁ + BB₁ = ${fr('3','2')} · ${2*p} + 3 · ${q} = ${3*p} + ${3*q} = ${ans} см`]}};
+}
+function genM5(){
+  const p=R(2,7),q=R(2,7),d=R(4,12),a=3*p,c=3*q,ans=2*p+2*q+d;
+  const {base,O}=medBase();
+  const tri=`<polygon points="${MA} ${O} ${MC}" fill="#fde68a" opacity=".7"/>`;
+  const fig=wrap(tri+base+tx(395,40,'AA₁ = '+a,'#2563eb','end')+tx(395,68,'CC₁ = '+c,'#2563eb','end')+tx(395,96,'AC = '+d,'#2563eb','end')+tx(395,124,'P(AOC) = ?','#dc2626','end'));
+  return{text:`Медіани <b>AA₁</b> і <b>CC₁</b> трикутника ABC перетинаються в точці <b>O</b>. AA₁ = ${a} см, CC₁ = ${c} см, AC = ${d} см. Знайдіть периметр трикутника AOC.`,
+    fig,ans,unit:'см',
+    sol:{why:'Точка перетину медіан ділить кожну медіану у відношенні <b>2 : 1</b> від вершини, тому <b>AO = ⅔ AA₁</b>, <b>CO = ⅔ CC₁</b>.',
+      letters:[`P = AO + CO + AC`,`P = ${fr('2','3')} · AA₁ + ${fr('2','3')} · CC₁ + AC`],
+      nums:[`P = ${fr('2','3')} · ${a} + ${fr('2','3')} · ${c} + ${d} = ${2*p} + ${2*q} + ${d} = ${ans} см`]}};
+}
+const ISO=[];for(let a=3;a<=15;a++)for(let b=3;b<=15;b++)if(a!==b&&(a*a)%(a+b)===0)ISO.push([a,b]);
+function genB4(){ // рівнобедрений
+  const [a,b]=pick(ISO),ans=a*a/(a+b);
+  const A=[40,270],C=[360,270],B=[200,40];
+  const lAB=Math.hypot(B[0]-A[0],B[1]-A[1]),lAC=320;
+  const D=mid(B,C,lAB/(lAB+lAC));
+  const fig=wrap(`<polygon points="${A} ${B} ${C}" fill="#f5f3ff"/>`+lin(A,B)+lin(B,C)+lin(A,C)+lin(A,D,{c:'#7c3aed',w:3.5})
+    +arc(A,B,D,36,'#7c3aed')+arc(A,D,C,36,'#7c3aed')+tick(A,B)+tick(B,C)
+    +pt(A,'A',-26,8)+pt(C,'C',10,8)+pt(B,'B',-8,-14)+pt(D,'D',12,4)
+    +lab(A,B,.5,-26,0,a)+lab(A,C,.5,0,34,b)+lab(B,D,.5,28,0,'?',1));
+  return{text:`У рівнобедреному трикутнику <b>ABC</b> бічні сторони AB = BC = ${a} см, основа AC = ${b} см. <b>AD</b> — бісектриса кута A (точка D лежить на стороні BC). Знайдіть BD.`,
+    fig,ans,unit:'см',
+    sol:{why:'Бісектриса трикутника ділить протилежну сторону на відрізки, пропорційні прилеглим сторонам: <b>BD : DC = AB : AC</b>. Пам’ятаємо: DC = BC − BD.',
+      letters:[`${fr('BD','DC')} = ${fr('AB','AC')}, DC = BC − BD`,`BD · AC = AB · (BC − BD) ⇒ BD · (AB + AC) = AB · BC`,`BD = ${fr('AB · BC','AB + AC')}`],
+      nums:[`BD = ${fr(`${a} · ${a}`,`${a} + ${b}`)} = ${fr(a*a,a+b)} = ${ans} см`]}};
+}
+function genB5(){ // периметр за бісектрисою
+  let m,n;do{m=R(2,6);n=R(2,6)}while(m===n);
+  const k=R(2,4),AB=m*k,AC=n*k,BCl=m+n,ans=AB+AC+BCl;
+  const {D,base}=bisBase();
+  const fig=wrap(base+lab(BA,BB,.5,-26,-4,AB)+lab(BB,D,.5,0,-12,m)+lab(D,BC,.5,0,-12,n)+tx(205,312,'P = ?','#dc2626'));
+  return{text:`<b>AD</b> — бісектриса трикутника <b>ABC</b> (D лежить на стороні BC). BD = ${m} см, DC = ${n} см, AB = ${AB} см. Знайдіть периметр трикутника ABC.`,
+    fig,ans,unit:'см',
+    sol:{why:'Бісектриса трикутника ділить протилежну сторону на відрізки, пропорційні прилеглим сторонам: <b>BD : DC = AB : AC</b>.',
+      letters:[`AC = ${fr('AB · DC','BD')}`,`BC = BD + DC`,`P = AB + AC + BC`],
+      nums:[`AC = ${fr(`${AB} · ${n}`,m)} = ${AC} см`,`BC = ${m} + ${n} = ${m+n} см`,`P = ${AB} + ${AC} + ${BCl} = ${ans} см`]}};
+}
+
+/* ---------- ПОРЯДОК ---------- */
+const TOP={P:{n:'Пропорційні відрізки',c:'#2563eb'},F:{n:'Теорема Фалеса',c:'#16a34a'},M:{n:'Медіани трикутника',c:'#ea580c'},B:{n:'Бісектриса трикутника',c:'#7c3aed'}};
+const ORDER=[['P',genP1],['F',genF1],['M',genM1],['B',genB1],['P',genP2],['F',genF2],['M',genM2],['B',genB2],['P',genP3],['F',genF3],['M',genM3],['B',genB3],['P',genP4],['F',genF4],['M',genM4],['B',genB4],['P',genP5],['F',genF5],['M',genM5],['B',genB5]];
+const mk=(i)=>{const p=ORDER[i][1]();return{p,base:p,fig:false,sol:false,res:'',val:'',done:false}};
+const st=ORDER.map((o,i)=>mk(i));
+
+let cur=0;
+
+/* ---------- інтерфейс ---------- */
+const $=id=>document.getElementById(id);
+function renderTabs(){
+  $('tabs').innerHTML=`<button class="nav" data-a="prev">‹</button>`+ORDER.map((o,i)=>`<button class="tab ${i===cur?'on':''} ${st[i].done?'ok':''}" style="--c:${TOP[o[0]].c}" data-a="go" data-i="${i}" title="${TOP[o[0]].n}">${i+1}</button>`).join('')+`<button class="nav" data-a="next">›</button>`;
+}
+function render(){
+  const s=st[cur],tp=TOP[ORDER[cur][0]],p=s.p;
+  renderTabs();
+  const nb=h=>h.replace(/ см/g,'&nbsp;см');
+  $('left').innerHTML=`<span class="badge" style="background:${tp.c}">Задача ${cur+1} · ${tp.n}</span>
+   <div class="txt">${nb(p.text)}</div>
+   <div class="ctl">
+     ${s.fig?'':'<button class="b g" data-a="fig">🖼 Показати малюнок</button>'}
+     <input class="ans" id="val" inputmode="decimal" placeholder="відповідь" value="${s.val}">
+     <button class="b" data-a="chk">✔ Перевірити</button>
+     <span class="res ${s.res==='ok'?'ok':s.res==='no'?'no':''}">${s.res==='ok'?'✅ Правильно!':s.res==='no'?'❌ Невірно, спробуйте ще':''}</span>
+   </div>
+   <div class="ctl">
+     <button class="b o" data-a="sol">${s.sol?'🙈 Сховати розв’язання':'📝 Показати розв’язання'}</button>
+     <button class="b p" data-a="new">🔄 Нова задача (інші дані)</button>
+   </div>
+   ${s.sol?`<div class="sol"><div class="why">${p.sol.why}</div>
+     <div class="row"><span class="chip l">Буквено</span></div>${p.sol.letters.map(l=>`<div class="row">${l}</div>`).join('')}
+     <div class="row" style="margin-top:.3rem"><span class="chip n">Числено</span></div>${p.sol.nums.map(l=>`<div class="row">${nb(l)}</div>`).join('')}
+     <div class="ansline">Відповідь: ${p.ans} ${p.unit}</div></div>`:''}`;
+  const r=$('right');
+  if(s.fig){r.className='';r.innerHTML=p.fig}else{r.className='empty';r.innerHTML='✏️<br>Малюємо рисунок<br>у зошиті'}
+  fit();
+}
+function fit(){
+  let sz=Math.max(16,Math.min(34,Math.min(innerWidth*.022,innerHeight*.045)));
+  const l=$('left');
+  document.documentElement.style.fontSize=sz+'px';
+  while(sz>11&&(l.scrollHeight>l.clientHeight+1||$('tabs').scrollWidth>$('tabs').clientWidth+1)){sz-=.5;document.documentElement.style.fontSize=sz+'px'}
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,s=st[cur];
+  if(a==='go')cur=+b.dataset.i;
+  else if(a==='prev')cur=(cur+ORDER.length-1)%ORDER.length;
+  else if(a==='next')cur=(cur+1)%ORDER.length;
+  else if(a==='fig')s.fig=!s.fig;
+  else if(a==='sol')s.sol=!s.sol;
+  else if(a==='new'){const d=s.done,f=s.fig;st[cur]=mk(cur);st[cur].fig=f;st[cur].done=d}
+  else if(a==='chk')return check();
+  render();
+});
+function check(){
+  const s=st[cur];const v=parseFloat(($('val').value||'').replace(',','.'));
+  s.val=$('val').value;
+  if(isNaN(v))s.res='';
+  else if(Math.abs(v-s.p.ans)<1e-6){s.res='ok';s.done=true}else s.res='no';
+  render();
+}
+document.addEventListener('input',e=>{if(e.target.id==='val')st[cur].val=e.target.value});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='val')check()});
+addEventListener('resize',fit);
+render();
+</script>
+</body>
+</html>
