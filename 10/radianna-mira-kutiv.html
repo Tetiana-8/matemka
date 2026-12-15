@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Радіанна міра кутів. Урок 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=STIX+Two+Text:ital,wght@0,500;0,700;1,500;1,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#e6f4e8;--bg2:#d2ebd9;--card:#f8fcf9;--acc:#2e7d5b;--acc2:#1f5e43;--acc-l:#d7efdf;--ink:#1b3a2b;--mut:#5d7a6a;
+  --ok:#2f9e44;--bad:#d64545;--hint:#f2c230;
+  --cos:#1971c2;--sin:#d9480f;
+  --nm:#d9480f;--qr:#7048e8;--sg:#1971c2;
+  --qc:#2f9e44;
+}
+*{box-sizing:border-box}
+html{font-size:clamp(13px,min(2.2vh,1.3vw),26px)}
+body{margin:0;height:100dvh;overflow:hidden;font-family:'Nunito','Segoe UI',Arial,sans-serif;color:var(--ink);
+  background:linear-gradient(155deg,var(--bg1),var(--bg2));-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer}
+#app{height:100dvh;display:flex;flex-direction:column}
+#head{flex:none;display:flex;align-items:center;justify-content:space-between;padding:.45rem 1.4rem .2rem}
+#head .tt{font-weight:900;font-size:1.25rem;color:var(--acc2)}
+#head .lt{font-weight:700;font-size:.8rem;color:var(--mut)}
+#main{flex:1;min-height:0;padding:.3rem 1.2rem .4rem}
+#card{height:100%;background:var(--card);border:.12rem solid #bfe0cb;border-radius:1.2rem;padding:1rem 1.6rem;overflow:auto;position:relative;box-shadow:0 .2rem .8rem rgba(40,100,70,.08)}
+#bar{flex:none;display:flex;align-items:center;justify-content:center;gap:1.4rem;padding:.3rem 1rem .2rem}
+.nb{border:0;border-radius:2rem;padding:.55rem 1.6rem;font-weight:800;font-size:1.05rem;background:var(--acc);color:#fff;min-height:44px;transition:.15s}
+.nb:hover{background:var(--acc2)}
+.nb.ghost{background:var(--acc-l);color:var(--acc2)}
+.nb:disabled{opacity:.35;cursor:default}
+#foot{flex:none;text-align:center;font-size:10px;color:#8a9a90;letter-spacing:.05em;padding:0 0 4px}
+#gem{border:0;background:transparent;padding:0;width:46px;height:46px}
+#gem svg{width:100%;height:100%}
+#tim{display:flex;align-items:center;gap:.6rem;font-size:.8rem;color:var(--mut);font-weight:700;min-width:9rem}
+#stick{width:.8rem;height:2.6rem;border-radius:.5rem;background:#cfe4d6;border:.1rem solid #9cc7ad;position:relative;overflow:hidden;cursor:pointer;flex:none}
+#stick i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#52b788,#2e7d5b);transition:height .5s linear}
+#stick.low i{background:linear-gradient(#f2c230,#e8a317)}
+/* сторінка */
+.pg{height:100%;display:flex;align-items:center;justify-content:center;gap:2rem}
+.pg.col{flex-direction:column;justify-content:center;gap:1rem}
+.fig{flex:3;height:100%;display:flex;align-items:center;justify-content:center;min-width:0}
+.fig svg{max-width:100%;max-height:100%}
+.txt{flex:2;min-width:0}
+.fig.hz{flex:none;width:100%;height:auto}.fig.hz svg{width:min(100%,40dvh);height:auto}
+.h2{font-size:1.5rem;font-weight:900;color:var(--acc2);margin:0 0 .6rem;text-align:center}
+.lead{font-size:1.5rem;line-height:1.5;font-weight:600}
+.m{font-family:'STIX Two Text','Cambria Math','Times New Roman',serif;font-style:italic;font-size:1.12em}
+.fn{font-family:'STIX Two Text','Cambria Math','Times New Roman',serif;font-style:normal;font-size:1.08em}
+.mt{font-family:'STIX Two Text','Cambria Math','Times New Roman',serif;font-size:1.12em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;line-height:1.15}
+.fr>span:first-child{border-bottom:.07em solid currentColor;padding:0 .18em .05em}
+.fr>span:last-child{padding:.05em .18em 0}
+sup{font-size:.65em;line-height:0}
+.fbox{background:#fff;border:.14rem solid var(--acc);border-radius:1rem;padding:.7rem 1.4rem;font-size:2.3rem;margin:.4rem auto;text-align:center;width:fit-content;max-width:100%}
+.fbox.sm{font-size:1.8rem}
+.fbox.ok{border-color:var(--ok);background:#effaf1}
+.fbox.pur{border-color:#8b6fe0}
+.note{font-size:1.1rem;color:var(--mut);font-weight:700;text-align:center}
+.tag{display:inline-block;border-radius:.6rem;padding:.1rem .7rem;font-weight:800;font-size:.95rem;color:#fff}
+.row{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+/* кнопки відповідей */
+.opt{border:.13rem solid #b8d6c4;background:#fff;border-radius:.9rem;padding:.55rem 1.2rem;font-size:1.5rem;font-weight:800;min-width:4.2rem;min-height:44px;color:var(--ink);transition:.12s}
+.opt:hover:not(:disabled){border-color:var(--qc);transform:translateY(-1px)}
+.opt.good{background:#d8f3de;border-color:var(--ok);color:#14602a}
+.opt.bad{background:#fbe0e0;border-color:var(--bad);color:#8b1f1f}
+.opt:disabled{cursor:default}
+.msg{min-height:1.6rem;font-weight:800;font-size:1.1rem;text-align:center}
+.msg.g{color:var(--ok)}.msg.r{color:var(--bad)}
+.qbox{border-left:.4rem solid var(--qc);padding:.2rem 0 .2rem 1rem}
+.qnum{display:inline-block;background:var(--qc);color:#fff;border-radius:.6rem;padding:.05rem .7rem;font-weight:900;font-size:1rem;margin-bottom:.4rem}
+.smallbtn{border:0;border-radius:1.2rem;padding:.4rem 1.1rem;font-weight:800;font-size:.95rem;background:var(--acc-l);color:var(--acc2);min-height:40px}
+.smallbtn:hover{background:#c3e6d0}
+.smallbtn.solid{background:var(--qc);color:#fff}
+/* кроки */
+.steps{display:flex;flex-direction:column;gap:.5rem;align-items:center}
+.step{font-size:1.6rem;animation:fi .35s both;max-width:100%;text-align:center;padding:.2rem .6rem}
+.step.res{background:#e6f7ea;border:.14rem solid var(--ok);border-radius:.9rem;padding:.4rem 1.2rem;font-size:1.6rem}
+.step.lab{text-align:left}
+.steps.sm .step{font-size:1.2rem;padding:.1rem .5rem}.steps.sm .step.res{font-size:1.35rem}
+.steps.cmp{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:.3rem 2.5rem}.steps.cmp .step.full{width:100%}.steps.cmp .step.res{width:fit-content}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.down{display:block;margin:.6rem auto 0;width:3rem;height:3rem;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:1.6rem;font-weight:900;animation:bn 1.1s infinite;min-width:44px;min-height:44px}
+@keyframes bn{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+.mk{padding:0 .05em;border-radius:.1em}
+.marked .mk.y{background:linear-gradient(transparent 52%,rgba(255,214,10,.6) 52%)}
+.marked .mk.g{background:linear-gradient(transparent 52%,rgba(105,219,124,.6) 52%)}
+.marked .mk.p{background:linear-gradient(transparent 52%,rgba(255,153,200,.6) 52%)}
+.marked .mk.v{background:linear-gradient(transparent 52%,rgba(190,160,255,.6) 52%)}
+.cN{color:var(--nm);font-weight:800}.cQ{color:var(--qr);font-weight:800}.cS{color:var(--sg);font-weight:800}
+.cC{color:var(--cos)}.cSi{color:var(--sin)}
+/* таблиця */
+table.t{border-collapse:collapse;margin:0 auto;background:#fff;font-size:1.4rem}
+table.t th,table.t td{border:.1rem solid #9cc7ad;padding:.35rem .7rem;text-align:center;min-width:3rem}
+table.t th{background:var(--acc-l);font-weight:800}
+table.t td.fnn{background:var(--acc-l);font-weight:800}
+/* повзунок */
+input[type=range]{width:100%;accent-color:var(--acc);height:2rem}
+.val{font-size:1.5rem;line-height:1.9}
+/* пігулки */
+.bubble{background:#fff3b0;border:.14rem solid #e6b800;border-radius:1.4rem;padding:.5rem 1.2rem;font-weight:800;font-size:1.25rem;font-style:italic;text-align:center;margin:0 auto 1rem;width:fit-content}
+.ribbon{background:#f08a24;color:#fff;font-weight:900;font-size:1.35rem;padding:.5rem 1.6rem;border-radius:.6rem;width:fit-content;margin:.8rem auto}
+.big{font-size:2.4rem;font-weight:900;text-align:center;color:var(--acc2)}
+.big small{display:block;font-size:1.7rem;color:#8e44ad;font-style:italic}
+/* стартовий екран, модальні */
+.ov{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:linear-gradient(155deg,var(--bg1),var(--bg2));flex-direction:column;gap:1rem;text-align:center}
+.ov.modal{background:rgba(20,50,35,.45);z-index:60}
+.modal .box{background:#fff;border-radius:1.2rem;padding:1.2rem 1.8rem;max-width:min(46rem,92%);max-height:88%;overflow:auto;text-align:left;box-shadow:0 .5rem 2rem rgba(0,0,0,.3)}
+.modal h3{margin:.2rem 0 .4rem;color:var(--acc2);font-size:1.3rem}
+.modal p{margin:.2rem 0 .7rem;font-size:1rem;line-height:1.45}
+.stl{display:flex;flex-direction:column;gap:.3rem}
+.stl button{border:0;background:var(--acc-l);border-radius:.7rem;padding:.4rem .9rem;text-align:left;font-weight:700;font-size:.95rem;color:var(--ink);display:flex;justify-content:space-between;gap:1rem}
+.stl button:hover{background:#c3e6d0}
+.stl button.cur{outline:.12rem solid var(--acc)}
+.startbtn{border:0;border-radius:3rem;background:var(--acc);color:#fff;font-weight:900;font-size:1.6rem;padding:.7rem 2.6rem;box-shadow:0 .3rem 1rem rgba(30,90,60,.3)}
+.startbtn:hover{background:var(--acc2)}
+/* світлофор */
+.tl{display:flex;gap:2.2rem;justify-content:center;align-items:flex-start}
+.tl .c{display:flex;flex-direction:column;align-items:center;gap:.4rem}
+.dot{width:5.4rem;height:5.4rem;border-radius:50%;border:.3rem solid transparent;opacity:.55;transition:.15s}
+.dot.sel{opacity:1;border-color:#1b3a2b;transform:scale(1.08)}
+.cnt{font-size:1.8rem;font-weight:900}
+.lamp{width:3.4rem;height:3.4rem;border-radius:50%;border:.15rem solid #7a8f83;background:#d9e3dd}
+canvas#fw{position:fixed;inset:0;pointer-events:none;z-index:70}
+@media (max-width:760px){
+  .pg{flex-direction:column;gap:.6rem}.fig{flex:none;height:46%;width:100%}.txt{flex:none;width:100%}
+  .fbox{font-size:1.3rem}.step{font-size:1.1rem}#card{padding:.7rem}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="head"><div class="tt" id="stTitle"></div><div class="lt">Радіанна міра кутів · 10 клас</div></div>
+  <div id="main"><div id="card"></div></div>
+  <div id="bar">
+    <button class="nb ghost" id="prev">← Назад</button>
+    <button id="gem" title="Методична картка"><svg viewBox="0 0 64 64"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9be3b9"/><stop offset="1" stop-color="#2e7d5b"/></linearGradient></defs><polygon points="12,24 22,10 42,10 52,24 32,56" fill="url(#g1)" stroke="#1f5e43" stroke-width="2" stroke-linejoin="round"/><polyline points="12,24 52,24" stroke="#1f5e43" stroke-width="1.6" fill="none"/><polyline points="22,10 28,24 32,56 36,24 42,10" stroke="#1f5e43" stroke-width="1.4" fill="none" stroke-linejoin="round"/><polygon points="22,10 42,10 36,24 28,24" fill="#fff" fill-opacity=".35"/></svg></button>
+    <div id="tim"><div id="stick" title=""><i style="height:100%"></i></div><span id="pgl"></span></div>
+    <button class="nb" id="next">Далі →</button>
+  </div>
+  <div id="foot">Автор розробки Ковтун Тетяна</div>
+</div>
+<canvas id="fw"></canvas>
+
+<script>
+/* ================= допоміжні ================= */
+const $=(s,r=document)=>r.querySelector(s);
+const A='<i class="m">α</i>';
+const RR='<i class="m">R</i>';
+const fr=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const MIN='−';
+const QR=['','I','II','III','IV'];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const QCOL=['#2f9e44','#1971c2','#6b7a1a','#4c4ccf'];
+let qci=0;const nextQC=()=>{qci=(qci+1)%QCOL.length;return QCOL[qci]};
+const SCORE={ok:0,tot:0};
+const PI=Math.PI;
+const num=(v,d=2)=>{let s=(Math.round(v*10**d)/10**d).toString().replace('.',',');return s.replace('-',MIN)};
+
+/* ---- радіани ---- */
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+// n·π/m у вигляді дробу
+function radH(n,m=1){
+  if(n===0)return '0';
+  const g=gcd(n,m);n/=g;m/=g;if(m<0){m=-m;n=-n}
+  const s=n<0?MIN:'',a=Math.abs(n),top=a===1?'π':a+'π';
+  return s+(m===1?top:fr(top,m));
+}
+const degRad=d=>radH(d,180);                 // градуси → радіани
+const degH=d=>(d<0?MIN:'')+Math.abs(d)+'°';
+function quadOfDeg(d){d=((d%360)+360)%360;return d<90?1:d<180?2:d<270?3:4}
+
+/* ---- кроки з ↓ ---- */
+function stepper(el,steps,opt={}){
+  el.innerHTML='<div class="steps"></div><button class="down" title="Далі">↓</button>';
+  const box=$('.steps',el),btn=$('.down',el);let i=0;if(opt.cmp)box.classList.add('cmp');
+  function next(){
+    if(i>=steps.length)return;
+    const s=steps[i],d=document.createElement('div');
+    d.className='step'+(s.cls?' '+s.cls:'');d.innerHTML=s.h;box.appendChild(d);
+    i++;
+    if(i>=steps.length){btn.style.display='none';opt.done&&opt.done()}
+  }
+  btn.onclick=next;
+  if(opt.first)next();
+  return {next};
+}
+
+/* ---- вибір відповіді ---- */
+function choice(el,opts,{onOk,onBad,tracked=true}={}){
+  let first=true;
+  opts.forEach(o=>{
+    const b=document.createElement('button');b.className='opt';b.innerHTML=o.h;
+    b.onclick=()=>{
+      if(o.ok){
+        el.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('good');
+        if(tracked){SCORE.tot++;if(first)SCORE.ok++}
+        onOk&&onOk(b);
+      }else{b.classList.add('bad');b.disabled=true;first=false;onBad&&onBad(b)}
+    };
+    el.appendChild(b);
+  });
+}
+const okMsg=(el,h)=>{const m=$('#m',el);m.className='msg g';m.innerHTML=h||'Правильно!'};
+const badMsg=el=>{const m=$('#m',el);m.className='msg r';m.textContent='Неправильно. Спробуйте ще.'};
+
+/* ================= малюнки ================= */
+const svgW=(vb,inner)=>`<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" font-family="Nunito,Arial,sans-serif">${inner}</svg>`;
+function circParts(cx,cy,r,o={}){
+  let s=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="#2e7d5b" stroke-width="2.2"/>`;
+  s+=`<line x1="${cx-r-22}" y1="${cy}" x2="${cx+r+22}" y2="${cy}" stroke="#4a6a58" stroke-width="1.6"/><polygon points="${cx+r+22},${cy} ${cx+r+13},${cy-4} ${cx+r+13},${cy+4}" fill="#4a6a58"/>`;
+  s+=`<line x1="${cx}" y1="${cy+r+22}" x2="${cx}" y2="${cy-r-22}" stroke="#4a6a58" stroke-width="1.6"/><polygon points="${cx},${cy-r-22} ${cx-4},${cy-r-13} ${cx+4},${cy-r-13}" fill="#4a6a58"/>`;
+  s+=`<text x="${cx+r+18}" y="${cy-8}" font-size="15" font-style="italic" fill="#4a6a58">x</text><text x="${cx-10}" y="${cy-r-12}" text-anchor="end" font-size="15" font-style="italic" fill="#4a6a58">y</text>`;
+  if(o.quad){const d=r*0.62;
+    [['I',1,-1],['II',-1,-1],['III',-1,1],['IV',1,1]].forEach(([t,x,y])=>{s+=`<text x="${cx+x*d}" y="${cy+y*d*0.9+6}" text-anchor="middle" font-size="${o.qs||19}" font-weight="800" fill="#9bb8a7">${t}</text>`})}
+  if(o.labels){
+    const L=o.labels==='deg'?['0°','90°','180°','270°']:['0','π/2','π','3π/2'],fs=o.fs||15;
+    s+=`<text x="${cx+r+6}" y="${cy+18}" font-size="${fs}" font-weight="800" fill="#2e5e46">${L[0]}</text>`;
+    s+=`<text x="${cx+8}" y="${cy-r-6}" font-size="${fs}" font-weight="800" fill="#2e5e46">${L[1]}</text>`;
+    s+=`<text x="${cx-r-6}" y="${cy+18}" text-anchor="end" font-size="${fs}" font-weight="800" fill="#2e5e46">${L[2]}</text>`;
+    s+=`<text x="${cx+8}" y="${cy+r+18}" font-size="${fs}" font-weight="800" fill="#2e5e46">${L[3]}</text>`;
+  }
+  if(!o.noDots)[[r,0],[0,-r],[-r,0],[0,r]].forEach(([x,y])=>{s+=`<circle cx="${cx+x}" cy="${cy+y}" r="3.5" fill="#9bb8a7"/>`});
+  return s;
+}
+// дуга від кута a0 до a1 (радіани, проти год. стрілки — додатний напрям)
+function arcPath(cx,cy,r,a0,a1){
+  const n=Math.max(2,Math.ceil(Math.abs(a1-a0)/0.05));let p='';
+  for(let i=0;i<=n;i++){const t=a0+(a1-a0)*i/n;p+=(i?'L':'M')+(cx+r*Math.cos(t)).toFixed(1)+','+(cy-r*Math.sin(t)).toFixed(1)}
+  return p;
+}
+const dot=(x,y,c='#f08a24',r=6.5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#fff" stroke-width="1.5"/>`;
+const lbl=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${o.fs||16}" font-weight="${o.w||800}" ${o.it?'font-style="italic"':''} fill="${o.c||'#1b3a2b'}">${t}</text>`;
+
+/* ================= сторінки ================= */
+/* --- Актуалізація --- */
+function pRecall(el){
+  el.innerHTML=`<div class="pg col"><div class="h2">Пригадаємо</div>
+   <div class="row" style="gap:2rem">
+    <div><div class="note">довжина кола</div><div class="fbox sm"><i class="m">C</i> = 2π${RR}</div></div>
+    <div><div class="note">довжина дуги в <i class="m">n</i>°</div><div class="fbox sm"><i class="m">l</i> = ${fr('π'+RR+'<i class="m">n</i>','180')}</div></div>
+    <div><div class="note">число π</div><div class="fbox sm">π ≈ 3,14</div></div></div>
+   <div class="lead" style="text-align:center;max-width:52rem">Кут вимірюємо в <b>градусах</b>: 1° — це ${fr('1','360')} частина повного кута.<br>Повний кут — 360°, розгорнутий — 180°, прямий — 90°.</div></div>`;
+}
+function pRecallQ(el){
+  const Q=[
+    {q:`Довжина кола радіуса 3 см дорівнює`,o:['6π см','3π см','9π см','12π см'],k:0},
+    {q:`Центральний кут, що спирається на півколо, дорівнює`,o:['180°','90°','360°','60°'],k:0},
+    {q:`Довжина дуги в 90° кола радіуса 4 см дорівнює`,o:['2π см','4π см','π см','8π см'],k:0}];
+  let i=0;
+  function show(){
+    const c=nextQC(),t=Q[i];
+    el.innerHTML=`<div class="pg col"><div class="qbox" style="--qc:${c}"><span class="qnum">Усна розминка · ${i+1} з ${Q.length}</span>
+      <div class="lead">${t.q} …</div><div class="row" id="o"></div><div class="msg" id="m"></div></div><div id="dn"></div></div>`;
+    choice($('#o',el),shuffle(t.o.map((h,k)=>({h,ok:k===t.k}))),{onOk:()=>{okMsg(el);
+      if(i<Q.length-1){$('#dn',el).innerHTML='<button class="down">↓</button>';$('.down',el).onclick=()=>{i++;show()}}},onBad:()=>badMsg(el)});
+  }
+  show();
+}
+/* --- Мотивація --- */
+function pWhy(el){
+  el.innerHTML=`<div class="pg col"><div class="bubble">Чому повний кут — саме 360°?</div>
+   <div class="lead" style="max-width:54rem;text-align:center">Число 360 обрали ще давні вавилоняни: воно добре ділиться (на 2, 3, 4, 5, 6, 8, 9, 10, 12…) і близьке до кількості днів у році.
+   Але градус — <b>домовленість</b>, яка ніяк не пов’язана з самим колом.</div>
+   <div class="ribbon">Чи можна виміряти кут «мовою кола»?</div>
+   <div class="lead" style="max-width:54rem;text-align:center">Можна! Візьмемо за мірку <b style="color:var(--sin)">радіус</b> і будемо відкладати його по колу.<br>
+   <span class="note">radius (лат.) — промінь, спиця колеса</span></div></div>`;
+}
+/* --- Радіан --- */
+function pDef(el){
+  el.innerHTML=`<div class="pg col"><div class="h2">Означення</div>
+   <div class="fbox sm" style="max-width:52rem;font-size:1.6rem;line-height:1.45">Кутом в <b style="color:var(--acc)">один радіан</b> називають центральний кут кола, що спирається на дугу, <b style="color:var(--sin)">довжина якої дорівнює радіусу</b> кола.</div>
+   <div class="row" style="gap:2rem"><div class="fbox sm">∠<i class="m">AOB</i> = 1 рад</div><div class="fbox sm">∪<i class="m">AB</i> = 1 рад</div></div>
+   <div class="note">Радіанна міра кута дорівнює радіанній мірі дуги, на яку він спирається.</div></div>`;
+}
+function pRadian(el){
+  el.innerHTML=`<div class="pg two"><div class="fig" id="cf"></div><div class="txt">
+   <div class="h2">Чи залежить радіан від радіуса?</div>
+   <div class="lead" style="font-size:1.25rem">Змінюйте радіус кола. Довжина дуги <span style="color:var(--sin);font-weight:800">AB</span> завжди дорівнює радіусу <span style="color:var(--sin);font-weight:800">OA</span>.</div>
+   <div class="val" id="vv" style="text-align:center"></div>
+   <input type="range" id="sl" min="45" max="150" step="1" value="110">
+   <div class="fbox ok sm" id="cn" style="display:none">Радіанна міра кута <b>не залежить</b> від радіуса кола</div></div></div>`;
+  const cx=190,cy=200;let moved=0;
+  function draw(){
+    const R=+$('#sl',el).value,ax=cx+R,ay=cy,bx=cx+R*Math.cos(1),by=cy-R*Math.sin(1);
+    let s=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#fff" stroke="#9cc7ad" stroke-width="2"/>`;
+    s+=`<path d="${arcPath(cx,cy,30,0,1)}" fill="none" stroke="#7048e8" stroke-width="2.6"/>`;
+    s+=lbl(cx+48*Math.cos(.5),cy-48*Math.sin(.5)+6,'1 рад',{fs:15,c:'#7048e8'});
+    s+=`<line x1="${cx}" y1="${cy}" x2="${bx}" y2="${by}" stroke="#1b3a2b" stroke-width="2.2"/>`;
+    s+=`<line x1="${cx}" y1="${cy}" x2="${ax}" y2="${ay}" stroke="#d9480f" stroke-width="4.5" stroke-linecap="round"/>`;
+    s+=`<path d="${arcPath(cx,cy,R,0,1)}" fill="none" stroke="#d9480f" stroke-width="5" stroke-linecap="round"/>`;
+    s+=lbl(cx+R/2,cy+22,'R',{it:1,c:'#d9480f',fs:19});
+    s+=lbl(cx+(R+20)*Math.cos(.5),cy-(R+20)*Math.sin(.5)+6,'R',{it:1,c:'#d9480f',fs:19});
+    s+=dot(cx,cy,'#1b3a2b',4)+dot(ax,ay)+dot(bx,by);
+    s+=lbl(cx-14,cy+6,'O',{fs:17})+lbl(ax+14,ay+20,'A',{fs:17})+lbl(bx+8,by-10,'B',{fs:17,a:'start'});
+    $('#cf',el).innerHTML=svgW('0 0 380 380',s);
+    $('#vv',el).innerHTML=`<b><i class="m">R</i> = ${R} мм</b> · дуга <i class="m">AB</i> = ${R} мм<br><span style="color:#7048e8;font-weight:800">∠<i class="m">AOB</i> = 1 рад ≈ 57,3°</span>`;
+  }
+  $('#sl',el).oninput=()=>{draw();if(++moved>8)$('#cn',el).style.display=''};draw();
+}
+function pArcs(el){
+  el.innerHTML=`<div class="pg two"><div class="fig" id="cf"></div><div class="txt">
+   <div class="h2">Скільки радіусів уміщується в колі?</div>
+   <div class="val" id="vv" style="text-align:center"></div>
+   <input type="range" id="sl" min="0" max="6.29" step="0.01" value="1">
+   <div class="row"><button class="smallbtn" data-v="1">1 рад</button><button class="smallbtn" data-v="2">2 рад</button><button class="smallbtn" data-v="3">3 рад</button><button class="smallbtn solid" data-v="${PI}">π рад</button><button class="smallbtn solid" data-v="${2*PI}">2π рад</button></div></div></div>`;
+  const cx=190,cy=190,R=125;
+  function draw(){
+    const a=Math.min(+$('#sl',el).value,2*PI);
+    let s=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#fff" stroke="#9cc7ad" stroke-width="2"/>`;
+    for(let k=1;k<=6;k++){const t=k,x1=cx+(R-8)*Math.cos(t),y1=cy-(R-8)*Math.sin(t),x2=cx+(R+8)*Math.cos(t),y2=cy-(R+8)*Math.sin(t);
+      s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#7048e8" stroke-width="2.4"/>`+lbl(cx+(R+24)*Math.cos(t),cy-(R+24)*Math.sin(t)+6,k,{fs:16,c:'#7048e8'})}
+    s+=`<line x1="${cx-R}" y1="${cy}" x2="${cx+R}" y2="${cy}" stroke="#cfe4d6" stroke-width="1.4" stroke-dasharray="4 4"/>`;
+    if(a>0.005)s+=`<path d="${arcPath(cx,cy,R,0,a)}" fill="none" stroke="#d9480f" stroke-width="6" stroke-linecap="round"/>`;
+    if(a>0.005&&a<2*PI-0.005)s+=`<path d="${arcPath(cx,cy,26,0,a)}" fill="none" stroke="#7048e8" stroke-width="2"/>`;
+    const px=cx+R*Math.cos(a),py=cy-R*Math.sin(a);
+    s+=`<line x1="${cx}" y1="${cy}" x2="${cx+R}" y2="${cy}" stroke="#1b3a2b" stroke-width="2"/><line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="#1b3a2b" stroke-width="2"/>`;
+    s+=dot(cx,cy,'#1b3a2b',4)+dot(cx+R,cy,'#2e7d5b',5)+dot(px,py);
+    $('#cf',el).innerHTML=svgW('0 0 380 380',s);
+    let extra='';
+    if(Math.abs(a-PI)<0.006)extra='<br><b style="color:var(--acc)">Півколо: π ≈ 3,14 радіуса → π рад = 180°</b>';
+    else if(Math.abs(a-2*PI)<0.006)extra='<br><b style="color:var(--acc)">Повне коло: 2π ≈ 6,28 радіуса → 2π рад = 360°</b>';
+    $('#vv',el).innerHTML=`<b>${A} = ${num(a)} рад ≈ ${num(a*180/PI,1)}°</b><br>довжина дуги = <span style="color:var(--sin);font-weight:800">${num(a)} · <i class="m">R</i></span>${extra}`;
+  }
+  $('#sl',el).oninput=draw;
+  el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{$('#sl',el).value=b.dataset.v;draw()});
+  draw();
+}
+function pGeneral(el){
+  el.innerHTML=`<div class="pg col"><div class="h2">Узагалі</div>
+   <div class="lead" style="max-width:54rem;text-align:center">Якщо центральний кут кола радіуса ${RR} спирається на дугу, довжина якої дорівнює ${A}${RR}, то радіанна міра цього кута дорівнює ${A} рад.</div>
+   <div class="row" style="gap:2rem"><div class="fbox sm">дуга ${fr('3','2')}${RR} → ${fr('3','2')} рад</div><div class="fbox sm">півколо π${RR} → π рад</div><div class="fbox sm">коло 2π${RR} → 2π рад</div></div></div>`;
+}
+/* --- Зв'язок мір --- */
+function pLink(el){
+  el.innerHTML=`<div class="pg col" style="justify-content:flex-start"><div class="h2">Зв’язок між радіанною та градусною мірами</div>
+   <div class="fbox ok">π рад = 180°</div><div id="st" style="width:100%"></div></div>`;
+  stepper($('#st',el),[
+    {h:`Поділимо на π: &nbsp; 1 рад = ${fr('180°','π')} ≈ ${fr('180°','3,14')} ≈ <b>57°</b>`},
+    {h:`Поділимо на 180: &nbsp; 1° = ${fr('π','180')} рад`},
+    {h:`<div class="row" style="gap:2.5rem"><div class="fbox sm" style="margin:0">градуси → радіани: &nbsp;× ${fr('π','180')}</div><div class="fbox sm" style="margin:0">радіани → градуси: &nbsp;π → 180°</div></div>`}
+  ]);
+}
+function pConvEx(el){
+  el.innerHTML=`<div class="pg col" style="justify-content:flex-start"><div class="h2">Приклади</div><div id="st" style="width:100%"></div>
+   <div class="note" id="nt" style="display:none">Записуючи радіанну міру, позначення «рад» зазвичай опускають: 135° = ${fr('3π','4')}</div></div>`;
+  stepper($('#st',el),[
+    {h:`15° = 15 · ${fr('π','180')} = ${fr('π','12')}`},
+    {h:`90° = 90 · ${fr('π','180')} = ${fr('π','2')}`},
+    {h:`135° = 135 · ${fr('π','180')} = ${fr('3π','4')}`},
+    {h:`${fr('2π','5')} = ${fr('2 · 180°','5')} = 72°`},
+    {h:`1,2π = 1,2 · 180° = 216°`},
+    {h:`Градуси → радіани: множимо на ${fr('π','180')}. &nbsp;Радіани → градуси: замість π пишемо 180°.`,cls:'res'}
+  ],{done:()=>$('#nt',el).style.display=''});
+}
+/* --- Таблиця --- */
+function pTable(el){
+  const D=[0,30,45,60,90,120,135,150,180,270,360];
+  el.innerHTML=`<div class="pg col"><div class="h2">Кути, які трапляються найчастіше</div>
+   <div class="note">Натискайте на «?», щоб перевірити себе</div>
+   <table class="t"><tr><th>Градусна міра</th>${D.map(d=>`<td>${d}°</td>`).join('')}</tr>
+   <tr><th>Радіанна міра</th>${D.map((d,i)=>`<td class="rv" data-i="${i}" style="cursor:pointer;min-width:3.6rem"><b style="color:#9bb8a7">?</b></td>`).join('')}</tr></table>
+   <div class="row"><button class="smallbtn solid" id="all">Показати всі</button><button class="smallbtn" id="hd">Сховати</button></div></div>`;
+  const show=td=>{td.innerHTML=degRad(D[+td.dataset.i]);td.style.background='#e6f7ea'};
+  el.querySelectorAll('.rv').forEach(td=>td.onclick=()=>show(td));
+  $('#all',el).onclick=()=>el.querySelectorAll('.rv').forEach(show);
+  $('#hd',el).onclick=()=>el.querySelectorAll('.rv').forEach(td=>{td.innerHTML='<b style="color:#9bb8a7">?</b>';td.style.background=''});
+}
+/* --- Практика переведення --- */
+const CDEG=[10,12,18,20,36,40,72,75,105,108,120,135,150,210,225,240,270,300,315,330];
+function pConv(el){
+  function make(){
+    const c=nextQC(),toRad=Math.random()<.5,d=pick(CDEG);
+    const others=shuffle(CDEG.filter(x=>x!==d)).slice(0,3);
+    const opts=[d,...others].map(x=>({h:toRad?degRad(x):degH(x),ok:x===d}));
+    const g=gcd(d,180),n=d/g,m=180/g;
+    el.innerHTML=`<div class="pg col" style="justify-content:flex-start"><div class="qbox" style="--qc:${c};margin:0 auto;text-align:center"><span class="qnum">${toRad?'№ 8.1 · Знайдіть радіанну міру':'№ 8.2 · Знайдіть градусну міру'}</span>
+      <div class="fbox">${toRad?degH(d):degRad(d)} = ?</div><div class="row" id="o"></div><div class="msg" id="m"></div>
+      <div class="row"><button class="smallbtn" id="sh">Показати розв’язок</button><button class="smallbtn solid" id="nw">Нова задача ↻</button></div></div><div id="st" style="width:100%"></div></div>`;
+    choice($('#o',el),shuffle(opts),{onOk:()=>okMsg(el),onBad:()=>badMsg(el)});
+    const st=toRad?[{h:`${degH(d)} = ${d} · ${fr('π','180')} = ${fr(d+'π','180')}`},{h:`${degH(d)} = ${degRad(d)}`,cls:'res'}]
+                  :[{h:`${degRad(d)} = ${m===1?n+' · 180°':fr(n+' · 180°',m)}`},{h:`${degRad(d)} = ${degH(d)}`,cls:'res'}];
+    $('#sh',el).onclick=()=>{$('#sh',el).style.display='none';stepper($('#st',el),st).next()};
+    $('#nw',el).onclick=make;
+  }
+  make();
+}
+/* --- Довжина дуги --- */
+function pArcF(el){
+  el.innerHTML=`<div class="pg col" style="justify-content:flex-start"><div class="h2">Довжина дуги</div><div id="st" style="width:100%"></div></div>`;
+  stepper($('#st',el),[
+    {h:`Кут в 1 рад спирається на дугу завдовжки ${RR}.`},
+    {h:`Кут в ${A} рад спирається на дугу завдовжки ${A}${RR}.`},
+    {h:`<div class="fbox ok" style="margin:0 auto"><i class="m">l</i> = ${A}${RR}</div><div class="note">${A} — радіанна міра дуги, ${RR} — радіус кола</div>`},
+    {h:`Порівняйте: &nbsp;<i class="m">l</i> = ${fr('π'+RR+'<i class="m">n</i>','180')} = ${fr('π<i class="m">n</i>','180')} · ${RR} = ${A}${RR}, &nbsp;бо ${A} = ${fr('π<i class="m">n</i>','180')}`}
+  ],{first:true});
+}
+function pArcEx(el){
+  el.innerHTML=`<div class="pg col" style="justify-content:flex-start"><div class="h2">Приклад (№8.4)</div>
+   <div class="lead" style="text-align:center">Радіус кола 12 см. Знайдіть довжину дуги, радіанна міра якої:</div><div id="st" style="width:100%"></div></div>`;
+  stepper($('#st',el),[
+    {h:`1) ${A} = ${fr('π','2')}: &nbsp;<i class="m">l</i> = ${fr('π','2')} · 12 = <b>6π см</b> ≈ 18,8 см`},
+    {h:`2) ${A} = 2: &nbsp;<i class="m">l</i> = 2 · 12 = <b>24 см</b>`},
+    {h:`3) ${A} = ${fr('5π','6')}: &nbsp;<i class="m">l</i> = ${fr('5π','6')} · 12 = <b>10π см</b>`},
+    {h:`4) ${A} = 2π: &nbsp;<i class="m">l</i> = 2π · 12 = <b>24π см</b> — це довжина всього кола`,cls:'res'}
+  ]);
+}
+const ARC_A=[[1,2],[1,3],[1,4],[1,6],[2,3],[3,4],[5,6],[3,2],[2,1]];
+function rat(p,q){const g=gcd(p,q);p/=g;q/=g;return q===1?String(p):fr(p,q)}
+function pArcPr(el){
+  function make(){
+    const c=nextQC(),R=pick([2,3,4,5,6,8,9,10,12,15,18]);let aH,opts;
+    if(Math.random()<.7){
+      const [n,m]=pick(ARC_A);aH=radH(n,m);
+      const vals=[[R*n,m,1],[2*R*n,m,0],[R*n,2*m,0],[R*m,n,0]];
+      const seen=new Set();opts=[];
+      vals.forEach(([p,q,ok])=>{const g=gcd(p,q),k=(p/g)+'/'+(q/g);if(seen.has(k))return;seen.add(k);opts.push({h:radH(p,q)+' см',ok:!!ok})});
+    }else{
+      const a=pick([2,3,0.5,1.5,4]);aH=num(a);
+      const vals=[[a*R,1],[2*a*R,0],[a*R/2,0],[a+R,0]];const seen=new Set();opts=[];
+      vals.forEach(([v,ok])=>{const k=num(v);if(seen.has(k))return;seen.add(k);opts.push({h:k+' см',ok:!!ok})});
+    }
+    el.innerHTML=`<div class="pg col"><div class="qbox" style="--qc:${c};margin:0 auto;text-align:center"><span class="qnum">Обчисліть довжину дуги</span>
+      <div class="fbox sm">${A} = ${aH}, &nbsp;${RR} = ${R} см</div><div class="row" id="o"></div><div class="msg" id="m"></div>
+      <div class="row"><button class="smallbtn solid" id="nw">Нова задача ↻</button></div></div></div>`;
+    choice($('#o',el),shuffle(opts),{onOk:()=>okMsg(el,`Правильно! <i class="m">l</i> = ${A}${RR}`),onBad:()=>badMsg(el)});
+    $('#nw',el).onclick=make;
+  }
+  make();
+}
+/* --- Одиничне коло, кут повороту --- */
+function pUnit(el){
+  el.innerHTML=`<div class="pg two"><div class="fig">${svgW('0 0 340 340',circParts(170,170,120,{})+dot(290,170,'#2e7d5b',6)+lbl(300,160,'P₀',{a:'start'})+lbl(276,192,'1',{fs:15})+lbl(158,188,'O',{fs:15}))}</div><div class="txt">
+   <div class="h2">Одиничне коло</div>
+   <div class="lead">Коло радіуса 1 із центром у початку координат називають <b style="color:var(--acc)">одиничним</b>.</div>
+   <div class="lead" style="margin-top:.6rem">Точка <i class="m">P</i> починає рух від точки <i class="m">P</i><sub>0</sub>(1; 0) по одиничному колу.</div></div></div>`;
+}
+function pRotate(el){
+  el.innerHTML=`<div class="pg two"><div class="fig" id="cf"></div><div class="txt">
+   <div class="h2">Кут повороту</div>
+   <div class="val" id="vv" style="text-align:center"></div>
+   <input type="range" id="sl" min="-720" max="720" step="15" value="120">
+   <div class="row">${[[90,'π/2'],[180,'π'],[270,'3π/2'],[360,'2π'],[-90,'−π/2'],[-270,'−3π/2'],[540,'3π']].map(([d,t])=>`<button class="smallbtn" data-v="${d}">${t}</button>`).join('')}</div></div></div>`;
+  const cx=180,cy=180,R=125;
+  function draw(){
+    const d=+$('#sl',el).value,t=d*PI/180,pos=d>=0,col=pos?'#2f9e44':'#d64545';
+    let s=circParts(cx,cy,R,{labels:'rad',fs:15,quad:true,qs:16});
+    if(d!==0){
+      const pts=[],n=Math.ceil(Math.abs(t)/0.04);
+      for(let i=0;i<=n;i++){const u=t*i/n,r=36+18*Math.abs(u)/(2*PI);pts.push([cx+r*Math.cos(u),cy-r*Math.sin(u)])}
+      s+=`<polyline points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="2.6"/>`;
+      const [x2,y2]=pts[pts.length-1],[x1,y1]=pts[Math.max(0,pts.length-3)],an=Math.atan2(y2-y1,x2-x1);
+      s+=`<polygon points="${x2+9*Math.cos(an)},${y2+9*Math.sin(an)} ${x2+9*Math.cos(an+2.4)},${y2+9*Math.sin(an+2.4)} ${x2+9*Math.cos(an-2.4)},${y2+9*Math.sin(an-2.4)}" fill="${col}"/>`;
+    }
+    const px=cx+R*Math.cos(t),py=cy-R*Math.sin(t);
+    s+=`<line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="#1b3a2b" stroke-width="2.2"/>`;
+    s+=dot(cx+R,cy,'#2e7d5b',5.5)+dot(px,py)+lbl(px+(Math.cos(t)>=0?12:-12),py+(Math.sin(t)>=0?-10:20),'P',{a:Math.cos(t)>=0?'start':'end',fs:17});
+    $('#cf',el).innerHTML=svgW('0 0 360 360',s);
+    const turns=Math.floor(Math.abs(d)/360);
+    $('#vv',el).innerHTML=`<b style="font-size:1.3em">${A} = ${degRad(d)} &nbsp;(${degH(d)})</b><br>
+      <span style="color:${col};font-weight:800">${d===0?'точка на місці':pos?'проти годинникової стрілки → кут додатний':'за годинниковою стрілкою → кут від’ємний'}</span>
+      ${turns?`<br>повних обертів: ${turns}`:''}`;
+  }
+  $('#sl',el).oninput=draw;
+  el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{$('#sl',el).value=b.dataset.v;draw()});
+  draw();
+}
+function pPoints(el){
+  const cx=170,cy=170,R=120;
+  let s=circParts(cx,cy,R,{noDots:true});
+  s+=dot(cx+R,cy,'#2e7d5b',6)+lbl(cx+R+8,cy+24,'P₀',{a:'start'});
+  s+=dot(cx,cy-R)+lbl(cx+12,cy-R-10,'A',{a:'start'})+dot(cx-R,cy)+lbl(cx-R-10,cy-10,'B',{a:'end'})+dot(cx,cy+R)+lbl(cx+12,cy+R+20,'C',{a:'start'});
+  el.innerHTML=`<div class="pg two"><div class="fig">${svgW('0 0 340 340',s)}</div><div class="txt"><div class="h2">Одна точка — різні кути</div><div id="st"></div></div></div>`;
+  stepper($('#st',el),[
+    {h:`<b>A</b>: ${fr('π','2')} (90°) або ${MIN}${fr('3π','2')} (${MIN}270°)`,cls:'lab'},
+    {h:`<b>B</b>: π (180°) або ${MIN}π (${MIN}180°)`,cls:'lab'},
+    {h:`<b>C</b>: ${fr('3π','2')} (270°) або ${MIN}${fr('π','2')} (${MIN}90°)`,cls:'lab'},
+    {h:`Повний оберт: 2π (360°) або ${MIN}2π (${MIN}360°)`,cls:'lab'},
+    {h:`Півтора оберту: 3π (540°) або ${MIN}3π (${MIN}540°)`,cls:'lab'},
+    {h:`Кут повороту може бути <b>будь-яким дійсним числом</b>`,cls:'res'}
+  ]);
+}
+function pMany(el){
+  const cx=170,cy=170,R=120,t=PI/4;
+  let s=circParts(cx,cy,R,{labels:'rad',fs:15});
+  s+=`<path d="${arcPath(cx,cy,34,0,t)}" fill="none" stroke="#7048e8" stroke-width="2.4"/>`+lbl(cx+56,cy-18,'π/4',{fs:15,c:'#7048e8'});
+  s+=`<line x1="${cx}" y1="${cy}" x2="${cx+R*Math.cos(t)}" y2="${cy-R*Math.sin(t)}" stroke="#1b3a2b" stroke-width="2.2"/>`+dot(cx+R*Math.cos(t),cy-R*Math.sin(t))+lbl(cx+R*Math.cos(t)+10,cy-R*Math.sin(t)-8,'P',{a:'start',fs:17});
+  el.innerHTML=`<div class="pg two"><div class="fig">${svgW('0 0 340 340',s)}</div><div class="txt"><div class="h2">Безліч кутів повороту</div>
+   <div class="lead" style="font-size:1.2rem">Кут повороту визначає положення точки <i class="m">P</i> однозначно. Але одній точці відповідає безліч кутів:</div><div id="st"></div></div></div>`;
+  const P4=fr('π','4');
+  stepper($('#st',el),[
+    {h:`${P4}, &nbsp;${P4} + 2π, &nbsp;${P4} + 4π, &nbsp;${P4} + 6π, …`},
+    {h:`${P4} ${MIN} 2π, &nbsp;${P4} ${MIN} 4π, &nbsp;${P4} ${MIN} 6π, …`},
+    {h:`${A} = ${P4} + 2π<i class="m">k</i>, &nbsp;<i class="m">k</i> ∈ <b>ℤ</b>`,cls:'res'}
+  ]);
+}
+const SAME=[[1,6],[1,4],[1,3],[2,3],[3,4],[5,6],[5,4],[5,3],[7,6]];
+function pSame(el){
+  function make(){
+    const c=nextQC(),[n,m]=pick(SAME),k=pick([1,-1,2]);
+    const opts=[{h:radH(n+2*k*m,m),ok:true},{h:radH(n+m,m)},{h:radH(-n,m)},{h:radH(m-n,m)}];
+    el.innerHTML=`<div class="pg col"><div class="qbox" style="--qc:${c};margin:0 auto;text-align:center"><span class="qnum">Запитання</span>
+      <div class="lead">Який кут повороту дає ту саму точку на одиничному колі, що й кут</div>
+      <div class="fbox">${radH(n,m)}</div><div class="row" id="o"></div><div class="msg" id="m"></div>
+      <div class="row"><button class="smallbtn solid" id="nw" style="display:none">Нове запитання</button></div></div></div>`;
+    choice($('#o',el),shuffle(opts),{onOk:()=>{okMsg(el,`Правильно! ${radH(n+2*k*m,m)} = ${radH(n,m)} ${k>0?'+':MIN} ${Math.abs(k)===1?'2π':'4π'}`);$('#nw',el).style.display=''},onBad:()=>badMsg(el)});
+    $('#nw',el).onclick=make;
+  }
+  make();
+}
+/* --- № 8.14: усі кути для заданої точки --- */
+function p814(el){
+  const cx=170,cy=170,R=120;
+  const pts=[[0,1,'P₁','#1971c2'],[-1,0,'P₂','#d9480f'],[Math.sqrt(3)/2,-0.5,'P₃','#7048e8']];
+  const base=circParts(cx,cy,R,{labels:'rad',fs:14});
+  const pic=n=>svgW('0 0 340 340',base+pts.slice(0,n).map(([x,y,t,c])=>dot(cx+R*x,cy-R*y,c,7)+lbl(cx+R*x+(x<0?-14:14),cy-R*y+(y<0?22:-10),t,{c,fs:17,a:x<0?'end':'start'})).join(''));
+  el.innerHTML=`<div class="pg two"><div class="fig" id="cf">${pic(0)}</div><div class="txt"><div class="h2">№ 8.14</div>
+   <div class="lead" style="font-size:1.15rem">Знайдіть усі кути, на які треба повернути точку <i class="m">P</i><sub>0</sub>(1; 0), щоб отримати точку:</div><div id="st"></div></div></div>`;
+  const K='<i class="m">k</i>',KZ=`, ${K} ∈ <b>ℤ</b>`;
+  const steps=[
+    {h:`1) <i class="m">P</i><sub>1</sub>(0; 1): &nbsp;${A} = ${fr('π','2')} + 2π${K}${KZ}`,n:1},
+    {h:`2) <i class="m">P</i><sub>2</sub>(${MIN}1; 0): &nbsp;${A} = π + 2π${K}${KZ}`,n:2},
+    {h:`3) <i class="m">P</i><sub>3</sub>(${fr('√3','2')}; ${MIN}${fr('1','2')}) — точка IV чверті, кут ${MIN}30° = ${MIN}${fr('π','6')}`,cls:'lab',n:3},
+    {h:`${A} = ${MIN}${fr('π','6')} + 2π${K}${KZ}`,cls:'res',n:3}];
+  stepper($('#st',el),steps);
+  $('.down',el).addEventListener('click',()=>{const k=el.querySelectorAll('.step').length;$('#cf',el).innerHTML=pic(k?steps[k-1].n:0)});
+}
+/* --- Чверті --- */
+const QA=[
+  {h:'127°',d:127},{h:'89°',d:89},{h:'276°',d:276},{h:'400°',d:400},{h:'600°',d:600},{h:MIN+'400°',d:-400},{h:MIN+'470°',d:-470},
+  {h:radH(1,5),d:36},{h:radH(-7,6),d:-210},{h:'2,4π',d:432},{h:'3',d:3*180/PI,int:1},{h:MIN+'2',d:-2*180/PI,int:1},
+  {h:radH(5,4),d:225},{h:radH(-1,3),d:-60},{h:radH(11,6),d:330},{h:radH(9,4),d:405},{h:'1',d:180/PI,int:1},{h:MIN+'3',d:-3*180/PI,int:1}];
+function pQuarter(el){
+  function make(){
+    const c=nextQC(),a=pick(QA),q=quadOfDeg(a.d);
+    const hint=a.int?`${a.h} рад ≈ ${num(a.d,0)}°`:'';
+    el.innerHTML=`<div class="pg two"><div class="fig">${svgW('0 0 340 340',circParts(170,170,120,{quad:true,labels:'rad',fs:15,qs:26}))}</div><div class="txt"><div class="qbox" style="--qc:${c}">
+      <span class="qnum">№ 8.8–8.9</span><div class="lead">У якій чверті знаходиться точка одиничного кола, отримана поворотом точки <i class="m">P</i><sub>0</sub>(1; 0) на кут</div>
+      <div class="fbox">${a.h}</div><div class="row" id="o"></div><div class="msg" id="m"></div><div class="row"><button class="smallbtn" id="hn" ${a.int?'':'style="display:none"'}>Підказка</button><button class="smallbtn solid" id="nw" style="display:none">Нове запитання</button></div></div></div></div>`;
+    choice($('#o',el),[1,2,3,4].map(k=>({h:QR[k],ok:k===q})),{onOk:()=>{okMsg(el,`Правильно! ${QR[q]} чверть`);$('#nw',el).style.display=''},onBad:()=>badMsg(el)});
+    $('#hn',el).onclick=()=>{$('#m',el).className='msg';$('#m',el).innerHTML=`${hint} (1 рад ≈ 57°)`};
+    $('#nw',el).onclick=make;
+  }
+  make();
+}
+
+/* --- № 8.6, 8.8 (повні розв'язки), 8.18 --- */
+const CC=['#e8590c','#7048e8','#c2255c','#1971c2','#2f9e44','#8b5a2b'];
+function ptsPic(list,quad){
+  const cx=170,cy=170,R=120,base=circParts(cx,cy,R,Object.assign({labels:'rad',fs:14},quad?{quad:true,qs:24}:{}));
+  return n=>svgW('0 0 340 340',base+list.slice(0,n).map((d,i)=>{
+    const a=d*PI/180,x=cx+R*Math.cos(a),y=cy-R*Math.sin(a);
+    let rr=R+19;for(let j=0;j<i;j++){const df=Math.abs((((d-list[j])%360)+540)%360-180);if(df<14)rr+=20}
+    let lx=cx+rr*Math.cos(a),ly=cy-rr*Math.sin(a)+6;if(Math.abs(Math.cos(a))<.15)lx-=24;
+    return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${CC[i%6]}" stroke-width="2.2" opacity=".75"/>`+dot(x,y,CC[i%6],7)+lbl(lx,ly,(list.idx?list.idx[i]:i+1)+')',{c:CC[i%6],fs:16});
+  }).join(''));
+}
+function pStepsFig(el,title,lead,list,steps,quad){
+  const pic=ptsPic(list,quad);
+  el.innerHTML=`<div class="pg two"><div class="fig" id="cf">${pic(0)}</div><div class="txt"><div class="h2">${title}</div>
+   <div class="lead" style="font-size:1.05rem">${lead}</div><div id="st"></div></div></div>`;
+  stepper($('#st',el),steps);$('.steps',el).classList.add('sm');
+  $('.down',el).addEventListener('click',()=>{$('#cf',el).innerHTML=pic(el.querySelectorAll('.step').length)});
+}
+const P0H='<i class="m">P</i><sub>0</sub>(1; 0)';
+function p86(el){
+  const L=[60,150,300,-45,-120,-90];
+  const st=[
+   `1) ${fr('π','3')} = 60°`,
+   `2) 150° — між 90° і 180°`,
+   `3) ${fr('5π','3')} = 300°`,
+   `4) ${MIN}45° — за годинниковою стрілкою`,
+   `5) ${MIN}120° — за годинниковою стрілкою`,
+   `6) ${MIN}450° = ${MIN}360° ${MIN} 90° — повний оберт за годинниковою і ще ${MIN}90°`].map(h=>({h}));
+  pStepsFig(el,'№ 8.6','Позначте точку, яку отримаємо поворотом точки '+P0H+' на кут:',L,st);
+}
+function p88a(el){
+  const L=[127,89,276,400,600,-400];
+  const st=[
+   `1) 90° &lt; 127° &lt; 180° — <b>II чверть</b>`,
+   `2) 0° &lt; 89° &lt; 90° — <b>I чверть</b>`,
+   `3) 270° &lt; 276° &lt; 360° — <b>IV чверть</b>`,
+   `4) 400° = 360° + 40° — <b>I чверть</b>`,
+   `5) 600° = 360° + 240°, 180° &lt; 240° &lt; 270° — <b>III чверть</b>`,
+   `6) ${MIN}400° = ${MIN}360° ${MIN} 40°, ${MIN}90° &lt; ${MIN}40° &lt; 0° — <b>IV чверть</b>`].map(h=>({h}));
+  pStepsFig(el,'№ 8.8 (1–6)','У якій координатній чверті знаходиться точка одиничного кола, отримана поворотом точки '+P0H+' на кут:',L,st,true);
+}
+function p88b(el){
+  const L=[-470,36,-210,432,3*180/PI,-2*180/PI];L.idx=[7,8,9,10,11,12];
+  const st=[
+   `7) ${MIN}470° = ${MIN}360° ${MIN} 110°, ${MIN}180° &lt; ${MIN}110° &lt; ${MIN}90° — <b>III чверть</b>`,
+   `8) 0 &lt; ${fr('π','5')} &lt; ${fr('π','2')} — <b>I чверть</b>`,
+   `9) ${MIN}${fr('7π','6')} = ${MIN}π ${MIN} ${fr('π','6')} = ${MIN}210° — <b>II чверть</b>`,
+   `10) 2,4π = 2π + 0,4π = 2π + 72° — <b>I чверть</b>`,
+   `11) ${fr('π','2')} &lt; 3 &lt; π (1,57 &lt; 3 &lt; 3,14) — <b>II чверть</b>`,
+   `12) ${MIN}π &lt; ${MIN}2 &lt; ${MIN}${fr('π','2')} (${MIN}3,14 &lt; ${MIN}2 &lt; ${MIN}1,57) — <b>III чверть</b>`].map(h=>({h}));
+  pStepsFig(el,'№ 8.8 (7–12)','У якій координатній чверті знаходиться точка одиничного кола, отримана поворотом точки '+P0H+' на кут:',L,st,true);
+}
+function p818(el){
+  const cx=170,cy=190,R=130,a=100*PI/180,x2=cx+R*Math.cos(a),y2=cy-R*Math.sin(a);
+  const fig=svgW('0 0 340 340',`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#2f7d55" stroke-width="2.4"/>
+   <path d="M${cx} ${cy} L${cx+R} ${cy} A${R} ${R} 0 0 0 ${x2} ${y2} Z" fill="#d4f0df" stroke="#1971c2" stroke-width="3"/>
+   <path d="M${cx+34} ${cy} A34 34 0 0 0 ${cx+34*Math.cos(a)} ${cy-34*Math.sin(a)}" fill="none" stroke="#7048e8" stroke-width="2.6"/>
+   ${dot(cx,cy,'#1b3a2b',4)}${lbl(cx+46,cy-20,'α',{c:'#7048e8',fs:22,it:1})}${lbl(cx+R/2,cy+22,'R',{c:'#c2255c',fs:20,it:1})}
+   ${lbl(cx+R*0.78,cy-R*0.66,'S',{c:'#1971c2',fs:22,it:1})}${lbl(cx+R*0.97,cy-R*0.36,'αR',{c:'#e8590c',fs:18,it:1,a:'start'})}`);
+  el.innerHTML=`<div class="pg two"><div class="fig">${fig}</div><div class="txt"><div class="h2">№ 8.18</div>
+   <div class="lead" style="font-size:1.05rem">Доведіть, що площа сектора, який містить дугу в ${A} рад, можна обчислити за формулою <i class="m">S</i> = ${fr(A+RR+'²','2')}, де ${RR} — радіус кола.</div><div id="st"></div></div></div>`;
+  stepper($('#st',el),[
+   {h:`Площа всього круга <i class="m">S</i><sub>кр</sub> = π${RR}² — це дуга в 2π рад`},
+   {h:`Площа сектора пропорційна дузі: ${fr('<i class="m">S</i>','π'+RR+'²')} = ${fr(A,'2π')}`},
+   {h:`<i class="m">S</i> = ${fr(A+' · π'+RR+'²','2π')} = ${fr(A+RR+'²','2')}`,cls:'res'}]);
+  $('.steps',el).classList.add('sm');
+}
+/* --- Знайдіть помилку --- */
+const ERR=[
+  [`1 рад ≈ 57°`,true,'1 рад = 180°/π ≈ 57°'],
+  [`1° = ${fr('180','π')} рад`,false,`1° = ${fr('π','180')} рад`],
+  [`120° = ${fr('2π','3')}`,true,`120 · ${fr('π','180')} = ${fr('2π','3')}`],
+  [`Радіанна міра кута залежить від радіуса кола`,false,'Не залежить: дуга і радіус змінюються пропорційно'],
+  [`Кути ${MIN}${fr('π','2')} і ${fr('3π','2')} відповідають одній точці одиничного кола`,true,`${fr('3π','2')} ${MIN} (${MIN}${fr('π','2')}) = 2π`],
+  [`Довжина дуги в 2 рад кола радіуса 5 см дорівнює 7 см`,false,'<i class="m">l</i> = 2 · 5 = 10 см'],
+  [`Кут 3 рад лежить у II чверті`,true,'3 рад ≈ 172°']];
+function pErr(el){
+  let i=0;
+  function show(){
+    const [t,truth,ex]=ERR[i],c=nextQC();
+    el.innerHTML=`<div class="pg col"><div class="qbox" style="--qc:${c}"><span class="qnum">Правда чи ні? · ${i+1} з ${ERR.length}</span>
+      <div class="lead">${t}</div><div class="row" id="o"></div><div class="msg" id="m"></div></div><div id="dn"></div></div>`;
+    choice($('#o',el),[{h:'Так',ok:truth},{h:'Ні',ok:!truth}],{onOk:()=>{okMsg(el,`Правильно! ${ex}`);
+      if(i<ERR.length-1){$('#dn',el).innerHTML='<button class="down">↓</button>';$('.down',el).onclick=()=>{i++;show()}}
+    },onBad:()=>badMsg(el)});
+  }
+  show();
+}
+/* --- Підсумок --- */
+function pSum(el){
+  el.innerHTML=`<div class="pg col"><div class="h2">Підсумок</div>
+   <div class="row" style="gap:1.4rem">
+    <div class="fbox sm">π рад = 180°</div><div class="fbox sm">1 рад ≈ 57°</div><div class="fbox sm">1° = ${fr('π','180')} рад</div></div>
+   <div class="row" style="gap:1.4rem"><div class="fbox sm ok"><i class="m">l</i> = ${A}${RR}</div><div class="fbox sm pur">${A} = ${A}<sub>0</sub> + 2π<i class="m">k</i>, <i class="m">k</i> ∈ ℤ</div></div>
+   <div class="note">проти годинникової стрілки — кут додатний, за годинниковою — від’ємний</div></div>`;
+}
+function pFinish(el){
+  const S=[
+    [`Кут в 1 радіан — це центральний кут, що спирається на дугу, довжина якої дорівнює`,['радіусу кола','діаметру кола'],0],
+    [`π рад дорівнює`,['180°','360°'],0],
+    [`Щоб перевести градуси в радіани, градусну міру множать на`,[fr('π','180'),fr('180','π')],0],
+    [`Довжина дуги кола радіуса ${RR}, що містить ${A} рад, дорівнює`,[`${A}${RR}`,`${A}${RR}<sup>2</sup>`],0],
+    [`Поворот за годинниковою стрілкою дає кут`,['від’ємний','додатний'],0]];
+  let i=0;
+  function show(){
+    const [q,o,ok]=S[i],c=nextQC();
+    el.innerHTML=`<div class="pg col"><div class="h2">Закінчіть речення</div><div class="qbox" style="--qc:${c}"><div class="lead">${q} …</div><div class="row" id="o"></div><div class="msg" id="m"></div></div><div id="dn"></div></div>`;
+    choice($('#o',el),shuffle(o.map((h,k)=>({h:`<span style="font-size:.85em">${h}</span>`,ok:k===ok}))),{onOk:()=>{okMsg(el);
+      if(i<S.length-1){$('#dn',el).innerHTML='<button class="down">↓</button>';$('.down',el).onclick=()=>{i++;show()}}},onBad:()=>badMsg(el)});
+  }
+  show();
+}
+/* --- Домашнє завдання --- */
+function pHW(el){
+  el.innerHTML=`<div class="pg col"><div class="h2">Домашнє завдання</div>
+  <div class="lead" style="max-width:56rem"><b>1.</b> Опрацювати §8, відповісти на запитання після параграфа.<br>
+  <b>2.</b> Вивчити таблицю градусних і радіанних мір кутів, які трапляються найчастіше.<br>
+  <b>3.</b> Розв’язати №8.1 (1, 3, 5); №8.2 (2, 4, 6); №8.5; №8.9 (1–6); №8.13.<br>
+  <b>4*.</b> Для допитливих: №8.18 — доведіть, що площа сектора <i class="m">S</i> = ${fr(A+RR+'<sup>2</sup>','2')}.</div></div>`;
+}
+/* --- Світлофор --- */
+let TL={g:0,y:0,r:0},tlSel=null;
+function pTraffic(el){
+  const C={g:['#2f9e44','Все зрозуміло'],y:['#f2c230','Є запитання'],r:['#d64545','Потрібна допомога']};
+  const MSG={g:'Клас готовий: радіанна міра зрозуміла.',y:'Є запитання: ще раз переводимо градуси в радіани.',r:'Потрібна допомога: повертаємось до означення радіана.'};
+  function draw(){
+    const w=['g','y','r'].reduce((a,k)=>TL[k]>TL[a]?k:a,'g'),any=TL.g+TL.y+TL.r>0;
+    el.innerHTML=`<div class="pg col"><div class="h2">Як ви засвоїли тему?</div>
+    <div class="tl">${['g','y','r'].map(k=>`<div class="c"><button class="dot ${tlSel===k?'sel':''}" data-k="${k}" style="background:${C[k][0]}" aria-label="${C[k][1]}"></button><div class="note">${C[k][1]}</div><div class="cnt">${TL[k]}</div></div>`).join('')}</div>
+    <div class="row"><button class="smallbtn solid" id="ok" style="--qc:#2e7d5b">ОК</button><button class="smallbtn" id="rs">Скинути</button></div>
+    <div class="row" style="align-items:center"><div class="lamp" style="${any?`background:${C[w][0]};border-color:${C[w][0]}`:''}"></div><div class="lead">${any?MSG[w]:''}</div></div>
+    <div class="row"><button class="nb" id="fin">Завершити урок</button></div></div>`;
+    el.querySelectorAll('.dot').forEach(b=>b.onclick=()=>{tlSel=b.dataset.k;draw()});
+    $('#ok',el).onclick=()=>{if(tlSel){TL[tlSel]++;tlSel=null;draw()}};
+    $('#rs',el).onclick=()=>{TL={g:0,y:0,r:0};tlSel=null;draw()};
+    $('#fin',el).onclick=finish;
+  }
+  draw();
+}
+function finish(){
+  const o=document.createElement('div');o.className='ov modal';
+  o.innerHTML=`<div class="box" style="text-align:center"><h3 style="font-size:1.8rem">Урок завершено!</h3><p style="font-size:1.3rem">Правильних відповідей з першої спроби: <b>${SCORE.ok}</b> із <b>${SCORE.tot}</b></p><button class="nb" id="re">↻ Почати спочатку</button></div>`;
+  document.body.appendChild(o);fireworks();
+  $('#re',o).onclick=()=>{o.remove();SCORE.ok=0;SCORE.tot=0;TL={g:0,y:0,r:0};go(0,0)};
+}
+function fireworks(){
+  const cv=$('#fw'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+  let P=[];const cols=['#2f9e44','#f2c230','#1971c2','#d9480f','#7048e8','#d6336c'];
+  function burst(){const cx=Math.random()*cv.width,cy=Math.random()*cv.height*.6+40,c=pick(cols);
+    for(let i=0;i<60;i++){const a=Math.random()*6.28,s=Math.random()*5+1;P.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:60,c})}}
+  let n=0;(function loop(){
+    x.clearRect(0,0,cv.width,cv.height);
+    if(n<5&&P.length<200&&Math.random()<.08||n===0){burst();}
+    P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.l--;x.globalAlpha=Math.max(p.l/60,0);x.fillStyle=p.c;x.fillRect(p.x,p.y,3,3)});
+    P=P.filter(p=>p.l>0);n++;
+    if(n<260)requestAnimationFrame(loop);else x.clearRect(0,0,cv.width,cv.height);
+  })();
+  setTimeout(burst,500);setTimeout(burst,1000);setTimeout(burst,1600);
+}
+
+/* ================= етапи ================= */
+const STAGES=[
+ {t:'Актуалізація знань',d:3,pages:[pRecall,pRecallQ]},
+ {t:'Мотивація',d:2,pages:[pWhy]},
+ {t:'Радіан',d:5,pages:[pDef,pRadian,pArcs,pGeneral]},
+ {t:'Градуси і радіани',d:5,pages:[pLink,pConvEx]},
+ {t:'Таблиця кутів',d:1,pages:[pTable]},
+ {t:'Практика: переведення',d:3,pages:[pConv]},
+ {t:'Довжина дуги',d:4,pages:[pArcF,pArcEx,pArcPr]},
+ {t:'Кут повороту',d:6,pages:[pUnit,pRotate,pPoints,p86]},
+ {t:'Безліч кутів повороту',d:3,pages:[pMany,pSame,p814]},
+ {t:'Чверті',d:5,pages:[p88a,p88b,pQuarter]},
+ {t:'Площа сектора',d:2,pages:[p818]},
+ {t:'Правда чи ні?',d:1,pages:[pErr]},
+ {t:'Підсумок',d:2,pages:[pSum,pFinish]},
+ {t:'Світлофор',d:1,pages:[pTraffic]},
+ {t:'Домашнє завдання',d:2,pages:[pHW]}
+];
+const TOTAL=STAGES.reduce((a,s)=>a+s.d,0);
+const fmt=m=>String(m).replace('.',',')+' хв';
+let S=0,P=0,tStart=Date.now();
+function go(s,p){S=s;P=p;render();}
+function render(){
+  const st=STAGES[S];$('#stTitle').textContent=st.t;
+  const card=$('#card');card.innerHTML='';const holder=document.createElement('div');holder.style.height='100%';card.appendChild(holder);
+  st.pages[P](holder);card.scrollTop=0;
+  $('#pgl').textContent=st.pages.length>1?`Сторінка ${P+1} з ${st.pages.length}`:'';
+  $('#prev').disabled=(S===0&&P===0);
+  $('#next').disabled=(S===STAGES.length-1&&P===st.pages.length-1);
+}
+function nxt(){const st=STAGES[S];if(P<st.pages.length-1){P++;render()}else if(S<STAGES.length-1){S++;P=0;tStart=Date.now();render()}}
+function prv(){if(P>0){P--;render()}else if(S>0){S--;P=STAGES[S].pages.length-1;tStart=Date.now();render()}}
+$('#next').onclick=nxt;$('#prev').onclick=prv;
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')nxt();if(e.key==='ArrowLeft')prv()});
+/* таймер */
+setInterval(()=>{
+  const d=STAGES[S].d*60,el=(Date.now()-tStart)/1000,left=Math.max(d-el,0);
+  $('#stick i').style.height=(left/d*100)+'%';$('#stick').classList.toggle('low',left/d<.2);
+  const m=Math.floor(left/60),s=Math.floor(left%60);
+  $('#stick').title=`Лишилось ${m}:${String(s).padStart(2,'0')} з ${fmt(STAGES[S].d)} · урок ${TOTAL} хв`;
+},500);
+$('#stick').onclick=()=>{tStart=Date.now()};
+/* методична картка */
+$('#gem').onclick=()=>{
+  const o=document.createElement('div');o.className='ov modal';
+  o.innerHTML=`<div class="box"><h3>Мета уроку</h3><p>Ознайомити учнів з радіанною мірою кута; навчити переводити градусну міру в радіанну і навпаки, обчислювати довжину дуги за формулою <i>l</i> = αR; сформувати поняття кута повороту на одиничному колі (§8 підручника).</p>
+  <h3>Ключові компетентності</h3><p>Математична компетентність; уміння вчитися впродовж життя; критичне мислення (перевірка відповідей, пошук помилок).</p>
+  <h3>Етапи уроку · ${TOTAL} хв</h3><div class="stl">${STAGES.map((s,i)=>`<button data-i="${i}" class="${i===S?'cur':''}"><span>${s.t}</span><span>${fmt(s.d)}</span></button>`).join('')}</div>
+  <p style="text-align:right;margin-top:.8rem"><button class="smallbtn" id="cl">Закрити</button></p></div>`;
+  document.body.appendChild(o);
+  o.onclick=e=>{if(e.target===o||e.target.id==='cl')o.remove()};
+  o.querySelectorAll('.stl button').forEach(b=>b.onclick=()=>{o.remove();tStart=Date.now();go(+b.dataset.i,0)});
+};
+/* старт */
+(function(){
+  const o=document.createElement('div');o.className='ov';o.id='start';
+  o.innerHTML=`<div style="font-size:1.4rem;font-weight:800;color:var(--mut)">Урок 1 · §8</div><div class="big" style="font-size:3.2rem">Тема: радіанна міра кутів<small style="font-size:1.6rem;color:var(--acc);font-style:normal">10 клас</small></div><button class="startbtn" id="go">Почати ▶</button>
+  <button id="gem2" style="position:absolute;right:1.2rem;bottom:1.2rem;border:0;background:transparent;width:46px;height:46px">${$('#gem').innerHTML}</button><div style="position:absolute;bottom:4px;font-size:10px;color:#8a9a90;letter-spacing:.05em">Автор розробки Ковтун Тетяна</div>`;
+  document.body.appendChild(o);
+  $('#go',o).onclick=()=>{o.remove();tStart=Date.now()};
+  $('#gem2',o).onclick=()=>$('#gem').click();
+})();
+render();
+</script>
+<!-- ===================== ПАНЕЛЬКА-ОЛІВЕЦЬ v2 (початок) ===================== -->
+<style>
+#pm-ink{position:fixed;left:0;top:0;z-index:2147483200;pointer-events:none;touch-action:none;-webkit-user-select:none;user-select:none}
+#pm-ink.on{pointer-events:auto;cursor:crosshair}
+#pm-paper{position:absolute;left:0;top:0;width:0;height:0;overflow:visible;z-index:2147483100}
+.pm-sheet{position:absolute;background:#fff;border:1px solid #c9c9c9;box-shadow:0 2px 10px rgba(0,0,0,.2);box-sizing:border-box}
+.pm-sheet.grid{background-image:linear-gradient(#cfe0f3 1px,transparent 1px),linear-gradient(90deg,#cfe0f3 1px,transparent 1px);background-size:24px 24px}
+.pm-sheet.pm-prev{border:2px dashed #f08a00;background-color:rgba(255,255,255,.85)}
+html.pm-dock-r{padding-right:var(--pm-w,26px)!important;box-sizing:border-box!important}
+html.pm-dock-l{padding-left:var(--pm-w,26px)!important;box-sizing:border-box!important}
+#pm-panel,#pm-fab{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation;box-sizing:border-box}
+#pm-panel *{box-sizing:border-box}
+#pm-panel[hidden],#pm-fab[hidden]{display:none!important}
+#pm-panel{position:fixed;right:4px;top:50%;transform:translateY(-50%);z-index:2147483600;width:42px;max-height:calc(100vh - 10px);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
+  display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;
+  background:#e3e7ee;border:1px solid #aeb7c4;border-radius:14px;box-shadow:0 2px 12px rgba(40,50,70,.22)}
+#pm-panel::-webkit-scrollbar{display:none}
+#pm-panel.pm-left{right:auto;left:4px}
+.pm-b{flex:none;width:32px;height:32px;padding:0;border:0;border-radius:9px;background:transparent;color:#465162;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pm-b svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.pm-b:hover{background:#d3d9e3}
+.pm-b:active{transform:scale(.93)}
+.pm-b.on{background:#c5cedb;color:#26303f;box-shadow:inset 0 0 0 1px #8f9db2}
+#pm-panel.pm-left [data-a="hide"] svg{transform:scaleX(-1)}
+.pm-sep{flex:none;width:18px;height:1px;margin:3px 0;background:#bcc4d0}
+.pm-colors{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:3px 0}
+.pm-c{width:15px;height:15px;padding:0;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #9aa4b3;cursor:pointer}
+.pm-c.on{box-shadow:0 0 0 2px #3b4452}
+#pm-fab{position:fixed;right:0;top:50%;margin-top:-26px;z-index:2147483600;width:20px;height:52px;padding:0;
+  display:flex;align-items:center;justify-content:center;color:#465162;cursor:pointer;
+  background:#e3e7ee;border:1px solid #aeb7c4;border-right:0;border-radius:12px 0 0 12px;box-shadow:0 2px 8px rgba(40,50,70,.2)}
+#pm-fab.pm-left{right:auto;left:0;border:1px solid #aeb7c4;border-left:0;border-radius:0 12px 12px 0}
+#pm-fab svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+@media (max-height:600px){
+  #pm-panel{width:78px;flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:center;gap:2px 2px}
+  .pm-sep{display:none}
+  .pm-colors{width:100%;grid-template-columns:repeat(4,auto);justify-content:center;gap:4px;padding:4px 0}
+  .pm-c{width:14px;height:14px}
+}
+</style>
+
+<canvas id="pm-ink"></canvas>
+<div id="pm-paper"></div>
+
+<button id="pm-fab" type="button" title="Відкрити панельку для письма"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"/><path d="M14 7l3 3"/></svg></button>
+
+<div id="pm-panel" hidden>
+  <button type="button" class="pm-b" data-a="cursor" title="Керувати уроком (не писати)"><svg viewBox="0 0 24 24"><path d="M5.5 3.5l6.2 16 2.4-6.6 6.6-2.4z"/></svg></button>
+  <button type="button" class="pm-b" data-a="pen" title="Писати"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"/><path d="M14 7l3 3"/></svg></button>
+  <button type="button" class="pm-b" data-a="eraser" title="Гумка"><svg viewBox="0 0 24 24"><path d="M15.6 4.6l3.8 3.8a1.8 1.8 0 010 2.5L11.2 19H7.6l-3-3a1.8 1.8 0 010-2.5l8.5-8.9a1.8 1.8 0 012.5 0z"/><path d="M8.8 10.8l5.4 5.4"/><path d="M11.5 19H20"/></svg></button>
+  <div class="pm-sep"></div>
+  <div class="pm-colors">
+    <button type="button" class="pm-c" data-a="color" data-c="#e53935" style="background:#e53935" title="Червоний"></button>
+    <button type="button" class="pm-c" data-a="color" data-c="#1e5fd6" style="background:#1e5fd6" title="Синій"></button>
+    <button type="button" class="pm-c" data-a="color" data-c="#222222" style="background:#222" title="Чорний"></button>
+    <button type="button" class="pm-c" data-a="color" data-c="#1f9d55" style="background:#1f9d55" title="Зелений"></button>
+  </div>
+  <button type="button" class="pm-b" data-a="width" title="Тонка / товста лінія"><svg viewBox="0 0 24 24"><path d="M4 8h16" style="stroke-width:1.1"/><path d="M4 15.5h16" style="stroke-width:3.4"/></svg></button>
+  <button type="button" class="pm-b" data-a="smart" title="Рівні фігури: трикутник, коло, пряма"><svg viewBox="0 0 24 24"><path d="M3.5 19.5l6-12 6 12z"/><circle cx="17" cy="8" r="3.4"/></svg></button>
+  <div class="pm-sep"></div>
+  <button type="button" class="pm-b" data-a="paper" title="Виділити прямокутник білим"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="13" rx="2" stroke-dasharray="3 2.6"/></svg></button>
+  <button type="button" class="pm-b" data-a="board" title="Закрити весь екран білим"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2" style="fill:currentColor;fill-opacity:.14"/></svg></button>
+  <button type="button" class="pm-b" data-a="grid" title="Клітинка: відкриває білу дошку в клітинку, а якщо біле поле вже є, вмикає й вимикає клітинку на ньому"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></svg></button>
+  <button type="button" class="pm-b" data-a="rmpaper" title="Прибрати біле, залишити написане"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="13" rx="2"/><path d="M4.5 19L19.5 5"/></svg></button>
+  <div class="pm-sep"></div>
+  <button type="button" class="pm-b" data-a="undo" title="Скасувати останнє"><svg viewBox="0 0 24 24"><path d="M9 8h6a5 5 0 010 10H8"/><path d="M12 4.5L8.5 8 12 11.5"/></svg></button>
+  <button type="button" class="pm-b" data-a="clear" title="Стерти все написане і біле"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7"/><path d="M10.5 11v5.5M13.5 11v5.5"/></svg></button>
+  <div class="pm-sep"></div>
+  <button type="button" class="pm-b" data-a="side" title="Перемістити на інший бік"><svg viewBox="0 0 24 24"><path d="M5 8h14M15.2 4.6L19 8l-3.8 3.4"/><path d="M19 16H5M8.8 12.6L5 16l3.8 3.4"/></svg></button>
+  <button type="button" class="pm-b" data-a="hide" title="Сховати панельку"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+
+<script>
+(function(){
+  if (window.__pmLoaded) return; window.__pmLoaded = true;
+
+  var ink = document.getElementById('pm-ink'), ctx = ink.getContext('2d');
+  var panel = document.getElementById('pm-panel'), fab = document.getElementById('pm-fab');
+  var layer = document.getElementById('pm-paper');
+  document.documentElement.appendChild(layer);
+
+  var st = { tool: null, color: '#e53935', thick: false, smart: true, grid: false };
+  var strokes = [], sheets = [], hist = [], cur = null, penSeen = false, dpr = 1, sheetSeq = 0;
+
+  function sx(){ return window.pageXOffset || 0; }
+  function sy(){ return window.pageYOffset || 0; }
+  function size(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = window.innerWidth, h = window.innerHeight;
+    ink.style.width = w + 'px'; ink.style.height = h + 'px';
+    ink.width = Math.round(w * dpr); ink.height = Math.round(h * dpr);
+    redraw();
+  }
+  function setup(){ ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function drawStroke(s){
+    var p = s.p, ox = -sx(), oy = -sy(), i;
+    ctx.save();
+    ctx.globalCompositeOperation = s.e ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = s.e ? '#000' : s.c; ctx.fillStyle = s.e ? '#000' : s.c;
+    ctx.lineWidth = s.w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (p.length === 1){
+      ctx.beginPath(); ctx.arc(p[0][0] + ox, p[0][1] + oy, s.w / 2, 0, 7); ctx.fill();
+    } else {
+      ctx.beginPath(); ctx.moveTo(p[0][0] + ox, p[0][1] + oy);
+      if (s.raw === false || p.length < 3){
+        for (i = 1; i < p.length; i++) ctx.lineTo(p[i][0] + ox, p[i][1] + oy);
+      } else {
+        for (i = 1; i < p.length - 1; i++){
+          var mx = (p[i][0] + p[i+1][0]) / 2 + ox, my = (p[i][1] + p[i+1][1]) / 2 + oy;
+          ctx.quadraticCurveTo(p[i][0] + ox, p[i][1] + oy, mx, my);
+        }
+        ctx.lineTo(p[p.length-1][0] + ox, p[p.length-1][1] + oy);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function clipUnderSheets(s){
+    var W = ink.width / dpr, H = ink.height / dpr;
+    for (var k = 0; k < sheets.length; k++){
+      var sh = sheets[k];
+      if (!sh._r || sh._seq <= s.seq) continue;
+      ctx.beginPath(); ctx.rect(0, 0, W, H);
+      ctx.rect(sh._r.x - sx(), sh._r.y - sy(), sh._r.w, sh._r.h);
+      ctx.clip('evenodd');
+    }
+  }
+  function redraw(){
+    setup(); ctx.clearRect(0, 0, ink.width / dpr, ink.height / dpr);
+    for (var i = 0; i < strokes.length; i++){
+      ctx.save(); clipUnderSheets(strokes[i]); drawStroke(strokes[i]); ctx.restore();
+    }
+  }
+  function seg(s, a, b){
+    ctx.save();
+    ctx.globalCompositeOperation = s.e ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = s.e ? '#000' : s.c; ctx.lineWidth = s.w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(a[0] - sx(), a[1] - sy()); ctx.lineTo(b[0] - sx(), b[1] - sy()); ctx.stroke();
+    ctx.restore();
+  }
+  var raf = 0;
+  window.addEventListener('scroll', function(){ if (!raf) raf = requestAnimationFrame(function(){ raf = 0; redraw(); }); }, { passive: true });
+  window.addEventListener('resize', size);
+
+  function dist(a, b){ return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+  function perp(p, a, b){
+    var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy);
+    if (!l) return dist(p, a);
+    return Math.abs(dx * (a[1] - p[1]) - dy * (a[0] - p[0])) / l;
+  }
+  function rdp(P, eps){
+    if (P.length < 3) return P.slice();
+    var d = 0, idx = 0, A = P[0], B = P[P.length - 1];
+    for (var i = 1; i < P.length - 1; i++){ var dd = perp(P[i], A, B); if (dd > d){ d = dd; idx = i; } }
+    if (d > eps){ var l = rdp(P.slice(0, idx + 1), eps), r = rdp(P.slice(idx), eps); return l.slice(0, -1).concat(r); }
+    return [A, B];
+  }
+  function resample(P, n){
+    var L = 0, i; for (i = 1; i < P.length; i++) L += dist(P[i-1], P[i]);
+    var step = L / (n - 1), out = [[P[0][0], P[0][1]]], acc = 0, prev = P[0];
+    for (i = 1; i < P.length; i++){
+      var cu = P[i], d = dist(prev, cu);
+      while (d > 0 && acc + d >= step){
+        var t = (step - acc) / d, q = [prev[0] + (cu[0] - prev[0]) * t, prev[1] + (cu[1] - prev[1]) * t];
+        out.push(q); prev = q; d = dist(prev, cu); acc = 0;
+      }
+      acc += d; prev = cu;
+    }
+    if (out.length < n) out.push([P[P.length-1][0], P[P.length-1][1]]);
+    return out;
+  }
+  function recognize(P){
+    var n = P.length, i;
+    if (n < 8) return null;
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, L = 0;
+    for (i = 0; i < n; i++){
+      x0 = Math.min(x0, P[i][0]); x1 = Math.max(x1, P[i][0]); y0 = Math.min(y0, P[i][1]); y1 = Math.max(y1, P[i][1]);
+      if (i) L += dist(P[i-1], P[i]);
+    }
+    var w = x1 - x0, h = y1 - y0, diag = Math.hypot(w, h);
+    if (diag < 80) return null;
+    var a = P[0], b = P[n-1], d = dist(a, b);
+
+    var dev = 0; for (i = 1; i < n - 1; i++) dev = Math.max(dev, perp(P[i], a, b));
+    if (d > 80 && d > 0.88 * L && dev < 0.07 * d){
+      var A = [a[0], a[1]], B = [b[0], b[1]];
+      if (Math.abs(B[1] - A[1]) < 0.1 * d){ var m = (A[1] + B[1]) / 2; A[1] = B[1] = m; }
+      else if (Math.abs(B[0] - A[0]) < 0.1 * d){ var m2 = (A[0] + B[0]) / 2; A[0] = B[0] = m2; }
+      return [A, B];
+    }
+    if (d > 0.3 * L || L < diag * 1.6) return null;
+    if (Math.min(w, h) < 0.18 * Math.max(w, h)) return null;
+
+    var R = resample(P, 96), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = w / 2, ry = h / 2, sum = 0, sum2 = 0;
+    for (i = 0; i < R.length; i++){
+      var r = Math.hypot((R[i][0] - cx) / rx, (R[i][1] - cy) / ry); sum += r; sum2 += r * r;
+    }
+    var mean = sum / R.length, sd = Math.sqrt(Math.max(0, sum2 / R.length - mean * mean));
+    if (sd < 0.09 && Math.abs(mean - 1) < 0.1){
+      if (Math.abs(w - h) < 0.18 * Math.max(w, h)){ rx = ry = (w + h) / 4; }
+      var out = [];
+      for (i = 0; i <= 72; i++){ var ang = i / 72 * 2 * Math.PI; out.push([cx + rx * Math.cos(ang), cy + ry * Math.sin(ang)]); }
+      return out;
+    }
+
+    var k = 0, md = -1;
+    for (i = 1; i < R.length; i++){ var dd = dist(R[i], R[0]); if (dd > md){ md = dd; k = i; } }
+    var eps = Math.max(7, 0.05 * diag);
+    var p1 = rdp(R.slice(0, k + 1), eps), p2 = rdp(R.slice(k).concat([R[0]]), eps);
+    var V = p1.concat(p2.slice(1, -1));
+    var changed = true;
+    while (changed && V.length > 3){
+      changed = false;
+      for (i = 0; i < V.length; i++){
+        var pv = V[(i + V.length - 1) % V.length], c = V[i], q = V[(i + 1) % V.length];
+        var a1 = Math.atan2(c[1] - pv[1], c[0] - pv[0]), a2 = Math.atan2(q[1] - c[1], q[0] - c[0]);
+        var t = Math.abs(a2 - a1); if (t > Math.PI) t = 2 * Math.PI - t;
+        if (t < 0.38 || dist(c, pv) < 0.08 * diag){ V.splice(i, 1); changed = true; break; }
+      }
+    }
+    if (V.length < 3 || V.length > 6) return null;
+    var sign = 0;
+    for (i = 0; i < V.length; i++){
+      var o = V[i], p = V[(i + 1) % V.length], z = V[(i + 2) % V.length];
+      var cr = (p[0] - o[0]) * (z[1] - p[1]) - (p[1] - o[1]) * (z[0] - p[0]);
+      if (Math.abs(cr) < 1e-6) continue;
+      if (!sign) sign = cr > 0 ? 1 : -1; else if ((cr > 0 ? 1 : -1) !== sign) return null;
+    }
+    var t5 = Math.tan(5 * Math.PI / 180), j, e;
+    for (i = 0; i < V.length; i++){ j = (i + 1) % V.length; var dx = V[j][0] - V[i][0], dy = V[j][1] - V[i][1];
+      if (Math.abs(dy) < t5 * Math.abs(dx)){ e = (V[i][1] + V[j][1]) / 2; V[i][1] = V[j][1] = e; } }
+    for (i = 0; i < V.length; i++){ j = (i + 1) % V.length; var dx2 = V[j][0] - V[i][0], dy2 = V[j][1] - V[i][1];
+      if (Math.abs(dx2) < t5 * Math.abs(dy2)){ e = (V[i][0] + V[j][0]) / 2; V[i][0] = V[j][0] = e; } }
+    V.push([V[0][0], V[0][1]]);
+    return V;
+  }
+
+  function mkSheet(x, y, w, h, preview){
+    var el = document.createElement('div');
+    el.className = 'pm-sheet' + (st.grid ? ' grid' : '') + (preview ? ' pm-prev' : '');
+    placeSheet(el, x, y, w, h);
+    layer.appendChild(el);
+    return el;
+  }
+  function placeSheet(el, x, y, w, h){
+    el._r = { x: x, y: y, w: w, h: h };
+    el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.width = w + 'px'; el.style.height = h + 'px';
+  }
+  function addSheet(el){ el._seq = ++sheetSeq; sheets.push(el); push({ t: 'p', el: el }); redraw(); }
+
+  function push(a){ hist.push(a); if (hist.length > 150) hist.shift(); }
+  function undo(){
+    var a = hist.pop(); if (!a) return;
+    if (a.t === 's'){ var i = strokes.lastIndexOf(a.s); if (i >= 0) strokes.splice(i, 1); redraw(); }
+    else if (a.t === 'p'){ var j = sheets.indexOf(a.el); if (j >= 0) sheets.splice(j, 1); a.el.remove(); redraw(); }
+    else if (a.t === 'clear'){
+      a.strokes.forEach(function(s){ strokes.push(s); });
+      a.sheets.forEach(function(el){ layer.appendChild(el); sheets.push(el); });
+      redraw();
+    } else if (a.t === 'rm'){
+      a.sheets.forEach(function(el){ layer.appendChild(el); sheets.push(el); });
+      redraw();
+    }
+  }
+  function clearAll(){
+    if (!strokes.length && !sheets.length) return;
+    var s = strokes.splice(0), sh = sheets.splice(0);
+    sh.forEach(function(el){ el.remove(); });
+    push({ t: 'clear', strokes: s, sheets: sh }); redraw();
+  }
+  function removePaper(){
+    if (!sheets.length) return;
+    var sh = sheets.splice(0); sh.forEach(function(el){ el.remove(); });
+    push({ t: 'rm', sheets: sh }); redraw();
+  }
+
+  function lw(eraser){ return eraser ? (st.thick ? 50 : 26) : (st.thick ? 6 : 3); }
+  ink.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  ink.addEventListener('pointerdown', function(e){
+    if (e.pointerType === 'pen') penSeen = true;
+    else if (e.pointerType === 'touch' && penSeen) return;
+    if (cur || e.button > 0 && e.pointerType !== 'pen') return;
+    e.preventDefault();
+    try { ink.setPointerCapture(e.pointerId); } catch (_) {}
+    var t = st.tool;
+    if (e.pointerType === 'pen' && (e.buttons & 32)) t = 'eraser';
+    var pt = [e.clientX + sx(), e.clientY + sy()];
+    if (t === 'paper'){
+      cur = { id: e.pointerId, m: 'paper', x0: pt[0], y0: pt[1], el: mkSheet(pt[0], pt[1], 0, 0, true) };
+    } else {
+      var s = { c: st.color, w: lw(t === 'eraser'), e: t === 'eraser', p: [pt], seq: sheetSeq };
+      cur = { id: e.pointerId, m: 'draw', s: s };
+      setup(); drawStroke(s);
+    }
+  });
+  ink.addEventListener('pointermove', function(e){
+    if (!cur || e.pointerId !== cur.id) return;
+    e.preventDefault();
+    var evs = (e.getCoalescedEvents && e.getCoalescedEvents()) || [];
+    if (!evs.length) evs = [e];
+    for (var i = 0; i < evs.length; i++){
+      var pt = [evs[i].clientX + sx(), evs[i].clientY + sy()];
+      if (cur.m === 'paper'){
+        placeSheet(cur.el, Math.min(cur.x0, pt[0]), Math.min(cur.y0, pt[1]), Math.abs(pt[0] - cur.x0), Math.abs(pt[1] - cur.y0));
+      } else {
+        var last = cur.s.p[cur.s.p.length - 1];
+        if (dist(last, pt) < 1.2) continue;
+        cur.s.p.push(pt); setup(); seg(cur.s, last, pt);
+      }
+    }
+  });
+  function end(e){
+    if (!cur || e.pointerId !== cur.id) return;
+    var c = cur; cur = null;
+    if (c.m === 'paper'){
+      var el = c.el, w = parseFloat(el.style.width) || 0, h = parseFloat(el.style.height) || 0;
+      if (w < 30 || h < 30){ el.remove(); return; }
+      el.classList.remove('pm-prev'); addSheet(el); setTool('pen');
+    } else {
+      var s = c.s;
+      if (!s.e && st.smart){ var r = recognize(s.p); if (r){ s.p = r; s.raw = false; } }
+      strokes.push(s); push({ t: 's', s: s }); redraw();
+    }
+  }
+  ink.addEventListener('pointerup', end);
+  ink.addEventListener('pointercancel', end);
+
+  var root = document.documentElement, dockW = 26;
+  function q(a){ return panel.querySelector('[data-a="' + a + '"]'); }
+  function isLeft(){ return panel.classList.contains('pm-left'); }
+  function dock(){
+    dockW = (panel.hidden ? fab.offsetWidth : panel.offsetWidth + 4) + 4;
+    root.style.setProperty('--pm-w', dockW + 'px');
+    root.classList.toggle('pm-dock-l', isLeft());
+    root.classList.toggle('pm-dock-r', !isLeft());
+  }
+  function ui(){
+    ink.classList.toggle('on', !!st.tool);
+    q('cursor').classList.toggle('on', !st.tool);
+    q('pen').classList.toggle('on', st.tool === 'pen');
+    q('eraser').classList.toggle('on', st.tool === 'eraser');
+    q('paper').classList.toggle('on', st.tool === 'paper');
+    q('width').classList.toggle('on', st.thick);
+    q('smart').classList.toggle('on', st.smart);
+    q('grid').classList.toggle('on', st.grid);
+    var cs = panel.querySelectorAll('.pm-c');
+    for (var i = 0; i < cs.length; i++) cs[i].classList.toggle('on', cs[i].getAttribute('data-c') === st.color);
+  }
+  function setTool(t){ st.tool = t; ui(); }
+  function board(){
+    var el = mkSheet(sx() + (isLeft() ? dockW : 0), sy(), root.clientWidth - dockW, root.clientHeight);
+    addSheet(el); setTool('pen');
+  }
+  panel.addEventListener('click', function(e){
+    var b = e.target.closest('[data-a]'); if (!b) return;
+    var a = b.getAttribute('data-a');
+    if (a === 'cursor') setTool(null);
+    else if (a === 'pen') setTool('pen');
+    else if (a === 'eraser') setTool(st.tool === 'eraser' ? 'pen' : 'eraser');
+    else if (a === 'paper') setTool(st.tool === 'paper' ? 'pen' : 'paper');
+    else if (a === 'color'){ st.color = b.getAttribute('data-c'); st.tool = 'pen'; ui(); }
+    else if (a === 'width'){ st.thick = !st.thick; ui(); }
+    else if (a === 'smart'){ st.smart = !st.smart; ui(); }
+    else if (a === 'grid'){
+      if (!sheets.length){ st.grid = true; board(); }
+      else { st.grid = !st.grid; sheets.forEach(function(el){ el.classList.toggle('grid', st.grid); }); }
+      ui();
+    }
+    else if (a === 'board') board();
+    else if (a === 'rmpaper'){ removePaper(); st.grid = false; ui(); }
+    else if (a === 'undo') undo();
+    else if (a === 'clear'){ clearAll(); st.grid = false; ui(); }
+    else if (a === 'side'){ panel.classList.toggle('pm-left'); fab.classList.toggle('pm-left'); dock(); }
+    else if (a === 'hide'){ panel.hidden = true; fab.hidden = false; setTool(null); dock(); }
+  });
+  fab.addEventListener('click', function(){ fab.hidden = true; panel.hidden = false; setTool('pen'); dock(); });
+  window.addEventListener('resize', dock);
+  document.addEventListener('keydown', function(e){
+    if (!panel.hidden && (e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'я')){ e.preventDefault(); undo(); }
+  });
+
+  window.pencilOverlay = { get strokes(){ return strokes; }, get sheets(){ return sheets; }, recognize: recognize };
+  size(); ui(); dock();
+})();
+</script>
+<!-- ===================== ПАНЕЛЬКА-ОЛІВЕЦЬ v2 (кінець) ===================== -->
+
+</body>
+</html>
