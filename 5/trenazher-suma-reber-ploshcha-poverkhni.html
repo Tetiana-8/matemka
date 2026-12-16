@@ -240,55 +240,35 @@ function gen(){
   let a,b,c,t=0;
   for(;;){a=ri(3,14);b=ri(3,14);c=ri(3,14);const s=a+b+c;if(a!==b&&b!==c&&a!==c&&s>=15&&s<=34)break;if(++t>2000)break;}
   const un=pick(UN),u=un.u,us=un.s,S=4*(a+b+c);
-  const P0=a+b+c,u1=a+b,f1=a*b,f2=a*c,f3=b*c,g12=f1+f2,g13=f1+f3,g23=f2+f3,h=f1+f2+f3,ar=2*h;
+  const u1=a+b,e2=4*u1,e3=S-e2,f1=a*b,f2=b*c,f3=a*c,sumF=f1+f2+f3,ar=2*sumF;
   const roles=shuffle(['L','W','H']),dim={};dim[roles[0]]=a;dim[roles[1]]=b;dim[roles[2]]=c;
   const lines=['Сума довжин усіх ребер прямокутного паралелепіпеда дорівнює '+S+' '+u+'.',
     'Два його виміри — '+C('o1',a+' '+u)+' і '+C('o2',b+' '+u)+'.',
     '<span class="q">Знайдіть третій вимір і площу поверхні паралелепіпеда.</span>'];
-  const cc=C('qa','третій вимір');
-  const products=[[a,b],[a,c],[b,c]];
-  // кроки
   const st=[];
-  st.push({what:'суму трьох вимірів (довжини, ширини й висоти)',unit:u,expr:[S,':',4],res:P0,
-    why:'Ребер у паралелепіпеда 12: по 4 ребра кожного виміру. Тому сума всіх ребер = 4 · (довжина + ширина + висота). Щоб знайти суму трьох вимірів, ділимо на 4.',
-    hh:'У паралелепіпеда 12 ребер: 4 ребра довжини, 4 ребра ширини й 4 ребра висоти. Тож сума всіх ребер = 4 · (сума трьох вимірів). Як знайти суму трьох вимірів?',
-    acc:entries(lit(S),':',lit(4),true).concat(entries(lit(a),'+',lit(b),false))});
   st.push({what:'суму двох відомих вимірів',unit:u,expr:[a,'+',b],res:u1,
-    why:'Знаємо два виміри: '+a+' і '+b+'. Знайдемо їх суму, щоб відняти її від суми трьох вимірів.',
-    hh:'Два виміри відомі з умови: '+C('o1',a)+' і '+C('o2',b)+'. Знайдіть їх суму.',
-    acc:entries(lit(a),'+',lit(b),true).concat(entries(lit(S),':',lit(4),false))});
-  st.push({what:'третій вимір',unit:u,expr:[P0,'−',u1],res:c,
-    why:'Від суми трьох вимірів віднімаємо суму двох відомих: залишається третій вимір.',
-    hh:'Сума всіх трьох вимірів — '+P0+', а двох відомих — '+u1+'. Що залишається на третій вимір?',
-    acc:entries(ref(P0),'−',ref(u1),true)});
-  const prodAll=[];
-  products.forEach(p=>{const xs=p[0]===c?ref(c):lit(p[0]),ys=p[1]===c?ref(c):lit(p[1]);prodAll.push([xs,ys]);});
-  const mkProd=(idx,what,hint)=>{
-    const acc=[];
-    prodAll.forEach((p,i)=>{entries(p[0],'·',p[1],i===idx).forEach(e=>acc.push(e));});
-    return {what:what,unit:us,expr:[products[idx][0],'·',products[idx][1]],res:products[idx][0]*products[idx][1],acc:acc,
-      why:'Грань — прямокутник, а його площа дорівнює добутку двох сторін: '+products[idx][0]+' · '+products[idx][1]+'.',hh:hint};
-  };
-  const gr=(x,y)=>'площу грані зі сторонами '+x+' і '+y;
-  const ghint=(x,y)=>'У паралелепіпеда 6 граней, а протилежні грані рівні, тому різних граней три. Кожна грань — прямокутник, площа дорівнює добутку двох сторін. Знайдіть площу грані зі сторонами '+x+' і '+y+'.';
-  st.push(mkProd(0,gr(a,b),ghint(a,b)));
-  st.push(mkProd(1,gr(a,c),ghint(a,c)));
-  st.push(mkProd(2,gr(b,c),ghint(b,c)));
-  st[3].unit=st[4].unit=st[5].unit=us;
-  const pairs=[[f1,f2,g12],[f1,f3,g13],[f2,f3,g23]];
-  let a6=[];pairs.forEach((p,i)=>{entries(ref(p[0]),'+',ref(p[1]),true).forEach(e=>a6.push(e));});
-  st.push({what:'суму площ двох граней',unit:us,expr:[f1,'+',f2],res:g12,acc:a6,
-    why:'Щоб знайти суму площ трьох різних граней, додаємо їх по черзі: спершу дві.',
-    hh:'Додайте площі двох знайдених граней, наприклад '+f1+' і '+f2+'.'});
-  let a7=[];[[g12,f3],[g13,f2],[g23,f1]].forEach(p=>{entries(ref(p[0]),'+',ref(p[1]),true).forEach(e=>a7.push(e));});
-  st.push({what:'суму площ трьох різних граней',unit:us,expr:[g12,'+',f3],res:h,acc:a7,
-    why:'До суми площ двох граней додаємо площу третьої.',
-    hh:'Додайте до суми двох граней площу третьої грані, яку ще не використали.'});
-  st.push({what:'площу поверхні паралелепіпеда',unit:us,expr:[h,'·',2],res:ar,acc:entries(ref(h),'·',lit(2),true),
-    why:'Протилежні грані рівні, тому кожна з трьох граней є двічі. Площа поверхні = 2 · (сума площ трьох різних граней).',
-    hh:'Кожна з трьох знайдених граней у паралелепіпеда є двічі (протилежні грані рівні). Як з цього знайти площу всієї поверхні?'});
-  st.forEach(s=>{s.text=s.expr[0]+' '+s.expr[1]+' '+s.expr[2];});
-  return {a:a,b:b,c:c,S:S,u:u,us:us,dim:dim,lines:lines,steps:st,P0:P0,u1:u1,h:h,area:ar,
+    why:'Спершу додаємо два виміри, які знаємо: '+a+' і '+b+'.',
+    hh:'Два виміри відомі з умови: '+C('o1',a)+' і '+C('o2',b)+'. Додайте їх.',
+    acc:entries(lit(a),'+',lit(b),true)});
+  st.push({what:'довжину ребер цих двох вимірів',unit:u,expr:[u1,'·',4],res:e2,
+    why:'У паралелепіпеда по 4 ребра кожного виміру, тому ребра двох відомих вимірів мають довжину 4 · (довжина + ширина).',
+    hh:'Кожного виміру в паралелепіпеда по 4 ребра. Тож ребра двох відомих вимірів мають загальну довжину 4 · '+u1+'. Помножте.',
+    acc:entries(ref(u1),'·',lit(4),true)});
+  st.push({what:'довжину ребер третього виміру',unit:u,expr:[S,'−',e2],res:e3,
+    why:'Від суми довжин усіх ребер віднімаємо довжину ребер двох відомих вимірів: залишаються ребра третього виміру.',
+    hh:'Сума всіх ребер — '+S+' '+u+', а ребра двох відомих вимірів мають довжину '+e2+' '+u+'. Що залишилось?',
+    acc:entries(lit(S),'−',ref(e2),true)});
+  st.push({what:'третій вимір',unit:u,expr:[e3,':',4],res:c,
+    why:'Ребер третього виміру 4, і всі вони однакові. Ділимо їхню довжину на 4.',
+    hh:'Ребра третього виміру — 4 однакові ребра, їхня загальна довжина '+e3+' '+u+'. Як знайти довжину одного ребра?',
+    acc:entries(ref(e3),':',lit(4),true)});
+  st.push({what:'площу поверхні за формулою',unit:us,formula:true,expr:null,res:ar,
+    text:'2 · ('+a+' · '+b+' + '+b+' · '+c+' + '+a+' · '+c+')',
+    why:'Площа поверхні S = 2 · (a · b + b · c + a · c): три різні грані, а протилежні грані рівні, тому суму множимо на 2. Тут a = '+a+', b = '+b+', c = '+c+'.',
+    hh:'Скористайтеся формулою S = 2 · (a · b + b · c + a · c), де a = '+a+', b = '+b+', c = '+c+'. Спершу порахуйте суму в дужках, потім помножте на 2.',
+    acc:[]});
+  st.forEach(s=>{if(!s.formula)s.text=s.expr[0]+' '+s.expr[1]+' '+s.expr[2];});
+  return {a:a,b:b,c:c,S:S,u:u,us:us,dim:dim,lines:lines,steps:st,u1:u1,area:ar,
     plain:lines.map(strip).join(' '),key:S+'|'+a+'|'+b+'|'+u,
     answer:'третій вимір — '+c+' '+u+', площа поверхні — '+ar+' '+us+'.'};
 }
@@ -301,7 +281,7 @@ function matchRow(p,row,mode,cur,K,used,done){
   if(a===null||b===null||!o||r===null)return {act:false,res:false,code:'empty'};
   const key=exprKey(o,a,b);
   if(used.indexOf(key)>=0)return {act:false,res:false,code:'dup'};
-  const cand=mode==='guided'?[cur]:p.steps.map((s,i)=>i).filter(i=>done.indexOf(i)<0);
+  const cand=mode==='guided'?[Math.min(cur,NSTEPS-2)]:p.steps.map((s,i)=>i).filter(i=>done.indexOf(i)<0&&!p.steps[i].formula);
   const okOp=x=>!x.r||K.indexOf(x.v)>=0;
   for(const j of cand){
     for(const e of p.steps[j].acc){
@@ -384,7 +364,7 @@ const nf=n=>String(n).replace('.',',');
 function fmtTime(sec){sec=Math.max(0,Math.round(sec||0));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}
 const PRAISE=['Молодець! Правильно!','Чудово, так і далі!','Відмінно, правильно!','Супер, ви на правильному шляху!','Правильно, молодець!'];
 const OPS=['+','−','·',':'];
-const NSTEPS=9;
+const NSTEPS=5;
 
 /* ---------- стан ---------- */
 let V={view:'home',name:{sur:'',nam:''}};
@@ -467,21 +447,21 @@ function render(){
   updKbd();
 }
 function homeHTML(){
-  return '<div class="kinds"><div class="kind"><b>Сума довжин усіх ребер</b>У паралелепіпеда 12 ребер: 4 · (довжина + ширина + висота)</div><div class="kind"><b>Площа поверхні</b>2 · (площа трьох різних граней)</div></div>'+
+  return '<div class="kinds"><div class="kind"><b>Сума довжин усіх ребер</b>По 4 ребра кожного виміру: 12 ребер</div><div class="kind"><b>Площа поверхні</b>S = 2 · (a · b + b · c + a · c)</div></div>'+
   '<div class="menu">'+
-  '<button class="mi" data-act="goexpl"><div class="t">📖 Як розв’язувати</div><div class="d">Приклад задачі, розібраний по діях: від суми ребер до площі поверхні.</div></button>'+
+  '<button class="mi" data-act="goexpl"><div class="t">📖 Як розв’язувати</div><div class="d">Приклад задачі, розібраний по діях: п’ять кроків від суми ребер до площі поверхні.</div></button>'+
   '<button class="mi" data-act="gotrain"><div class="t">🏋️ Тренажер</div><div class="d">Розв’язуйте самі, дію за дією. Є рівень з підказками-кроками, а потім «Самостійно». Кнопка <b>«💡 Підказка»</b> завжди поруч.</div></button>'+
   '<button class="mi" data-act="gotest"><div class="t">📝 Перевірка</div><div class="d">4 задачі без підказок, відповіді вписуєте числами, оцінка зі 100 балів.</div></button>'+
   '</div>';
 }
-function memoHTML(){return '<div class="memo"><span>12 ребер: 4 · (довжина + ширина + висота) = сума всіх ребер</span><span>Різних граней три, протилежні грані рівні</span><span>Площа поверхні = 2 · (площа трьох різних граней)</span></div>';}
+function memoHTML(){return '<div class="memo"><span>У паралелепіпеда по 4 ребра кожного виміру</span><span>Площа поверхні S = 2 · (a · b + b · c + a · c)</span></div>';}
 
 /* --- розбір --- */
 function explHTML(){
   if(!XP.p)XP.p=exampleTask();
   const p=XP.p,q=XP.q,max=NSTEPS+1;
   let h='<div class="card"><div class="stat"><span class="pill">Приклад</span><span class="sp"></span><button class="btn light sm" data-act="xnew">Інший приклад ↻</button></div>'+
-    '<div class="cond">'+p.lines.map(l=>'<div>'+l+'</div>').join('')+'</div><div class="helper">'+picHTML(p,q>=3)+'</div>';
+    '<div class="cond">'+p.lines.map(l=>'<div>'+l+'</div>').join('')+'</div><div class="helper">'+picHTML(p,q>=4)+'</div>';
   for(let j=0;j<Math.min(q,NSTEPS);j++){
     const st=p.steps[j];
     h+='<div class="sol"><div class="calc-line">'+lineHTML(st,j,true)+'</div><div class="why">'+st.why+'</div></div>';
@@ -499,22 +479,29 @@ function newTask(){
   let p,g=0;do{p=gen();}while(p.key===P.last&&g++<50);
   P.last=p.key;P.p=p;P.cur=0;P.phase='calc';P.ans={};P.act='r0a';P.msg='';P.mk=null;P.hint=false;P.lines=[];P.K=[];P.used=[];P.done=[];P.err=false;
 }
-function nextStepIdx(){return P.mode==='guided'?P.cur:(function(){for(let i=0;i<NSTEPS;i++)if(P.done.indexOf(i)<0)return i;return NSTEPS-1;})();}
+function nextStepIdx(){return Math.min(P.done.length,NSTEPS-1);}
+function isFormulaStep(){return nextStepIdx()===NSTEPS-1;}
 function trainHTML(){
   const p=P.p,guided=P.mode==='guided',n=P.done.length;
   let h='<div class="types"><span class="legend">Рівень:</span><button class="chip'+(guided?' on':'')+'" data-act="tmode" data-k="guided">з кроками</button><button class="chip'+(!guided?' on':'')+'" data-act="tmode" data-k="free">самостійно</button></div>';
   h+='<div class="card"><div class="stat"><span class="pill">Розв’язано: '+P.solved+'</span><span class="pill">без помилок: '+P.clean+'</span><span class="sp"></span>'+
     (P.phase!=='done'?'<button class="btn light sm" data-act="hint">💡 Підказка</button>':'')+'</div>';
   h+='<div class="cond">'+p.lines.map(l=>'<div>'+l+'</div>').join('')+'</div>';
-  h+='<div class="helper">'+picHTML(p,P.done.indexOf(2)>=0)+'</div>';
+  h+='<div class="helper">'+picHTML(p,P.done.indexOf(3)>=0)+'</div>';
   h+='<div class="row-btn" style="margin-top:.2rem"><button class="btn light sm" data-act="memo">'+(P.memo?'Сховати пам’ятку':'📋 Пам’ятка')+'</button></div>'+(P.memo?memoHTML():'');
   P.lines.forEach((l,j)=>{h+='<div class="dl">'+lineHTML(l.st,j,true)+'</div>';});
   if(P.phase==='calc'){
     const st=p.steps[nextStepIdx()];
-    h+='<div class="cq">Крок '+(n+1)+' із '+NSTEPS+(guided?': знаходимо '+st.what:': що ви знаходите?')+'</div>'+rowHTML('r0','',guided?st.unit:'',P.ans,'live',P.mk)+opsBar('r0');
-    if(!guided)h+='<div class="why" style="margin:.2rem 0">Одиниця виміру не потрібна, лише числа.</div>';
+    h+='<div class="cq">Крок '+(n+1)+' із '+NSTEPS+(guided?': знаходимо '+st.what:': що ви знаходите?')+'</div>';
+    if(st.formula){
+      h+='<div class="memo" style="margin-bottom:.4rem"><span>S = 2 · (a · b + b · c + a · c)</span><span>a = '+p.a+', b = '+p.b+', c = '+p.c+'</span></div>'+
+        '<div class="arow"><span class="lab">S =</span><input class="fld res'+(P.mk&&P.mk.r0r===false?' bad':'')+'" id="f_r0r" data-f="r0r" value="'+esc(P.ans.r0r||'')+'" maxlength="4" autocomplete="off" autocapitalize="off" spellcheck="false"'+(COARSE?' inputmode="none" readonly':' inputmode="numeric"')+' aria-label="площа поверхні"><span class="unit">'+st.unit+'</span></div>';
+    }else{
+      h+=rowHTML('r0','',guided?st.unit:'',P.ans,'live',P.mk)+opsBar('r0');
+      if(!guided)h+='<div class="why" style="margin:.2rem 0">Одиниця виміру не потрібна, лише числа.</div>';
+    }
   }
-  if(P.hint&&P.phase!=='done'){const st=p.steps[nextStepIdx()];h+='<div class="hintbox"><b>💡 Підказка.</b> '+(guided?st.hh:'Подумайте, що можна знайти зараз. '+(n===0?'Згадайте: в усіх ребрах паралелепіпеда по 4 ребра кожного виміру.':st.hh))+'</div>';}
+  if(P.hint&&P.phase!=='done'){const st=p.steps[nextStepIdx()];h+='<div class="hintbox"><b>💡 Підказка.</b> '+(guided?st.hh:'Подумайте, що можна знайти зараз. '+st.hh)+'</div>';}
   if(P.msg)h+=P.msg;
   if(P.phase==='done')h+='<div class="fin"><div class="answer">Відповідь: '+p.answer+'</div></div>';
   h+='<div class="row-btn">';
@@ -615,11 +602,11 @@ function testCheck(fin){
 
 /* ---------- введення ---------- */
 function liveFields(){
-  if(V.view==='train'&&P.phase==='calc')return ['r0a','r0b','r0r'];
+  if(V.view==='train'&&P.phase==='calc')return isFormulaStep()?['r0r']:['r0a','r0b','r0r'];
   if(V.view==='test'&&T.view==='task'&&!T.done[T.i])return ['d','s'];
   return null;
 }
-function liveRow(){return V.view==='train'&&P.phase==='calc';}
+function liveRow(){return V.view==='train'&&P.phase==='calc'&&!isFormulaStep();}
 function curAns(){return V.view==='train'?P.ans:(T.ans[T.i]||{});}
 function curAct(){return V.view==='train'?P.act:T.act;}
 function curRid(){return 'r0';}
@@ -709,6 +696,19 @@ function act(a,b){
       const o=aa.r0o||'';S.querySelectorAll('.ob').forEach(x=>x.classList.toggle('sel',x.dataset.o===o));break;}
     case 'op':setOp(d.o);break;
     case 'pcheck':{if(P.phase!=='calc')break;
+      if(isFormulaStep()){
+        const v=parseNum(P.ans.r0r);
+        if(v===null){P.msg='<div class="msg part">Впишіть число.</div>';render();firstFocus();break;}
+        const st=P.p.steps[NSTEPS-1];
+        if(v===st.res){
+          P.lines.push({st:st});P.done.push(NSTEPS-1);P.mk=null;P.hint=false;P.ans={};P.act='r0a';
+          P.phase='done';P.solved++;if(!P.err)P.clean++;P.msg='<div class="msg ok">'+pick(PRAISE)+'</div>';
+        }else{
+          P.err=true;P.mk={r0r:false};
+          P.msg='<div class="msg part">Не збігається. Підставте числа у формулу: спершу порахуйте суму добутків у дужках, потім помножте на 2.</div>';
+        }
+        render();firstFocus();break;
+      }
       const row={a:P.ans.r0a,o:P.ans.r0o,b:P.ans.r0b,r:P.ans.r0r};
       const filled=['r0a','r0o','r0b','r0r'].every(k=>String(P.ans[k]||'').trim()!=='');
       if(!filled){P.msg='<div class="msg part">'+MSG.empty+'</div>';render();firstFocus();break;}
@@ -718,8 +718,7 @@ function act(a,b){
         P.lines.push({st:st});P.done.push(c.j);P.K.push(st.res);P.used.push(c.key);
         P.mk=null;P.hint=false;P.ans={};P.act='r0a';
         if(P.mode==='guided')P.cur++;
-        if(P.done.length>=NSTEPS){P.phase='done';P.solved++;if(!P.err)P.clean++;P.msg='<div class="msg ok">'+pick(PRAISE)+'</div>';}
-        else P.msg='<div class="msg ok">Правильно! Що далі?</div>';
+        P.msg='<div class="msg ok">Правильно! Що далі?</div>';
       }else{
         P.err=true;
         P.mk={r0a:c.act,r0b:c.act,r0o:c.act,r0r:c.act&&c.res};
