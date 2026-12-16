@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Відстань між двома точками із заданими координатами: Інтерактивний урок</title>
+    <title>Відстань між двома точками із заданими координатами та координати середини відрізка: Інтерактивний урок</title>
 
     <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
@@ -956,9 +956,10 @@
         const Item9 = ({ nav, setReady, onReset }) => {
             const [tab, setTab] = usePS('i9.tab', 0);
             const [sub, setSub] = usePS('i9.sub', [0, 0]);
-            useEffect(() => { setReady(sub[0] >= 2 && sub[1] >= 2); }, [sub]);
+            useEffect(() => { setReady(sub[0] >= 2 && sub[1] >= 3); }, [sub]);
             const k = sub[tab];
             const adv = () => setSub((s) => s.map((v, i) => (i === tab ? v + 1 : v)));
+            const kmax = tab === 0 ? 2 : 3;
             const c = C9[tab];
             const fit = autoFit(c.pts.map((p) => [p[1], p[2]]), tab === 0 ? 1.4 : 2.2);
             const hl = tab === 0 ? (k === 1 ? ['A', 'B'] : k >= 2 ? ['B', 'C'] : null) : (k >= 1 ? 'MAMB' : null);
@@ -966,7 +967,7 @@
             const left = (
                 <>
                     <div className="grid grid-cols-2 gap-2">
-                        {C9.map((t, i) => <Chip key={i} active={tab === i} done={sub[i] >= 2} onClick={() => setTab(i)}>{t.tab}</Chip>)}
+                        {C9.map((t, i) => <Chip key={i} active={tab === i} done={sub[i] >= (i === 0 ? 2 : 3)} onClick={() => setTab(i)}>{t.tab}</Chip>)}
                     </div>
                     {tab === 0 ? (
                         <>
@@ -985,17 +986,24 @@
                         </>
                     ) : (
                         <>
-                            <Card>
-                                <p>На плані міста дім Олени — <span style={{ color: CL.brand }}><Latex math="M(1;\,1)" /></span>, бібліотека — <span style={{ color: CA }}><Latex math="A(3;\,5)" /></span>, кафе — <span style={{ color: CB }}><Latex math="B(-1;\,2)" /></span>. Що ближче до дому: бібліотека чи кафе?</p>
+                            <Card className="space-y-1">
+                                <p>На плані міста дім Олени — <span style={{ color: CL.brand }}><Latex math="M(1;\,1)" /></span>, бібліотека — <span style={{ color: CA }}><Latex math="A(3;\,5)" /></span>, кафе — <span style={{ color: CB }}><Latex math="B(-1;\,2)" /></span>.</p>
+                                <p>1) Що ближче до дому: бібліотека чи кафе?</p>
+                                <p>2) Олена планує зустрітися з другом Дмитром на півдорозі до бібліотеки. Які координати місця зустрічі?</p>
                             </Card>
                             {k >= 1 && <Card className="space-y-0.5">
                                 <p className="text-center"><Latex math="MA=\sqrt{(3-1)^2+(5-1)^2}=\sqrt{20}" /></p>
                                 <p className="text-center"><Latex math="MB=\sqrt{(-1-1)^2+(2-1)^2}=\sqrt{5}" /></p>
                             </Card>}
-                            {k >= 2 && <Key><p><Latex math="\sqrt{5}<\sqrt{20}" />, тому <b>кафе</b> розташоване ближче до будинку Олени (удвічі ближче: <Latex math="\sqrt{20}=2\sqrt{5}" />).</p></Key>}
+                            {k >= 2 && <Key><p>1) <Latex math="\sqrt{5}<\sqrt{20}" />, тому <b>кафе</b> розташоване ближче до будинку Олени (удвічі ближче: <Latex math="\sqrt{20}=2\sqrt{5}" />).</p></Key>}
+                            {k >= 3 && <Card className="space-y-0.5">
+                                <p>2) Місце зустрічі — середина відрізка <Latex math="MA" />:</p>
+                                <p className="text-center"><Latex math="x_0=\dfrac{1+3}{2}=2,\quad y_0=\dfrac{1+5}{2}=3" /></p>
+                                <p className="text-center text-emerald-700 font-extrabold"><Latex math="E(2;\,3)" /></p>
+                            </Card>}
                         </>
                     )}
-                    {k < 2 && <DownBtn onClick={adv} />}
+                    {k < kmax && <DownBtn onClick={adv} />}
                 </>
             );
             const right = (
@@ -1010,6 +1018,9 @@
                                     {tab === 1 && k >= 1 && <>{seg('M', 'A', CA)}{seg('M', 'B', CB)}</>}
                                     {tab === 1 && k >= 1 && <text x={X(2) + 14} y={Y(3)} fontSize="19" fontWeight="800" fill={CA} style={halo}>√20</text>}
                                     {tab === 1 && k >= 1 && <text x={X(0)} y={Y(1.5) + 30} textAnchor="middle" fontSize="19" fontWeight="800" fill={CB} style={halo}>√5</text>}
+                                    {tab === 1 && k >= 3 && <Tick a={[1, 1]} b={[2, 3]} X={X} Y={Y} color={CL.pt} />}
+                                    {tab === 1 && k >= 3 && <Tick a={[2, 3]} b={[3, 5]} X={X} Y={Y} color={CL.pt} />}
+                                    {tab === 1 && k >= 3 && <Pt x={2} y={3} X={X} Y={Y} c={CL.pt} name="E" dx={14} dy={30} />}
                                     {c.pts.map((p) => (
                                         <g key={p[0]}>
                                             <Pt x={p[1]} y={p[2]} X={X} Y={Y} c={p[3]} name={p[0]} {...lab(p[1], p[2], X, Y)} />
@@ -1122,39 +1133,13 @@
         // =====================================================================
         const R3 = Math.sqrt(3);
         const TB = [
-            {
-                id: '8.1', stmt: <p>Знайдіть відстань від початку координат до точки: 1) <Latex math="A(0;\,2)" />; 2) <Latex math="B(15;\,8)" />; 3) <Latex math="C(-1;\,2)" />.</p>,
-                pts: [['O', 0, 0, '#334155', false], ['A', 0, 2, CA], ['B', 15, 8, CB], ['C', -1, 2, CC]], segs: [['O', 'A'], ['O', 'B'], ['O', 'C']],
-                steps: [
-                    { h: '1) ', lines: ['OA=\\sqrt{0^2+2^2}=\\sqrt{4}'], ans: 'OA=2', hl: ['OA'] },
-                    { h: '2) ', lines: ['OB=\\sqrt{15^2+8^2}=\\sqrt{225+64}=\\sqrt{289}'], ans: 'OB=17', hl: ['OB'] },
-                    { h: '3) ', lines: ['OC=\\sqrt{(-1)^2+2^2}=\\sqrt{1+4}'], ans: 'OC=\\sqrt{5}', hl: ['OC'] }
-                ]
-            },
-            {
-                id: '8.2', stmt: <p>Знайдіть відстань між точками <Latex math="A" /> і <Latex math="B" />, якщо: 1) <Latex math="A(10;\,14),\ B(5;\,2)" />; 2) <Latex math="A(-1;\,2),\ B(4;\,-3)" />.</p>,
-                pts: [['A₁', 10, 14, CA], ['B₁', 5, 2, CB], ['A₂', -1, 2, CA], ['B₂', 4, -3, CB]], segs: [['A₁', 'B₁'], ['A₂', 'B₂']],
-                steps: [
-                    { h: '1) ', lines: ['AB=\\sqrt{(5-10)^2+(2-14)^2}=\\sqrt{25+144}=\\sqrt{169}'], ans: 'AB=13', hl: ['A₁B₁'] },
-                    { h: '2) ', lines: ['AB=\\sqrt{(4+1)^2+(-3-2)^2}=\\sqrt{25+25}=\\sqrt{50}'], ans: 'AB=5\\sqrt{2}', hl: ['A₂B₂'] }
-                ]
-            },
+
             {
                 id: '8.3', stmt: <p>Знайдіть відстань між точками <Latex math="C" /> і <Latex math="D" />, якщо: 1) <Latex math="C(-2;\,-4),\ D(4;\,-12)" />; 2) <Latex math="C(6;\,3),\ D(7;\,-1)" />.</p>,
                 pts: [['C₁', -2, -4, CA], ['D₁', 4, -12, CB], ['C₂', 6, 3, CA], ['D₂', 7, -1, CB]], segs: [['C₁', 'D₁'], ['C₂', 'D₂']],
                 steps: [
                     { h: '1) ', lines: ['CD=\\sqrt{(4+2)^2+(-12+4)^2}=\\sqrt{36+64}=\\sqrt{100}'], ans: 'CD=10', hl: ['C₁D₁'] },
                     { h: '2) ', lines: ['CD=\\sqrt{(7-6)^2+(-1-3)^2}=\\sqrt{1+16}'], ans: 'CD=\\sqrt{17}', hl: ['C₂D₂'] }
-                ]
-            },
-            {
-                id: '8.4', stmt: <p>Вершинами трикутника є точки <Latex math="A(-1;\,3),\ B(5;\,9),\ C(6;\,2)" />. Доведіть, що трикутник <Latex math="ABC" /> рівнобедрений.</p>,
-                pts: [['A', -1, 3, CA], ['B', 5, 9, CB], ['C', 6, 2, CC]], segs: [['A', 'B'], ['B', 'C'], ['A', 'C']],
-                steps: [
-                    { lines: ['AB=\\sqrt{6^2+6^2}=\\sqrt{72}=6\\sqrt{2}'], hl: ['AB'] },
-                    { lines: ['BC=\\sqrt{1^2+(-7)^2}=\\sqrt{50}=5\\sqrt{2}'], hl: ['BC'] },
-                    { lines: ['AC=\\sqrt{7^2+(-1)^2}=\\sqrt{50}=5\\sqrt{2}'], hl: ['AC'] },
-                    { txt: 'BC = AC, отже, трикутник ABC рівнобедрений з основою AB.', ans: 'BC=AC=5\\sqrt{2}', hl: ['BC', 'AC'] }
                 ]
             },
             {
@@ -1176,6 +1161,38 @@
                     { lines: ['AB=\\sqrt{(-8)^2+15^2}=\\sqrt{289}=17'], hl: ['AB'] },
                     { lines: ['AC=\\sqrt{(-15)^2+(-8)^2}=\\sqrt{289}=17'], hl: ['AC'] },
                     { txt: 'AB = AC, тому трикутник ABC рівнобедрений з основою BC, а кути при основі рівні.', ans: '\\angle B=\\angle C', hl: ['AB', 'AC'] }
+                ]
+            },
+            {
+                id: '8.8', stmt: <p>Знайдіть координати середини відрізка <Latex math="BC" />, якщо: 1) <Latex math="B(5;\,4),\ C(3;\,2)" />; 2) <Latex math="B(-2;\,-1),\ C(-1;\,7)" />.</p>,
+                pts: [['B₁', 5, 4, CA], ['C₁', 3, 2, CB], ['M₁', 4, 3, CL.pt, undefined, 1], ['B₂', -2, -1, CA], ['C₂', -1, 7, CB], ['M₂', -1.5, 3, CL.pt, undefined, 2]], segs: [['B₁', 'C₁'], ['B₂', 'C₂']],
+                steps: [
+                    { h: '1) ', lines: ['x_0=\\dfrac{5+3}{2}=4,\\quad y_0=\\dfrac{4+2}{2}=3'], ans: 'M_1(4;\\,3)', hl: ['B₁C₁'] },
+                    { h: '2) ', lines: ['x_0=\\dfrac{-2+(-1)}{2}=-1{,}5,\\quad y_0=\\dfrac{-1+7}{2}=3'], ans: 'M_2(-1{,}5;\\,3)', hl: ['B₂C₂'] }
+                ]
+            },
+            {
+                id: '8.9', stmt: <p>Точка <Latex math="C" /> — середина відрізка <Latex math="AB" />. Знайдіть координати точки <Latex math="B" />, якщо: 1) <Latex math="A(3;\,-4),\ C(2;\,1)" />; 2) <Latex math="A(-1;\,1),\ C(0{,}5;\,-1)" />.</p>,
+                pts: [['A₁', 3, -4, CA], ['C₁', 2, 1, CB], ['B₁', 1, 6, CC, undefined, 1], ['A₂', -1, 1, CA], ['C₂', 0.5, -1, CB], ['B₂', 2, -3, CC, undefined, 2]], segs: [['A₁', 'B₁', 1], ['A₂', 'B₂', 2]],
+                steps: [
+                    { h: '1) ', lines: ['\\dfrac{3+x_B}{2}=2,\\quad 3+x_B=4,\\quad x_B=1', '\\dfrac{-4+y_B}{2}=1,\\quad -4+y_B=2,\\quad y_B=6'], ans: 'B(1;\\,6)', hl: ['A₁B₁'] },
+                    { h: '2) ', lines: ['\\dfrac{-1+x_B}{2}=0{,}5,\\quad -1+x_B=1,\\quad x_B=2', '\\dfrac{1+y_B}{2}=-1,\\quad 1+y_B=-2,\\quad y_B=-3'], ans: 'B(2;\\,-3)', hl: ['A₂B₂'] }
+                ]
+            },
+            {
+                id: '8.11', stmt: <p>Знайдіть медіану <Latex math="BM" /> трикутника, вершинами якого є точки <Latex math="A(3;\,-2),\ B(2;\,3)" /> і <Latex math="C(7;\,4)" />.</p>,
+                pts: [['A', 3, -2, CA], ['B', 2, 3, CB], ['C', 7, 4, CC], ['M', 5, 1, CL.pt, undefined, 1]], segs: [['A', 'B'], ['B', 'C'], ['A', 'C'], ['B', 'M', 2]],
+                steps: [
+                    { txt: 'Медіана BM сполучає вершину B із серединою M сторони AC.', lines: ['x_M=\\dfrac{3+7}{2}=5,\\quad y_M=\\dfrac{-2+4}{2}=1'], ans: 'M(5;\\,1)', hl: ['AC'] },
+                    { lines: ['BM=\\sqrt{(5-2)^2+(1-3)^2}=\\sqrt{9+4}'], ans: 'BM=\\sqrt{13}', hl: ['BM'] }
+                ]
+            },
+            {
+                id: '8.12', stmt: <p>Дано точки <Latex math="A(-2;\,4)" /> і <Latex math="B(2;\,-8)" />. Знайдіть відстань від початку координат до середини відрізка <Latex math="AB" />.</p>,
+                pts: [['O', 0, 0, '#334155', false], ['A', -2, 4, CA], ['B', 2, -8, CB], ['M', 0, -2, CL.pt, undefined, 1]], segs: [['A', 'B'], ['O', 'M', 2]],
+                steps: [
+                    { txt: 'Нехай M — середина відрізка AB.', lines: ['x_M=\\dfrac{-2+2}{2}=0,\\quad y_M=\\dfrac{4+(-8)}{2}=-2'], ans: 'M(0;\\,-2)', hl: ['AB'] },
+                    { lines: ['OM=\\sqrt{0^2+(-2)^2}=\\sqrt{4}'], ans: 'OM=2', hl: ['OM'] }
                 ]
             },
             {
@@ -1212,6 +1229,14 @@
                 ]
             },
             {
+                id: '8.22', stmt: <p>Чотирикутник <Latex math="ABCD" /> — паралелограм, <Latex math="A(-5;\,1),\ B(-4;\,4),\ C(-1;\,5)" />. Знайдіть координати вершини <Latex math="D" />.</p>,
+                pts: [['A', -5, 1, CA], ['B', -4, 4, CB], ['C', -1, 5, CC], ['M', -3, 3, CL.pt, undefined, 1], ['D', -2, 2, CHY, undefined, 2]], segs: [['A', 'B'], ['B', 'C'], ['A', 'C', 1], ['C', 'D', 2], ['A', 'D', 2], ['B', 'D', 2]],
+                steps: [
+                    { txt: 'Діагоналі паралелограма точкою перетину діляться навпіл, тому M — середина і AC, і BD.', lines: ['x_M=\\dfrac{-5+(-1)}{2}=-3,\\quad y_M=\\dfrac{1+5}{2}=3'], ans: 'M(-3;\\,3)', hl: ['AC'] },
+                    { txt: 'M — середина BD:', lines: ['\\dfrac{-4+x_D}{2}=-3,\\quad -4+x_D=-6,\\quad x_D=-2', '\\dfrac{4+y_D}{2}=3,\\quad 4+y_D=6,\\quad y_D=2'], ans: 'D(-2;\\,2)', hl: ['BD'] }
+                ]
+            },
+            {
                 id: '8.29', stmt: <p>Знайдіть координати вершини <Latex math="C" /> рівностороннього трикутника <Latex math="ABC" />, якщо <Latex math="A(2;\,-3)" /> і <Latex math="B(-2;\,3)" />.</p>,
                 pts: [['A', 2, -3, CA], ['B', -2, 3, CB], ['C₁', 3 * R3, 2 * R3, CC, true], ['C₂', -3 * R3, -2 * R3, CL.pt, true]], segs: [['A', 'B'], ['A', 'C₁'], ['B', 'C₁'], ['A', 'C₂'], ['B', 'C₂']],
                 steps: [
@@ -1240,16 +1265,21 @@
             </div>
         );
 
-        const TaskFig = ({ task, k }) => {
+        const TaskFig = ({ task, k, fill }) => {
             const fitPts = (task.fit || []).concat(task.pts.map((p) => [p[1], p[2]]));
             const f = autoFit(fitPts, 1.2);
             const cur = k > 0 ? task.steps[k - 1] : null;
             const hl = cur && cur.hl ? cur.hl : [];
-            const showCirc = task.circle && task.steps.slice(0, k).some((s) => s.circ);
+            const done = task.steps.slice(0, k);
+            const showCirc = task.circle && done.some((s) => s.circ);
             const P = Object.fromEntries(task.pts.map((p) => [p[0], p]));
-            const rightAt = task.steps.slice(0, k).map((s) => s.right).filter(Boolean);
+            const vis = task.pts.filter((p) => p[5] === undefined || k >= p[5]);
+            const shown = {}; vis.forEach((p) => { shown[p[0]] = true; });
+            const rightAt = done.map((s) => s.right).filter(Boolean);
+            const legs = done.filter((s) => s.legs).reduce((a, s) => a.concat(s.legs), []);
+            const ticks = done.filter((s) => s.ticks).reduce((a, s) => a.concat(s.ticks), []);
             return (
-                <div style={{ height: 'min(26rem,48dvh)' }}>
+                <div style={{ height: fill ? '100%' : 'min(26rem,48dvh)' }}>
                     <Plane {...f}>
                         {({ X, Y, u }) => (
                             <>
@@ -1260,16 +1290,29 @@
                                     {k >= 1 && <line x1={X(12 - 3 * 12)} y1={Y(12)} x2={X(12 + 3 * 12)} y2={Y(-12)} stroke={CL.ok} strokeWidth="2.2" strokeDasharray="8,5" />}
                                 </>}
                                 {showCirc && <circle cx={X(task.circle[0])} cy={Y(task.circle[1])} r={task.circle[2] * u} fill="none" stroke={CL.ok} strokeWidth="2.5" strokeDasharray="8,6" />}
-                                {task.segs.map(([a, b]) => {
+                                {legs.map(([ax, ay, bx, by], i) => {
+                                    const lx = Math.abs(bx - ax), ly = Math.abs(by - ay);
+                                    return (
+                                        <g key={'lg' + i}>
+                                            <line x1={X(ax)} y1={Y(ay)} x2={X(bx)} y2={Y(ay)} stroke={CHX} strokeWidth="3.5" strokeDasharray="7,5" />
+                                            <line x1={X(bx)} y1={Y(ay)} x2={X(bx)} y2={Y(by)} stroke={CHY} strokeWidth="3.5" strokeDasharray="7,5" />
+                                            <RightMark P={[bx, ay]} Q1={[ax, ay]} Q2={[bx, by]} X={X} Y={Y} s={12} />
+                                            <text x={X((ax + bx) / 2)} y={Y(ay) + (by > ay && ay !== 0 ? 26 : -10)} textAnchor="middle" fontSize="19" fontWeight="800" fill={CHX} style={halo}>{lx}</text>
+                                            <text x={X(bx) + (ax < bx ? 12 : -12)} y={Y((ay + by) / 2) + 6} textAnchor={ax < bx ? 'start' : 'end'} fontSize="19" fontWeight="800" fill={CHY} style={halo}>{ly}</text>
+                                        </g>
+                                    );
+                                })}
+                                {task.segs.filter((sg) => shown[sg[0]] && shown[sg[1]] && (sg[2] === undefined || k >= sg[2])).map(([a, b]) => {
                                     const on = hl.includes(a + b) || hl.includes(b + a);
                                     return <line key={a + b} x1={X(P[a][1])} y1={Y(P[a][2])} x2={X(P[b][1])} y2={Y(P[b][2])} stroke={on ? CL.pt : CL.brand} strokeWidth={on ? 5.5 : 3} strokeLinecap="round" opacity={on || !hl.length ? 1 : 0.55} />;
                                 })}
+                                {ticks.map(([a, b], i) => <Tick key={'tk' + i} a={[P[a][1], P[a][2]]} b={[P[b][1], P[b][2]]} X={X} Y={Y} color={CL.pt} />)}
                                 {rightAt.map((r) => {
-                                    const nb = task.segs.filter((s) => s.includes(r)).map((s) => (s[0] === r ? s[1] : s[0])).filter((q) => q === 'A' || q === 'B' || q === 'C');
+                                    const nb = task.segs.filter((s) => s.slice(0, 2).includes(r)).map((s) => (s[0] === r ? s[1] : s[0])).filter((q) => q === 'A' || q === 'B' || q === 'C');
                                     return nb.length >= 2 ? <RightMark key={r} P={[P[r][1], P[r][2]]} Q1={[P[nb[0]][1], P[nb[0]][2]]} Q2={[P[nb[1]][1], P[nb[1]][2]]} X={X} Y={Y} color={CL.bad} /> : null;
                                 })}
-                                {task.pts.map((p) => {
-                                    const l = lab(p[1], p[2], X, Y);
+                                {vis.map((p) => {
+                                    const l = p[0] === 'O' ? { dx: -14, dy: -14, anchor: 'end' } : lab(p[1], p[2], X, Y);
                                     return <Pt key={p[0]} x={p[1]} y={p[2]} X={X} Y={Y} c={p[3]} name={p[0]} r={6.5} coords={p[4] === undefined} {...l} />;
                                 })}
                             </>
@@ -1325,6 +1368,611 @@
             );
         };
         // =====================================================================
+        // Рисочки рівних відрізків
+        // =====================================================================
+        const Tick = ({ a, b, X, Y, n = 1, color = CL.pt, len = 9 }) => {
+            const x1 = X(a[0]), y1 = Y(a[1]), x2 = X(b[0]), y2 = Y(b[1]);
+            const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, vx = x2 - x1, vy = y2 - y1, l = Math.hypot(vx, vy) || 1;
+            const ux = vx / l, uy = vy / l, nx = -uy * len, ny = ux * len;
+            return (
+                <g>
+                    {Array.from({ length: n }, (_, i) => {
+                        const o = (i - (n - 1) / 2) * 7;
+                        return <line key={i} x1={mx + ux * o - nx} y1={my + uy * o - ny} x2={mx + ux * o + nx} y2={my + uy * o + ny} stroke={color} strokeWidth="3.2" strokeLinecap="round" />;
+                    })}
+                </g>
+            );
+        };
+        const lblT = { fontSize: 19, fontWeight: 800 };
+        // підпис кінця відрізка p ставимо з боку, протилежного до q, щоб він не лежав на відрізку
+        const sideLab = (p, q, X, Y) => {
+            const ddx = X(p[0]) - X(q[0]), ddy = Y(p[1]) - Y(q[1]), sx = X(p[0]), sy = Y(p[1]);
+            let right = ddx > 0 || (ddx === 0 && sx < PW / 2), dx = right ? 14 : -14;
+            if (right && sx > PW - 150) { right = false; dx = -14; }
+            if (!right && sx < 150) { right = true; dx = 14; }
+            let dy = ddy > 0 ? 30 : -14;
+            if (sy < 40) dy = 30;
+            if (sy > PH - 30) dy = -14;
+            return { dx, dy, anchor: right ? 'start' : 'end' };
+        };
+        // підпис середини відрізка ab ставимо збоку від нього
+        const midLab = (a, b, X, Y) => {
+            let vx = X(b[0]) - X(a[0]), vy = Y(b[1]) - Y(a[1]); const l = Math.hypot(vx, vy) || 1; vx /= l; vy /= l;
+            let nx = -vy, ny = vx;
+            if (ny > 0.2 || (Math.abs(ny) <= 0.2 && nx < 0)) { nx = -nx; ny = -ny; }
+            return { dx: nx * 30, dy: ny * 30 + 6, anchor: nx > 0.35 ? 'start' : nx < -0.35 ? 'end' : 'middle' };
+        };
+        // стрілка ↓, після натискання якої нижня частина лівої панелі прокручується до нового запису
+        const DownBtnS = ({ onClick }) => (
+            <div className="flex justify-center py-0.5">
+                <button onClick={(e) => { const el = e.currentTarget.closest('.overflow-y-auto'); onClick(); setTimeout(() => { if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }); }, 120); }}
+                    className="w-[2.6rem] h-[2.6rem] rounded-full bg-white border-2 border-brand/40 text-brand shadow-md animate-bounce flex items-center justify-center cursor-pointer active:scale-95">
+                    <i className="fa-solid fa-arrow-down"></i>
+                </button>
+            </div>
+        );
+
+        // =====================================================================
+        // 5. Виводимо формули координат середини відрізка
+        // =====================================================================
+        const PM = { u: 40, ox: 300, oy: 250 };
+        const ItemMid = ({ nav, setReady, onReset }) => {
+            const [sub, setSub] = usePS('i12.sub', 0);
+            const [pt, setPt] = usePS('i12.pt', { A: [-5, 3], B: [3, 5] });
+            const [moved, setMoved] = usePS('i12.moved', 0);
+            useEffect(() => { setReady(sub >= 5 && moved >= 2); }, [sub, moved]);
+            const { ref, grab, ev } = usePlaneDrag(PM, (id, x, y) => {
+                if (pt[id][0] === x && pt[id][1] === y) return;
+                setMoved((m) => m + 1);
+                setPt((q) => ({ ...q, [id]: [x, y] }));
+            });
+            const [x1, y1] = pt.A, [x2, y2] = pt.B;
+            const x0 = (x1 + x2) / 2, y0 = (y1 + y2) / 2;
+
+            const left = (
+                <>
+                    <Card>
+                        <p>Дано точки <span style={{ color: CA }}><Latex math="A(x_1;\,y_1)" /></span> і <span style={{ color: CB }}><Latex math="B(x_2;\,y_2)" /></span>. Знайдемо координати <Latex math="(x_0;\,y_0)" /> точки <span style={{ color: CC }}><Latex math="M" /></span> — середини відрізка <Latex math="AB" />.</p>
+                    </Card>
+                    {sub >= 1 && (
+                        <Card>
+                            <p>Через точки <Latex math="A" />, <Latex math="M" /> і <Latex math="B" /> проведемо прямі, перпендикулярні до осі абсцис. Вони перетнуть її відповідно в точках <Latex math="A_1" />, <Latex math="M_1" /> і <Latex math="B_1" />.</p>
+                        </Card>
+                    )}
+                    {sub >= 2 && (
+                        <Card className="space-y-0.5">
+                            <p>Ці прямі паралельні, а <Latex math="M" /> — середина <Latex math="AB" />. За теоремою Фалеса <span style={{ color: CHX }}><Latex math="A_1M_1=M_1B_1" /></span>, тоді</p>
+                            <p className="text-center"><span style={{ color: CHX }}><Latex math="|x_0-x_1|=|x_2-x_0|" /></span></p>
+                        </Card>
+                    )}
+                    {sub >= 3 && (
+                        <Card className="space-y-0.5">
+                            <p>Нехай <Latex math="x_2>x_1" /> (якщо <Latex math="x_2<x_1" />, міркуємо аналогічно). Тоді <Latex math="x_2>x_0>x_1" />, тому</p>
+                            <p className="text-center"><Latex math="x_0-x_1=x_2-x_0" /></p>
+                            <p className="text-center"><Latex math="2x_0=x_1+x_2" /></p>
+                            <p className="text-center text-[1.25rem]" style={{ color: CHX }}><Latex math="x_0=\dfrac{x_1+x_2}{2}" /></p>
+                            <p className="text-center text-slate-600"><Latex math={`x_0=\\dfrac{${tx(x1)}+${neg(x2)}}{2}=${tx(x0)}`} /></p>
+                        </Card>
+                    )}
+                    {sub >= 4 && (
+                        <Card className="space-y-0.5">
+                            <p>Аналогічно, прямі, перпендикулярні до осі ординат, дають</p>
+                            <p className="text-center text-[1.25rem]" style={{ color: CHY }}><Latex math="y_0=\dfrac{y_1+y_2}{2}" /></p>
+                            <p className="text-center text-slate-600"><Latex math={`y_0=\\dfrac{${tx(y1)}+${neg(y2)}}{2}=${tx(y0)}`} /></p>
+                        </Card>
+                    )}
+                    {sub >= 5 && (
+                        <Def title="Координати середини відрізка">
+                            <p>Координати <Latex math="(x_0;\,y_0)" /> середини відрізка з кінцями <Latex math="(x_1;\,y_1)" /> і <Latex math="(x_2;\,y_2)" />:</p>
+                            <p className="text-center text-[1.35rem] mt-1 text-brand"><Latex math="x_0=\dfrac{x_1+x_2}{2},\qquad y_0=\dfrac{y_1+y_2}{2}" /></p>
+                            <p className="mt-1">Кожна координата середини відрізка дорівнює півсумі відповідних координат його кінців.</p>
+                        </Def>
+                    )}
+                    {sub >= 5 && (
+                        <Key>
+                            <p>Формули правильні й тоді, коли відрізок <Latex math="AB" /> перпендикулярний до однієї з осей координат.</p>
+                        </Key>
+                    )}
+                    {sub >= 1 && moved < 2 && <Hint>Перетягуйте точки A і B: формули перевіряються на будь-якому відрізку</Hint>}
+                    {sub < 5 && <DownBtnS onClick={() => setSub((s) => s + 1)} />}
+                </>
+            );
+
+            const right = (
+                <div className="flex-1 min-h-0">
+                    <Plane {...PM} svgRef={ref} ev={ev}>
+                        {({ X, Y }) => {
+                            const xs = [['A₁', x1, y1], ['M₁', x0, y0], ['B₁', x2, y2]];
+                            const ys = [['A₂', x1, y1], ['M₂', x0, y0], ['B₂', x2, y2]];
+                            return (
+                                <>
+                                    {sub >= 1 && xs.map(([n, x, y]) => (
+                                        <g key={n}>
+                                            {y !== 0 && <line x1={X(x)} y1={Y(y)} x2={X(x)} y2={Y(0)} stroke={CHX} strokeWidth="2.5" strokeDasharray="6,5" />}
+                                            <circle cx={X(x)} cy={Y(0)} r="5.5" fill={CHX} stroke="#fff" strokeWidth="2" />
+                                            <text x={X(x)} y={Y(0) + (y >= 0 ? 48 : -14)} textAnchor="middle" {...lblT} fill={CHX} style={halo}>{n}</text>
+                                        </g>
+                                    ))}
+                                    {sub >= 2 && x1 !== x2 && (
+                                        <g>
+                                            <line x1={X(x1)} y1={Y(0)} x2={X(x0)} y2={Y(0)} stroke={CHX} strokeWidth="7" strokeLinecap="round" opacity="0.5" />
+                                            <line x1={X(x0)} y1={Y(0)} x2={X(x2)} y2={Y(0)} stroke={CHX} strokeWidth="7" strokeLinecap="round" opacity="0.5" />
+                                            <Tick a={[x1, 0]} b={[x0, 0]} X={X} Y={Y} color={CHX} />
+                                            <Tick a={[x0, 0]} b={[x2, 0]} X={X} Y={Y} color={CHX} />
+                                        </g>
+                                    )}
+                                    {sub >= 4 && ys.map(([n, x, y]) => (
+                                        <g key={n}>
+                                            {x !== 0 && <line x1={X(x)} y1={Y(y)} x2={X(0)} y2={Y(y)} stroke={CHY} strokeWidth="2.5" strokeDasharray="6,5" />}
+                                            <circle cx={X(0)} cy={Y(y)} r="5.5" fill={CHY} stroke="#fff" strokeWidth="2" />
+                                            <text x={X(0) + (x >= 0 ? -40 : 14)} y={Y(y) + 6} textAnchor={x >= 0 ? 'end' : 'start'} {...lblT} fill={CHY} style={halo}>{n}</text>
+                                        </g>
+                                    ))}
+                                    {sub >= 4 && y1 !== y2 && (
+                                        <g>
+                                            <line x1={X(0)} y1={Y(y1)} x2={X(0)} y2={Y(y0)} stroke={CHY} strokeWidth="7" strokeLinecap="round" opacity="0.5" />
+                                            <line x1={X(0)} y1={Y(y0)} x2={X(0)} y2={Y(y2)} stroke={CHY} strokeWidth="7" strokeLinecap="round" opacity="0.5" />
+                                            <Tick a={[0, y1]} b={[0, y0]} X={X} Y={Y} color={CHY} />
+                                            <Tick a={[0, y0]} b={[0, y2]} X={X} Y={Y} color={CHY} />
+                                        </g>
+                                    )}
+                                    <line x1={X(x1)} y1={Y(y1)} x2={X(x2)} y2={Y(y2)} stroke={CL.brand} strokeWidth="5" strokeLinecap="round" />
+                                    <Pt x={x0} y={y0} X={X} Y={Y} c={CC} name="M" coords={sub >= 4} r={7} {...midLab([x1, y1], [x2, y2], X, Y)} />
+                                    <Pt x={x1} y={y1} X={X} Y={Y} c={CA} name="A" grab={grab('A')} {...sideLab([x1, y1], [x2, y2], X, Y)} />
+                                    <Pt x={x2} y={y2} X={X} Y={Y} c={CB} name="B" grab={grab('B')} {...sideLab([x2, y2], [x1, y1], X, Y)} />
+                                </>
+                            );
+                        }}
+                    </Plane>
+                </div>
+            );
+            return <Layout left={left} right={right} nav={nav} onReset={onReset} />;
+        };
+
+        // =====================================================================
+        // 6. Середина відрізка: досліджуємо
+        // =====================================================================
+        const P6M = { u: 40, ox: 300, oy: 250 };
+        const CH6 = [
+            { id: 'o', t: 'Розташуйте точки A і B так, щоб середина M збіглася з початком координат' },
+            { id: 'y', t: 'Розташуйте точки так, щоб M лежала на осі y, але не в початку координат' },
+            { id: 'h', t: 'Розташуйте точки так, щоб M мала координати (1,5; −2)' }
+        ];
+        const ItemMidLab = ({ nav, setReady, onReset }) => {
+            const [pt, setPt] = usePS('i13.pt', { A: [-3, 2], B: [5, 4] });
+            const [ch, setCh] = usePS('i13.ch', []);
+            const [x1, y1] = pt.A, [x2, y2] = pt.B;
+            const x0 = (x1 + x2) / 2, y0 = (y1 + y2) / 2;
+            const same = x1 === x2 && y1 === y2;
+            useEffect(() => { setReady(ch.length === 3); }, [ch]);
+            useEffect(() => {
+                const ok = [];
+                if (!same && x0 === 0 && y0 === 0) ok.push('o');
+                if (x0 === 0 && y0 !== 0) ok.push('y');
+                if (x0 === 1.5 && y0 === -2) ok.push('h');
+                if (ok.some((o) => !ch.includes(o))) setCh((c) => [...c, ...ok.filter((o) => !c.includes(o))]);
+            }, [x1, y1, x2, y2]);
+            const { ref, grab, ev } = usePlaneDrag(P6M, (id, x, y) => setPt((q) => (q[id][0] === x && q[id][1] === y ? q : { ...q, [id]: [x, y] })));
+            const origin = !same && x0 === 0 && y0 === 0;
+
+            const left = (
+                <>
+                    <Def title="Координати середини відрізка">
+                        <p className="text-center text-[1.3rem] text-brand"><Latex math="x_0=\dfrac{x_1+x_2}{2},\qquad y_0=\dfrac{y_1+y_2}{2}" /></p>
+                    </Def>
+                    <Card className="space-y-1">
+                        <p className="text-brand font-extrabold">Обчислення для точок на малюнку</p>
+                        <p className="text-center"><Latex math={`x_0=\\dfrac{${tx(x1)}+${neg(x2)}}{2}=\\dfrac{${tx(x1 + x2)}}{2}=${tx(x0)}`} /></p>
+                        <p className="text-center"><Latex math={`y_0=\\dfrac{${tx(y1)}+${neg(y2)}}{2}=\\dfrac{${tx(y1 + y2)}}{2}=${tx(y0)}`} /></p>
+                        <p className="text-center text-[1.2rem] text-brand"><Latex math={`M(${tx(x0)};\\,${tx(y0)})`} /></p>
+                    </Card>
+                    {origin && (
+                        <Key><p>Середина відрізка — початок координат, тому <Latex math="x_1+x_2=0" /> і <Latex math="y_1+y_2=0" />, тобто <Latex math="x_2=-x_1" />, <Latex math="y_2=-y_1" />.</p></Key>
+                    )}
+                    {!origin && x0 === 0 && (
+                        <Key><p>Середина лежить на осі <Latex math="y" />, коли <Latex math="x_0=0" />, тобто <Latex math="x_1+x_2=0" />.</p></Key>
+                    )}
+                    <div className="space-y-1.5">
+                        {CH6.map((c, i) => (
+                            <div key={c.id} className={`rounded-xl border-2 px-3 py-1.5 font-semibold flex items-center gap-2 ${ch.includes(c.id) ? 'border-emerald-400 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-white text-slate-700'}`}>
+                                <Badge n={i + 1} color={ch.includes(c.id) ? CL.ok : CL.pt} />
+                                <span className="flex-1">{c.t}</span>
+                                {ch.includes(c.id) && <i className="fa-solid fa-circle-check"></i>}
+                            </div>
+                        ))}
+                    </div>
+                    {ch.length < 3 && <Hint>Перетягуйте точки, щоб виконати завдання</Hint>}
+                </>
+            );
+            const right = (
+                <div className="flex-1 min-h-0">
+                    <Plane {...P6M} svgRef={ref} ev={ev}>
+                        {({ X, Y }) => (
+                            <>
+                                <line x1={X(x1)} y1={Y(y1)} x2={X(x2)} y2={Y(y2)} stroke={origin ? CL.ok : CL.brand} strokeWidth="5" strokeLinecap="round" />
+                                {!same && <Tick a={[x1, y1]} b={[x0, y0]} X={X} Y={Y} />}
+                                {!same && <Tick a={[x0, y0]} b={[x2, y2]} X={X} Y={Y} />}
+                                <Pt x={x0} y={y0} X={X} Y={Y} c={CC} name="M" r={7} {...midLab([x1, y1], [x2, y2], X, Y)} />
+                                <Pt x={x1} y={y1} X={X} Y={Y} c={CA} name="A" grab={grab('A')} {...sideLab([x1, y1], [x2, y2], X, Y)} />
+                                <Pt x={x2} y={y2} X={X} Y={Y} c={CB} name="B" grab={grab('B')} {...sideLab([x2, y2], [x1, y1], X, Y)} />
+                            </>
+                        )}
+                    </Plane>
+                </div>
+            );
+            return <Layout left={left} right={right} nav={nav} onReset={onReset} />;
+        };
+
+        // =====================================================================
+        // 8. Задача 2: знаходимо кінець відрізка за серединою
+        // =====================================================================
+        const FE = { A: [-1, 3], M: [2, -5], B: [5, -13] };
+        const ItemFindEnd = ({ nav, setReady, onReset }) => {
+            const [sub, setSub] = usePS('i14.sub', 0);
+            useEffect(() => { setReady(sub >= 4); }, [sub]);
+            const fit = autoFit([FE.A, FE.M, FE.B], 1.4);
+
+            const left = (
+                <>
+                    <Card>
+                        <p className="text-brand font-extrabold">Задача 2 (з підручника)</p>
+                        <p>Точка <span style={{ color: CC }}><Latex math="M(2;\,-5)" /></span> — середина відрізка <Latex math="AB" />, <span style={{ color: CA }}><Latex math="A(-1;\,3)" /></span>. Знайдіть координати точки <Latex math="B" />.</p>
+                    </Card>
+                    {sub >= 1 && (
+                        <Card className="space-y-0.5">
+                            <p>Нехай <Latex math="(x_B;\,y_B)" /> — координати точки <Latex math="B" />. За формулами середини відрізка:</p>
+                            <p className="text-center"><Latex math="\dfrac{x_A+x_B}{2}=x_M,\qquad \dfrac{y_A+y_B}{2}=y_M" /></p>
+                        </Card>
+                    )}
+                    {sub >= 2 && (
+                        <Card className="space-y-0.5">
+                            <p className="text-center" style={{ color: CHX }}><Latex math="\dfrac{-1+x_B}{2}=2" /></p>
+                            <p className="text-center" style={{ color: CHX }}><Latex math="-1+x_B=4" /></p>
+                            <p className="text-center font-extrabold" style={{ color: CHX }}><Latex math="x_B=5" /></p>
+                        </Card>
+                    )}
+                    {sub >= 3 && (
+                        <Card className="space-y-0.5">
+                            <p className="text-center" style={{ color: CHY }}><Latex math="\dfrac{3+y_B}{2}=-5" /></p>
+                            <p className="text-center" style={{ color: CHY }}><Latex math="3+y_B=-10" /></p>
+                            <p className="text-center font-extrabold" style={{ color: CHY }}><Latex math="y_B=-13" /></p>
+                        </Card>
+                    )}
+                    {sub >= 4 && (
+                        <Key>
+                            <p>Відповідь: <Latex math="B(5;\,-13)" />.</p>
+                            <p className="text-slate-600 text-[0.95rem]">Перевірка: <Latex math="\left(\dfrac{-1+5}{2};\,\dfrac{3+(-13)}{2}\right)=(2;\,-5)" /> — це точка <Latex math="M" />.</p>
+                        </Key>
+                    )}
+                    {sub < 4 && <DownBtnS onClick={() => setSub((s) => s + 1)} />}
+                </>
+            );
+            const right = (
+                <div className="flex-1 min-h-0">
+                    <Plane {...fit}>
+                        {({ X, Y }) => (
+                            <>
+                                {sub >= 2 && <line x1={X(5)} y1={0} x2={X(5)} y2={PH} stroke={CHX} strokeWidth="2.5" strokeDasharray="7,5" />}
+                                {sub >= 2 && <text x={X(5) + 8} y={26} fontSize="20" fontWeight="800" fill={CHX} style={halo}>x = 5</text>}
+                                {sub >= 3 && <line x1={0} y1={Y(-13)} x2={PW} y2={Y(-13)} stroke={CHY} strokeWidth="2.5" strokeDasharray="7,5" />}
+                                {sub >= 3 && <text x={PW - 10} y={Y(-13) - 10} textAnchor="end" fontSize="20" fontWeight="800" fill={CHY} style={halo}>y = −13</text>}
+                                <line x1={X(-1)} y1={Y(3)} x2={X(2)} y2={Y(-5)} stroke={CL.brand} strokeWidth="5" strokeLinecap="round" />
+                                {sub >= 4 && <line x1={X(2)} y1={Y(-5)} x2={X(5)} y2={Y(-13)} stroke={CL.brand} strokeWidth="5" strokeLinecap="round" />}
+                                {sub >= 4 && <Tick a={FE.A} b={FE.M} X={X} Y={Y} />}
+                                {sub >= 4 && <Tick a={FE.M} b={FE.B} X={X} Y={Y} />}
+                                <Pt x={-1} y={3} X={X} Y={Y} c={CA} name="A" {...sideLab(FE.A, FE.M, X, Y)} />
+                                <Pt x={2} y={-5} X={X} Y={Y} c={CC} name="M" {...midLab(FE.A, FE.B, X, Y)} />
+                                {sub >= 4 && <Pt x={5} y={-13} X={X} Y={Y} c={CB} name="B" {...sideLab(FE.B, FE.M, X, Y)} />}
+                            </>
+                        )}
+                    </Plane>
+                </div>
+            );
+            return <Layout left={left} right={right} nav={nav} onReset={onReset} />;
+        };
+
+        // =====================================================================
+        // 9. Задача 3: доводимо вид чотирикутника
+        // =====================================================================
+        const Q3 = { A: [2, -1], B: [1, 3], C: [-3, 2], D: [-2, -2] };
+        const CD3 = CHY;
+        const ItemQuad = ({ nav, setReady, onReset }) => {
+            const [sub, setSub] = usePS('i15.sub', 0);
+            useEffect(() => { setReady(sub >= 4); }, [sub]);
+            const fit = autoFit(Object.values(Q3), 1.4);
+            const order = ['A', 'B', 'C', 'D'];
+
+            const left = (
+                <>
+                    <Card>
+                        <p className="text-brand font-extrabold">Задача 3 (з підручника)</p>
+                        <p>Доведіть, що чотирикутник <Latex math="ABCD" /> з вершинами в точках <span style={{ color: CA }}><Latex math="A(2;\,-1)" /></span>, <span style={{ color: CB }}><Latex math="B(1;\,3)" /></span>, <span style={{ color: CC }}><Latex math="C(-3;\,2)" /></span> і <span style={{ color: CD3 }}><Latex math="D(-2;\,-2)" /></span> є прямокутником.</p>
+                    </Card>
+                    {sub >= 1 && (
+                        <Card className="space-y-0.5">
+                            <p>Нехай <Latex math="M" /> — середина діагоналі <span style={{ color: CHX }}><Latex math="AC" /></span>:</p>
+                            <p className="text-center"><Latex math="x_M=\dfrac{2+(-3)}{2}=-0{,}5" /></p>
+                            <p className="text-center"><Latex math="y_M=\dfrac{-1+2}{2}=0{,}5" /></p>
+                            <p className="text-center font-extrabold" style={{ color: CC }}><Latex math="M(-0{,}5;\,0{,}5)" /></p>
+                        </Card>
+                    )}
+                    {sub >= 2 && (
+                        <Card className="space-y-0.5">
+                            <p>Нехай <Latex math="K" /> — середина діагоналі <span style={{ color: CL.brand }}><Latex math="BD" /></span>:</p>
+                            <p className="text-center"><Latex math="x_K=\dfrac{1+(-2)}{2}=-0{,}5" /></p>
+                            <p className="text-center"><Latex math="y_K=\dfrac{3+(-2)}{2}=0{,}5" /></p>
+                            <p className="text-center font-extrabold" style={{ color: CC }}><Latex math="K(-0{,}5;\,0{,}5)" /></p>
+                        </Card>
+                    )}
+                    {sub >= 3 && (
+                        <Card>
+                            <p>Точки <Latex math="M" /> і <Latex math="K" /> збігаються, тобто діагоналі чотирикутника <Latex math="ABCD" /> мають спільну середину. Звідси випливає, що <Latex math="ABCD" /> — <b>паралелограм</b>.</p>
+                        </Card>
+                    )}
+                    {sub >= 4 && (
+                        <Card className="space-y-0.5">
+                            <p>Знайдемо діагоналі паралелограма:</p>
+                            <p className="text-center" style={{ color: CHX }}><Latex math="AC=\sqrt{(-3-2)^2+(2+1)^2}=\sqrt{34}" /></p>
+                            <p className="text-center" style={{ color: CL.brand }}><Latex math="BD=\sqrt{(-2-1)^2+(-2-3)^2}=\sqrt{34}" /></p>
+                        </Card>
+                    )}
+                    {sub >= 4 && (
+                        <Key><p>Діагоналі паралелограма рівні, отже, цей паралелограм є <b>прямокутником</b>. ∎</p></Key>
+                    )}
+                    {sub < 4 && <DownBtnS onClick={() => setSub((s) => s + 1)} />}
+                </>
+            );
+            const right = (
+                <div className="flex-1 min-h-0">
+                    <Plane {...fit}>
+                        {({ X, Y }) => (
+                            <>
+                                <polygon points={order.map((k) => X(Q3[k][0]) + ',' + Y(Q3[k][1])).join(' ')} fill={CL.brand} fillOpacity="0.07" stroke="#64748B" strokeWidth="3.5" strokeLinejoin="round" />
+                                {sub >= 1 && <line x1={X(2)} y1={Y(-1)} x2={X(-3)} y2={Y(2)} stroke={CHX} strokeWidth="4.5" strokeLinecap="round" />}
+                                {sub >= 2 && <line x1={X(1)} y1={Y(3)} x2={X(-2)} y2={Y(-2)} stroke={CL.brand} strokeWidth="4.5" strokeLinecap="round" />}
+                                {sub >= 1 && <Tick a={Q3.A} b={[-0.5, 0.5]} X={X} Y={Y} color={CHX} />}
+                                {sub >= 1 && <Tick a={[-0.5, 0.5]} b={Q3.C} X={X} Y={Y} color={CHX} />}
+                                {sub >= 2 && <Tick a={Q3.B} b={[-0.5, 0.5]} X={X} Y={Y} color={CL.brand} n={2} />}
+                                {sub >= 2 && <Tick a={[-0.5, 0.5]} b={Q3.D} X={X} Y={Y} color={CL.brand} n={2} />}
+                                {sub >= 4 && order.map((k, i) => {
+                                    const pv = Q3[order[(i + 3) % 4]], nx = Q3[order[(i + 1) % 4]];
+                                    return <RightMark key={k} P={Q3[k]} Q1={pv} Q2={nx} X={X} Y={Y} s={13} color={CL.bad} />;
+                                })}
+                                {sub >= 1 && <circle cx={X(-0.5)} cy={Y(0.5)} r="7.5" fill={CC} stroke="#fff" strokeWidth="2.5" />}
+                                {(sub === 1 || sub === 2) && <text x={X(-0.5) + 18} y={Y(0.5) + 6} fontSize="20" fontWeight="800" fill={CC} style={halo}>M</text>}
+                                {sub === 2 && <text x={X(-0.5) - 18} y={Y(0.5) + 6} textAnchor="end" fontSize="20" fontWeight="800" fill={CC} style={halo}>K</text>}
+                                {sub >= 3 && <text x={X(-0.5) + 18} y={Y(0.5) + 6} fontSize="20" fontWeight="800" fill={CC} style={halo}>M = K</text>}
+                                <Pt x={2} y={-1} X={X} Y={Y} c={CA} name="A" r={7} {...lab(2, -1, X, Y)} dy={30} />
+                                <Pt x={1} y={3} X={X} Y={Y} c={CB} name="B" r={7} {...lab(1, 3, X, Y)} />
+                                <Pt x={-3} y={2} X={X} Y={Y} c={CC} name="C" r={7} dx={-12} anchor="end" dy={-14} />
+                                <Pt x={-2} y={-2} X={X} Y={Y} c={CD3} name="D" r={7} dx={-12} anchor="end" dy={28} />
+                            </>
+                        )}
+                    </Plane>
+                </div>
+            );
+            return <Layout left={left} right={right} nav={nav} onReset={onReset} />;
+        };
+
+        // =====================================================================
+        // 10. Розв'язуємо вправи 8.1, 8.2, 8.4, 8.7 (кожен пункт окремо)
+        // =====================================================================
+        const EX = [
+            {
+                id: '8.1 (1)', stmt: <p>Знайдіть відстань від початку координат до точки <Latex math="A(0;\,2)" />.</p>,
+                pts: [['O', 0, 0, '#334155', false], ['A', 0, 2, CA]], segs: [['O', 'A', 1]],
+                steps: [
+                    { lines: ['OA=\\sqrt{(0-0)^2+(2-0)^2}=\\sqrt{0^2+2^2}'], hl: ['OA'] },
+                    { lines: ['OA=\\sqrt{0+4}=\\sqrt{4}'], ans: 'OA=2', hl: ['OA'] }
+                ]
+            },
+            {
+                id: '8.1 (2)', stmt: <p>Знайдіть відстань від початку координат до точки <Latex math="B(15;\,8)" />.</p>,
+                pts: [['O', 0, 0, '#334155', false], ['B', 15, 8, CB]], segs: [['O', 'B', 1]],
+                steps: [
+                    { lines: ['OB=\\sqrt{(15-0)^2+(8-0)^2}=\\sqrt{15^2+8^2}'], legs: [[0, 0, 15, 8]], hl: ['OB'] },
+                    { lines: ['OB=\\sqrt{225+64}=\\sqrt{289}'], ans: 'OB=17', hl: ['OB'] }
+                ]
+            },
+            {
+                id: '8.1 (3)', stmt: <p>Знайдіть відстань від початку координат до точки <Latex math="C(-1;\,2)" />.</p>,
+                pts: [['O', 0, 0, '#334155', false], ['C', -1, 2, CC]], segs: [['O', 'C', 1]],
+                steps: [
+                    { lines: ['OC=\\sqrt{(-1-0)^2+(2-0)^2}=\\sqrt{(-1)^2+2^2}'], legs: [[0, 0, -1, 2]], hl: ['OC'] },
+                    { lines: ['OC=\\sqrt{1+4}=\\sqrt{5}'], ans: 'OC=\\sqrt{5}', hl: ['OC'] }
+                ]
+            },
+            {
+                id: '8.2 (1)', stmt: <p>Знайдіть відстань між точками <Latex math="A" /> і <Latex math="B" />, якщо <Latex math="A(10;\,14),\ B(5;\,2)" />.</p>,
+                pts: [['A', 10, 14, CA], ['B', 5, 2, CB]], segs: [['A', 'B', 1]],
+                steps: [
+                    { lines: ['AB=\\sqrt{(5-10)^2+(2-14)^2}=\\sqrt{(-5)^2+(-12)^2}'], legs: [[10, 14, 5, 2]], hl: ['AB'] },
+                    { lines: ['AB=\\sqrt{25+144}=\\sqrt{169}'], ans: 'AB=13', hl: ['AB'] }
+                ]
+            },
+            {
+                id: '8.2 (2)', stmt: <p>Знайдіть відстань між точками <Latex math="A" /> і <Latex math="B" />, якщо <Latex math="A(-1;\,2),\ B(4;\,-3)" />.</p>,
+                pts: [['A', -1, 2, CA], ['B', 4, -3, CB]], segs: [['A', 'B', 1]],
+                steps: [
+                    { lines: ['AB=\\sqrt{(4-(-1))^2+(-3-2)^2}=\\sqrt{5^2+(-5)^2}'], legs: [[-1, 2, 4, -3]], hl: ['AB'] },
+                    { lines: ['AB=\\sqrt{25+25}=\\sqrt{50}=\\sqrt{25\\cdot2}'], ans: 'AB=5\\sqrt{2}', hl: ['AB'] }
+                ]
+            },
+            {
+                id: '8.4', stmt: <p>Вершинами трикутника є точки <Latex math="A(-1;\,3),\ B(5;\,9),\ C(6;\,2)" />. Доведіть, що трикутник <Latex math="ABC" /> рівнобедрений.</p>,
+                pts: [['A', -1, 3, CA], ['B', 5, 9, CB], ['C', 6, 2, CC]], segs: [['A', 'B', 1], ['B', 'C', 2], ['A', 'C', 3]],
+                steps: [
+                    { lines: ['AB=\\sqrt{(5-(-1))^2+(9-3)^2}=\\sqrt{6^2+6^2}=\\sqrt{72}=6\\sqrt{2}'], hl: ['AB'] },
+                    { lines: ['BC=\\sqrt{(6-5)^2+(2-9)^2}=\\sqrt{1^2+(-7)^2}=\\sqrt{50}=5\\sqrt{2}'], hl: ['BC'] },
+                    { lines: ['AC=\\sqrt{(6-(-1))^2+(2-3)^2}=\\sqrt{7^2+(-1)^2}=\\sqrt{50}=5\\sqrt{2}'], hl: ['AC'] },
+                    { txt: 'BC = AC, отже, трикутник ABC рівнобедрений з основою AB.', ans: 'BC=AC=5\\sqrt{2}', hl: ['BC', 'AC'], ticks: [['B', 'C'], ['A', 'C']] }
+                ]
+            },
+            {
+                id: '8.7 (1)', stmt: <p>Дано точки <Latex math="O(0;\,0),\ M(10;\,4)" />. Знайдіть координати середини відрізка <Latex math="OM" />.</p>,
+                pts: [['O', 0, 0, '#334155', false], ['M', 10, 4, CB], ['S', 5, 2, CC, undefined, 2]], segs: [['O', 'M', 1]],
+                steps: [
+                    { txt: <span>Нехай <Latex math="S(x_0;\,y_0)" /> — середина відрізка <Latex math="OM" />.</span>, lines: ['x_0=\\dfrac{0+10}{2}=5'], hl: ['OM'] },
+                    { lines: ['y_0=\\dfrac{0+4}{2}=2'], ans: 'S(5;\\,2)', hl: ['OM'], ticks: [['O', 'S'], ['S', 'M']] }
+                ]
+            },
+            {
+                id: '8.7 (2)', stmt: <p>Дано точки <Latex math="O(0;\,0),\ K(6;\,-8)" />. Знайдіть координати середини відрізка <Latex math="OK" />.</p>,
+                pts: [['O', 0, 0, '#334155', false], ['K', 6, -8, CB], ['S', 3, -4, CC, undefined, 2]], segs: [['O', 'K', 1]],
+                steps: [
+                    { txt: <span>Нехай <Latex math="S(x_0;\,y_0)" /> — середина відрізка <Latex math="OK" />.</span>, lines: ['x_0=\\dfrac{0+6}{2}=3'], hl: ['OK'] },
+                    { lines: ['y_0=\\dfrac{0+(-8)}{2}=-4'], ans: 'S(3;\\,-4)', hl: ['OK'], ticks: [['O', 'S'], ['S', 'K']] }
+                ]
+            }
+        ];
+        const ItemEx = ({ nav, setReady, onReset }) => {
+            const [t, setT] = usePS('i16.t', 0);
+            const [prog, setProg] = usePS('i16.prog', {});
+            const endRef = useRef(null);
+            const task = EX[t];
+            const k = prog[task.id] || 0;
+            const isDone = (e) => (prog[e.id] || 0) >= e.steps.length;
+            useEffect(() => { setReady(EX.every(isDone)); }, [prog]);
+            useEffect(() => { if (endRef.current && endRef.current.scrollIntoView) endRef.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [k, t]);
+            const adv = () => setProg((p) => ({ ...p, [task.id]: (p[task.id] || 0) + 1 }));
+
+            const left = (
+                <>
+                    <div className="grid grid-cols-4 gap-1.5">
+                        {EX.map((e, i) => <Chip key={e.id} active={t === i} done={isDone(e)} onClick={() => setT(i)} className="!px-1 !text-[0.9rem]">{e.id}</Chip>)}
+                    </div>
+                    <div key={task.id} className="space-y-2.5">
+                        <Card className="space-y-0.5">
+                            <p className="text-brand font-extrabold">Вправа {task.id} підручника</p>
+                            {task.stmt}
+                        </Card>
+                        {task.steps.slice(0, k).map((s, i) => <StepCard key={i} s={s} />)}
+                        {k < task.steps.length && <DownBtnS onClick={adv} />}
+                        {k >= task.steps.length && t < EX.length - 1 && (
+                            <button onClick={() => setT(t + 1)} className="w-full min-h-[2.6rem] rounded-xl border-2 border-brand/40 bg-brandLight text-brand font-bold cursor-pointer active:scale-95">Наступна вправа →</button>
+                        )}
+                    </div>
+                    <div ref={endRef} />
+                </>
+            );
+            const right = (
+                <div className="flex-1 min-h-0">
+                    <TaskFig task={task} k={k} fill />
+                </div>
+            );
+            return <Layout left={left} right={right} nav={nav} onReset={onReset} />;
+        };
+
+        // =====================================================================
+        // 16. Закріплення: середина відрізка
+        // =====================================================================
+        const P17 = { u: 36, ox: 300, oy: 250 };
+        const genMid = (prev) => {
+            for (let t = 0; t < 200; t++) {
+                const type = !prev || Math.random() < 0.5 ? 'mid' : 'end';
+                const x1 = rnd(-6, 6), y1 = rnd(-6, 6), x2 = rnd(-6, 6), y2 = rnd(-6, 6);
+                if (x1 === x2 && y1 === y2) continue;
+                if (prev && prev.A[0] === x1 && prev.A[1] === y1 && prev.B[0] === x2 && prev.B[1] === y2) continue;
+                return { type, A: [x1, y1], B: [x2, y2] };
+            }
+            return { type: 'mid', A: [1, 2], B: [4, 6] };
+        };
+        const Item17 = ({ nav, setReady, onReset }) => {
+            const [task, setTask] = usePS('i17.task', null);
+            const [vx, setVx] = usePS('i17.vx', '');
+            const [vy, setVy] = usePS('i17.vy', '');
+            const [res, setRes] = usePS('i17.res', null);
+            const [tries, setTries] = usePS('i17.tries', 0);
+            const [score, setScore] = usePS('i17.score', 0);
+            const [sol, setSol] = usePS('i17.sol', false);
+            useEffect(() => { if (!task) setTask(genMid(null)); }, []);
+            useEffect(() => { setReady(score >= 3); }, [score]);
+            if (!task) return null;
+            const [x1, y1] = task.A, [x2, y2] = task.B;
+            const x0 = (x1 + x2) / 2, y0 = (y1 + y2) / 2;
+            const mid = task.type === 'mid';
+            const ax = mid ? x0 : x2, ay = mid ? y0 : y2;
+            const check = () => {
+                if (!vx.trim() || !vy.trim() || res === 'ok') return;
+                if (checkNum(vx, ax) && checkNum(vy, ay)) { setRes('ok'); setScore((s) => s + 1); setSol(true); }
+                else { setRes('bad'); setTries((t) => t + 1); }
+            };
+            const next = () => { setTask(genMid(task)); setVx(''); setVy(''); setRes(null); setTries(0); setSol(false); };
+            const inCls = `flex-1 min-w-0 min-h-[2.6rem] px-3 rounded-xl border-2 font-bold text-[1.1rem] outline-none ${res === 'ok' ? 'border-emerald-500 bg-emerald-50' : res === 'bad' ? 'border-red-400 bg-red-50' : 'border-slate-300 focus:border-brand'}`;
+            const onKey = (e) => { if (e.key === 'Enter') check(); };
+
+            const left = (
+                <>
+                    <Card className="space-y-1">
+                        <div className="flex items-center justify-between">
+                            <p className="text-brand font-extrabold">{mid ? 'Знайдіть координати середини відрізка AB' : 'Точка M — середина відрізка AB. Знайдіть координати точки B'}</p>
+                            <span className="rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-0.5 font-extrabold text-[0.95rem] shrink-0 ml-2"><i className="fa-solid fa-star mr-1"></i>{score}</span>
+                        </div>
+                        <p className="text-center text-[1.25rem]">
+                            <span style={{ color: CA }}><Latex math={`A(${tx(x1)};\\,${tx(y1)})`} /></span>{'  і  '}
+                            {mid ? <span style={{ color: CB }}><Latex math={`B(${tx(x2)};\\,${tx(y2)})`} /></span> : <span style={{ color: CC }}><Latex math={`M(${tx(x0)};\\,${tx(y0)})`} /></span>}
+                        </p>
+                        <div className="flex items-center gap-2">
+                            <span className="font-extrabold text-[1.2rem]"><Latex math={mid ? 'x_0=' : 'x_B='} /></span>
+                            <input value={vx} onChange={(e) => { setVx(e.target.value); setRes(null); }} onKeyDown={onKey} placeholder="число" className={inCls} />
+                            <span className="font-extrabold text-[1.2rem]"><Latex math={mid ? 'y_0=' : 'y_B='} /></span>
+                            <input value={vy} onChange={(e) => { setVy(e.target.value); setRes(null); }} onKeyDown={onKey} placeholder="число" className={inCls} />
+                        </div>
+                        <div className="flex gap-2 flex-wrap">
+                            <button onClick={check} className="px-4 min-h-[2.4rem] rounded-xl bg-brand text-white font-bold cursor-pointer active:scale-95">Перевірити</button>
+                            {(res === 'ok' || tries >= 2) && <button onClick={next} className="px-4 min-h-[2.4rem] rounded-xl border-2 border-brand/40 bg-brandLight text-brand font-bold cursor-pointer active:scale-95">Нове завдання →</button>}
+                            {tries >= 2 && !sol && <button onClick={() => setSol(true)} className="px-4 min-h-[2.4rem] rounded-xl border-2 border-slate-300 bg-white text-slate-700 font-bold cursor-pointer">Показати розв’язання</button>}
+                        </div>
+                        {res === 'ok' && <p className="text-emerald-700 font-extrabold animate-pop"><i className="fa-solid fa-circle-check mr-1"></i>Правильно!</p>}
+                        {res === 'bad' && <p className="text-red-700 font-extrabold animate-pop"><i className="fa-solid fa-circle-xmark mr-1"></i>Неправильно. {tries >= 2 ? 'Подивіться розв’язання.' : 'Спробуйте ще раз.'}</p>}
+                    </Card>
+                    {sol && (mid ? (
+                        <Card className="space-y-0.5">
+                            <p className="text-center"><Latex math={`x_0=\\dfrac{${tx(x1)}+${neg(x2)}}{2}=\\dfrac{${tx(x1 + x2)}}{2}=${tx(x0)}`} /></p>
+                            <p className="text-center"><Latex math={`y_0=\\dfrac{${tx(y1)}+${neg(y2)}}{2}=\\dfrac{${tx(y1 + y2)}}{2}=${tx(y0)}`} /></p>
+                        </Card>
+                    ) : (
+                        <Card className="space-y-0.5">
+                            <p className="text-center"><Latex math={`\\dfrac{${tx(x1)}+x_B}{2}=${tx(x0)}\\ \\Rightarrow\\ x_B=2\\cdot${neg(x0)}-${neg(x1)}=${tx(x2)}`} /></p>
+                            <p className="text-center"><Latex math={`\\dfrac{${tx(y1)}+y_B}{2}=${tx(y0)}\\ \\Rightarrow\\ y_B=2\\cdot${neg(y0)}-${neg(y1)}=${tx(y2)}`} /></p>
+                        </Card>
+                    ))}
+                    <p className="text-slate-500 font-semibold text-[0.9rem]">Відповідь: число, десятковий дріб із комою (наприклад, −1,5) або звичайний дріб (наприклад, 1/2). Розв’яжіть 3 завдання, щоб перейти далі.</p>
+                </>
+            );
+            const right = (
+                <div className="flex-1 min-h-0">
+                    <Plane {...P17}>
+                        {({ X, Y }) => (
+                            <>
+                                {mid ? (
+                                    <>
+                                        <line x1={X(x1)} y1={Y(y1)} x2={X(x2)} y2={Y(y2)} stroke={res === 'ok' ? CL.ok : CL.brand} strokeWidth="5" strokeLinecap="round" />
+                                        {sol && <Tick a={[x1, y1]} b={[x0, y0]} X={X} Y={Y} />}
+                                        {sol && <Tick a={[x0, y0]} b={[x2, y2]} X={X} Y={Y} />}
+                                        {sol && <Pt x={x0} y={y0} X={X} Y={Y} c={CC} name="M" r={7} {...midLab([x1, y1], [x2, y2], X, Y)} />}
+                                        <Pt x={x1} y={y1} X={X} Y={Y} c={CA} name="A" {...sideLab([x1, y1], [x2, y2], X, Y)} />
+                                        <Pt x={x2} y={y2} X={X} Y={Y} c={CB} name="B" {...sideLab([x2, y2], [x1, y1], X, Y)} />
+                                    </>
+                                ) : (
+                                    <>
+                                        <line x1={X(x1)} y1={Y(y1)} x2={X(sol ? x2 : x0)} y2={Y(sol ? y2 : y0)} stroke={res === 'ok' ? CL.ok : CL.brand} strokeWidth="5" strokeLinecap="round" />
+                                        {sol && <Tick a={[x1, y1]} b={[x0, y0]} X={X} Y={Y} />}
+                                        {sol && <Tick a={[x0, y0]} b={[x2, y2]} X={X} Y={Y} />}
+                                        <Pt x={x1} y={y1} X={X} Y={Y} c={CA} name="A" {...sideLab([x1, y1], [x0, y0], X, Y)} />
+                                        <Pt x={x0} y={y0} X={X} Y={Y} c={CC} name="M" r={7} {...(sol ? midLab([x1, y1], [x2, y2], X, Y) : sideLab([x0, y0], [x1, y1], X, Y))} />
+                                        {sol && <Pt x={x2} y={y2} X={X} Y={Y} c={CB} name="B" {...sideLab([x2, y2], [x1, y1], X, Y)} />}
+                                    </>
+                                )}
+                            </>
+                        )}
+                    </Plane>
+                </div>
+            );
+            return <Layout left={left} right={right} nav={nav} onReset={onReset} />;
+        };
+
+        // =====================================================================
         // Застосунок
         // =====================================================================
         const TOPICS = [
@@ -1332,16 +1980,24 @@
             'Виводимо формулу відстані',
             'Формула відстані: досліджуємо',
             'Відстань від початку координат',
-            'Розв’язуємо письмово: доводимо вид трикутника',
+            'Виводимо формули координат середини відрізка',
+            'Середина відрізка: досліджуємо',
+            'Задача 1: доводимо вид трикутника',
+            'Задача 2: знаходимо кінець відрізка',
+            'Задача 3: доводимо вид чотирикутника',
+            'Розв’язуємо вправи 8.1, 8.2, 8.4, 8.7',
             'Знаходимо невідому координату',
             'Точка на осі, рівновіддалена від двох точок',
             'Чи лежать три точки на одній прямій?',
             'Геометрія навколо нас',
-            'Закріплення: обчисліть самі',
+            'Закріплення: відстань між точками',
+            'Закріплення: середина відрізка',
             'Завдання з підручника'
         ];
         const LAST = TOPICS.length;
-        const ITEMS = [null, Item1, Item2, Item3, Item4, Item5, Item6, Item7, Item8, Item9, Item10, Item11];
+        const ITEMS = [null, Item1, Item2, Item3, Item4, ItemMid, ItemMidLab, Item5, ItemFindEnd, ItemQuad, ItemEx, Item6, Item7, Item8, Item9, Item10, Item17, Item11];
+        // ключі пам’яті кроків (пройдене не доводиться проходити знову)
+        const PFX = [null, 'i1', 'i2', 'i3', 'i4', 'i12', 'i13', 'i5', 'i14', 'i15', 'i16', 'i6', 'i7', 'i8', 'i9', 'i10', 'i17', 'i11'];
 
         const App = () => {
             const [started, setStarted] = useState(false);
@@ -1356,7 +2012,7 @@
             const prev = () => { if (step > 1) go(step - 1); else setMenu(true); };
             const next = () => { if (ready && step < LAST) go(step + 1); };
             const restart = () => { Object.keys(MEM).forEach((key) => delete MEM[key]); setDone({}); setStarted(false); setMenu(false); setStep(0); };
-            const reset = () => { clearMem('i' + step + '.'); setDone((d) => ({ ...d, [step]: false })); setRk((v) => v + 1); };
+            const reset = () => { clearMem(PFX[step] + '.'); setDone((d) => ({ ...d, [step]: false })); setRk((v) => v + 1); };
 
             const btn = "px-3 py-1 min-h-[2.4rem] rounded-full font-semibold transition-all shadow-md active:scale-95 text-[0.95rem] cursor-pointer flex items-center gap-1.5 border";
             const nav = (
@@ -1380,7 +2036,7 @@
                         {!started ? (
                             <div className="absolute inset-0 z-[1000] flex flex-col items-center justify-center bg-panelLeft p-4 text-center">
                                 <h1 className="text-[2.2rem] md:text-[3.2rem] font-bold text-slate-800 mb-8 animate-fade-in leading-tight">
-                                    <span className="text-brand">Відстань між двома точками</span><br />із заданими координатами
+                                    <span className="text-brand">Відстань між двома точками</span><br />із заданими координатами<br />та координати середини відрізка
                                 </h1>
                                 <button onClick={() => { setStarted(true); setMenu(true); }}
                                     className="px-6 py-3 bg-white border border-brand/30 text-brand rounded-full shadow-md hover:shadow-lg transition-all active:scale-95 text-[1rem] uppercase tracking-widest cursor-pointer animate-pop flex items-center gap-4 group">
