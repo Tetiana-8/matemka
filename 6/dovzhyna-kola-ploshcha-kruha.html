@@ -159,6 +159,16 @@ nav .mid{display:flex;align-items:center;gap:.9rem}
   #plabel{display:none}
   nav .btn{padding:.3rem .8rem;font-size:1rem}
 }
+.leaf{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem}
+.lcol{background:#fff;border:2px solid var(--line2);border-radius:1rem;padding:.8rem 1.1rem}
+.lh{font-weight:900;font-size:1.3rem;color:var(--acc);margin-bottom:.3rem}
+.lex{background:var(--soft);border-radius:.8rem;padding:.4rem .9rem;margin-bottom:.7rem}
+.lexs{font-size:1.4rem;font-weight:700;line-height:1.5}
+.lrow{display:flex;align-items:center;gap:.5rem;font-size:1.6rem;font-weight:800;margin:.5rem 0}
+.lq{min-width:5.2rem}.lar{color:var(--muted)}
+.lin{width:5.5rem}
+.lbar{display:flex;align-items:center;gap:1rem;margin-top:.9rem;flex-wrap:wrap}
+@media (max-width:700px){.leaf{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -351,6 +361,40 @@ function pMem(root){
   </div></div>`;
 }
 
+/* ---------- листок-тренажер ---------- */
+function pLeaf(root){
+  let items;
+  function gen(){
+    const pick=(n,lo,hi,ex)=>{const a=[];while(a.length<n){const r=rnd(lo,hi);if(r!==ex&&!a.includes(r))a.push(r);}return a;};
+    items={l:pick(3,6,20,5),s:pick(3,4,15,6)};
+  }
+  gen();
+  function draw(){
+    const row=(kind,r,i)=>`<div class="lrow"><span class="lq">${R} = ${r}</span><span class="lar">→</span><span class="lf">${kind==='l'?L:S} =</span><input class="inp lin" data-k="${kind}" data-r="${r}" inputmode="numeric" autocomplete="off"><span class="lpi">${PI}</span></div>`;
+    root.innerHTML=`<div class="inner"><div class="leaf">
+      <div class="lcol"><div class="lh">Довжина кола</div>
+        <div class="lex"><div class="formula" style="font-size:1.8rem;padding:.1rem 0">${L} = 2${PI}${R}</div><div class="lexs">${R} = 5<br>${L} = 2 · ${PI} · 5<br>${L} = 10${PI}</div></div>
+        ${items.l.map(r=>row('l',r)).join('')}</div>
+      <div class="lcol"><div class="lh">Площа круга</div>
+        <div class="lex"><div class="formula" style="font-size:1.8rem;padding:.1rem 0">${S} = ${PI}${R}²</div><div class="lexs">${R} = 6<br>${S} = ${PI} · 6²<br>${S} = 36${PI}</div></div>
+        ${items.s.map(r=>row('s',r)).join('')}</div>
+    </div>
+    <div class="lbar"><button class="btn" id="lchk">Перевірити</button><button class="btn light" id="lnew">Нові числа ↻</button><span class="fb" id="lfb">&nbsp;</span></div></div>`;
+    const inps=[...root.querySelectorAll('.lin')];
+    const check=()=>{let good=0,filled=0;
+      inps.forEach(el=>{const r=+el.dataset.r,ans=el.dataset.k==='l'?2*r:r*r;const t=el.value.trim();
+        if(t===''){el.classList.remove('ok','bad');return;} filled++;
+        const v=parseFloat(t.replace(',','.')); const ok=v===ans; el.classList.toggle('ok',ok); el.classList.toggle('bad',!ok); if(ok)good++;});
+      const fb=$('#lfb',root);
+      if(good===inps.length){fb.className='fb ok';fb.textContent='Правильно! Усі відповіді правильні.';}
+      else{fb.className='fb bad';fb.textContent=filled?'Є помилки — перевірте червоні клітинки.':'Заповніть відповіді.';}};
+    $('#lchk',root).onclick=check;
+    inps.forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter')check();}));
+    $('#lnew',root).onclick=()=>{gen();draw();};
+  }
+  draw();
+}
+
 /* ---------- вправи ---------- */
 const r3=x=>Math.round(x*1000)/1000;
 const mk=(n,cond,pre,unit,ans,tol,hint,rec,fin)=>({n,cond,inp:[{pre,unit,ans,tol}],hint,rec,fin});
@@ -465,7 +509,8 @@ function restart(){state.scored={};state.light={g:0,y:0,r:0};state.si=-1;showSta
 const stages=[
   {name:'Радіус і діаметр',min:4,pages:[quizPage(genRD),quizPage(genSq),quizPage(genPi)]},
   {name:'Довжина кола і площа круга',min:8,pages:[pRoll,pDiam,pRule,pArea,pMem]},
-  {name:'Вправи 725–730',min:14,pages:baseTasks.map(([t,g])=>taskPage(t,g))},
+  {name:'Листок',min:5,pages:[pLeaf]},
+  {name:'Вправи 725–730',min:9,pages:baseTasks.map(([t,g])=>taskPage(t,g))},
   {name:'Різнотипні задачі',min:14,pages:otherTasks.map(t=>taskPage(t))},
   {name:'Світлофор',min:5,pages:[pLight]}
 ];
