@@ -102,6 +102,12 @@ svg .vl.s{font-size:14px}
 #bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .bv{position:absolute;height:auto;opacity:.2}
 #app{position:relative;z-index:1}
+.flyer{position:fixed;left:0;top:var(--fy,30vh);z-index:2000;pointer-events:none;display:flex;flex-direction:column;align-items:center;animation:flyAcross 2.8s linear forwards;will-change:transform}
+.flyer svg{width:clamp(110px,19vw,210px);height:auto;display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+.flyer .sign{background:#efcf99;border:3px solid #7a5428;border-radius:12px;padding:3px 16px;font:800 clamp(18px,3.4vw,30px) Nunito,sans-serif;color:#5b3a1e;box-shadow:0 3px 8px rgba(0,0,0,.25);position:relative;margin-bottom:-6px}
+.flyer .sign:after{content:"";position:absolute;left:50%;bottom:-12px;width:8px;height:12px;margin-left:-4px;background:#7a5428}
+@keyframes flyAcross{0%{transform:translate(-280px,0) rotate(-6deg)}20%{transform:translate(18vw,-22px) rotate(5deg)}40%{transform:translate(38vw,8px) rotate(-4deg)}60%{transform:translate(58vw,-22px) rotate(5deg)}80%{transform:translate(78vw,8px) rotate(-4deg)}100%{transform:translate(calc(100vw + 40px),-10px) rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){.flyer{animation-duration:4s}}
 </style>
 </head>
 <body>
@@ -660,6 +666,15 @@ function terminate(){
   T.rec=rec;T.view='ended';$('#noticeHost').innerHTML='';render();window.scrollTo(0,0);
   saveResult(rec);
 }
+function cheer(){
+  const old=document.querySelector('.flyer');if(old)old.remove();
+  const d=document.createElement('div');d.className='flyer';
+  d.style.setProperty('--fy',(18+Math.random()*34)+'vh');
+  const v=Math.random()<0.5?['bvA','0 0 200 200']:['bvB','0 0 230 190'];
+  d.innerHTML='<div class="sign">Молодець!</div><svg viewBox="'+v[1]+'"><use href="#'+v[0]+'"/></svg>';
+  document.body.appendChild(d);
+  setTimeout(()=>{if(d.parentNode)d.remove();},3000);
+}
 function doAnswer(){
   if(T.done[T.i]||!canAnswer())return;
   const t=T.tasks[T.i],res=checkTask(t,T.ans[T.i]);
@@ -667,6 +682,7 @@ function doAnswer(){
   if(T.i===T.tasks.length-1){ // останнє завдання: одразу записуємо результат
     const rec=buildRecord(true,'');T.rec=rec;saveResult(rec);}
   render();
+  if(res.frac===1)cheer();
 }
 
 // ---------- події ----------
