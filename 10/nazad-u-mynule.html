@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Гра «Назад у минуле»</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--p:#7a55b5;--pd:#4f3480;--pl:#efe8fa;--line:#d3c3ee;--ok:#2f8f5b;--okl:#e3f5ea;--no:#b8506a;--nol:#fbe9ee}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;background:#f8f5fd;color:#33294a;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+@media(max-width:860px),(max-height:560px){body{height:auto;min-height:100vh;overflow:auto}}
+button{font:inherit;cursor:pointer;border:1.5px solid var(--line);background:#fff;color:var(--pd);border-radius:12px;padding:7px 14px;font-weight:600}
+button:hover{background:var(--pl)}button:disabled{opacity:.4;cursor:default}
+button.main{background:var(--p);border-color:var(--p);color:#fff}
+button.on{background:var(--okl);border-color:var(--ok);color:var(--ok)}
+header{display:flex;gap:10px;align-items:center;padding:8px 16px;background:var(--pl);border-bottom:1.5px solid var(--line);flex-wrap:wrap}
+h1{font-size:19px;color:var(--pd);margin-right:auto}
+.sc{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:4px 14px;font-weight:700}
+.sc b{font-size:21px;color:var(--p);margin-left:8px}
+main{flex:1;min-height:0;padding:12px 16px;display:flex;flex-direction:column}
+footer{text-align:center;color:#8d869a;font-size:10px;letter-spacing:.08em;padding:4px}
+.center{margin:auto;max-width:900px;width:100%;text-align:center}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:14px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.doss{width:200px;padding:16px 10px;font-size:17px;border-radius:18px}
+.doss span{display:block;font-size:44px}
+.game{flex:1;min-height:0;display:grid;grid-template-columns:1.05fr 1fr;gap:14px}
+@media(max-width:860px){.game{grid-template-columns:1fr}}
+.col{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto}
+.pic{position:relative;width:100%;max-width:520px;margin:0 auto;aspect-ratio:4/3;flex:0 1 auto;min-height:220px;border-radius:18px;overflow:hidden;border:2px solid var(--line);background:#fff}
+.pic>svg,.pic>img{width:100%;height:100%;display:block;object-fit:contain}
+.tiles{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.tile{background:#b9a3e0;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff;font-weight:700;transition:opacity .9s,transform .9s}
+.tile.open{opacity:0;transform:scale(.3) rotate(12deg);pointer-events:none}
+.clues{list-style:none;display:flex;flex-direction:column;gap:4px}
+.clues li{background:#fff8dc;border:1.5px solid #ecdc9c;border-radius:10px;padding:4px 12px;font-size:16px}
+.q{font-size:clamp(19px,2.3vw,27px);font-weight:600;text-align:center;line-height:1.55}
+.ans{font-size:24px;color:var(--ok);background:var(--okl);border-radius:12px;padding:6px;text-align:center;font-weight:700}
+.opts{display:flex;gap:12px;justify-content:center;font-size:21px}
+.opts div{border:1.5px dashed var(--p);border-radius:10px;padding:3px 18px}
+.team{display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-top:1.5px solid var(--pl);padding-top:8px}
+.team strong{width:100%;font-size:14px}
+.team button{font-size:14px;padding:5px 10px}
+.rad{display:inline-block;white-space:nowrap}.rad i{font-style:normal;border-top:2px solid;padding:0 3px}
+sup{font-size:.62em}
+.fact{background:var(--okl);border:1.5px solid #b5ddc6;border-radius:14px;padding:10px 14px;font-size:17px;line-height:1.45}
+.fig{display:block;margin:6px auto 0;height:140px}
+label.n{display:inline-block;border:1.5px solid var(--line);border-radius:12px;padding:6px 14px;background:#fff;margin:3px}
+.hid{display:none}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px;line-height:1.3}.fr>span{padding:0 6px}.fr>span+span{border-top:2px solid}
+#ov{position:fixed;inset:0;z-index:10;background:#f8f5fd;overflow:auto;padding:0 16px 40px}
+.sheet{max-width:980px;margin:0 auto;font-size:clamp(20px,2.4vw,29px);line-height:1.65}
+.bartop{position:sticky;top:0;background:#f8f5fd;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1.5px solid var(--line);color:var(--pd);z-index:1}
+.sheet .q{font-size:1em;margin:14px 0}.sheet .fig{height:220px}
+.sheet h3{color:var(--pd);font-size:1em;margin:6px 0}
+.sheet ol{padding-left:1.4em}.sheet li{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 16px;margin-bottom:10px}
+.sheet .ans{font-size:1.05em;padding:10px}
+.team.solo{flex-wrap:nowrap;padding-top:4px}.team.solo strong{width:auto;flex:1}.team.solo button{padding:3px 8px}
+
+.chest{margin:auto;cursor:pointer;background:none;border:0;text-align:center}.chest:hover{background:none}
+.chest svg{width:min(520px,88vw);display:block;overflow:visible}
+.lid{transform-origin:100px 150px;transform-box:view-box;transition:transform 1.3s cubic-bezier(.3,1.4,.5,1)}
+.open .lid{transform:rotate(-104deg)}
+.glow{opacity:0;transition:opacity 1.2s .3s}.open .glow{opacity:1}
+.spark{opacity:0}.open .spark{animation:up 1.6s ease-out forwards}
+@keyframes up{0%{opacity:0;transform:translateY(70px)}40%{opacity:1}100%{opacity:0;transform:translateY(-90px)}}
+.open .lockp{opacity:0;transition:opacity .2s}
+.doss{animation:pop .5s backwards}@keyframes pop{from{opacity:0;transform:translateY(40px) scale(.4)}}
+.who{display:flex;align-items:center;gap:6px;border-top:1.5px solid var(--pl);padding-top:5px}.who strong{flex:1;font-size:15px}
+.who button{padding:3px 10px;font-size:14px}button.bad{background:var(--nol);border-color:var(--no);color:var(--no)}
+.src{font-size:12px;color:#6f6786;text-align:center;line-height:1.4}.src a{color:var(--p)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>🎁 Назад у минуле</h1><div id="scores" style="display:flex;gap:8px"></div><button id="home">🎁 Скриня</button></header>
+<main id="app"></main>
+<div id="ov" class="hid"></div>
+<footer>Автор розробки <b>Ковтун Тетяна</b></footer>
+<script>
+const R=(x,n="")=>`<span class="rad">${n?`<sup>${n}</sup>`:""}√<i>${x}</i></span>`;
+const svg=b=>`<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,sans-serif">${b}</svg>`;
+
+const W=`fill="#c99a63" stroke="#6e4a26" stroke-width="3"`,M=`fill="#8b9099" stroke="#3f434a" stroke-width="3"`;
+const bg=b=>svg(`<rect width="400" height="300" fill="#f7efe2"/>`+b);
+const loop=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join("");
+const P={
+arif:()=>bg(`<rect x="50" y="110" width="280" height="130" rx="20" ${M}/>${loop(9,i=>`<rect x="${80+i*24}" y="125" width="8" height="75" rx="4" fill="#2f3237"/><circle cx="${84+i*24}" cy="${140+(i*17)%48}" r="7" fill="#e8d2ad" stroke="#6e4a26"/>`)}<rect x="75" y="212" width="230" height="18" fill="#fdf8e4" stroke="#3f434a"/><path d="M330 175h35v-55" stroke="#3f434a" stroke-width="10" fill="none"/><circle cx="365" cy="112" r="14" ${W}/>`),
+film:()=>bg(`<rect x="110" y="110" width="170" height="110" rx="18" ${M}/><rect x="280" y="138" width="55" height="56" ${M}/><circle cx="340" cy="166" r="30" fill="#bfe2f5" stroke="#3f434a" stroke-width="6"/><path d="M135 220l-20 40h160l-20-40" ${M}/><rect x="175" y="45" width="34" height="200" fill="#4a3b2a" opacity=".85"/>${loop(9,i=>`<rect x="181" y="${52+i*22}" width="22" height="14" fill="#f8e7c6"/>`)}<circle cx="192" cy="42" r="20" ${W}/>`),
+wash:()=>bg(`<path d="M105 25h190v245h-30v-30H135v30h-30z" ${W}/><rect x="135" y="75" width="130" height="150" fill="#b9bfc6" stroke="#3f434a" stroke-width="3"/>${loop(10,i=>`<path d="M137 ${86+i*14}q64 9 126 0" stroke="#6b7078" stroke-width="5" fill="none"/>`)}<rect x="135" y="40" width="130" height="24" rx="8" fill="#e8d2ad" stroke="#6e4a26" stroke-width="2"/>`),
+iron:()=>bg(`<path d="M55 225Q120 120 335 130v95z" ${M}/><path d="M50 225h290v22H50z" fill="#5a5f67" stroke="#2f3237" stroke-width="3"/><path d="M95 165q100-55 240-48v14Q190 125 95 180z" fill="#6d727a" stroke="#3f434a" stroke-width="3"/><path d="M150 128V75M295 118V75" stroke="#3f434a" stroke-width="13"/><rect x="125" y="55" width="195" height="30" rx="15" ${W}/>${loop(5,i=>`<circle cx="${150+i*40}" cy="195" r="10" fill="#f28c28" stroke="#2f3237" stroke-width="4"/>`)}`),
+rubel:()=>bg(`<path d="M25 80h55l20-18h265v55H100l-20-18H25a9 9 0 010-19z" ${W}/>${loop(14,i=>`<path d="M${120+i*17} 117l8 14 9-14" ${W}/>`)}<rect x="75" y="180" width="250" height="60" rx="14" fill="#f2f0ea" stroke="#8d8a80" stroke-width="3"/><path d="M75 200H35a10 10 0 000 20h40M325 200h40a10 10 0 010 20h-40" ${W}/><path d="M105 182q14 28 0 56M135 182q14 28 0 56" stroke="#c0504d" stroke-width="4" fill="none"/>`),
+yoke:()=>bg(`<path d="M35 105Q95 55 160 82q40 25 80 0 65-27 125 23l-8 16q-55-42-108-20-49 30-98 0-53-22-108 20z" ${W}/>${[55,345].map(x=>`<path d="M${x} 112L${x-38} 185M${x} 112L${x+38} 185" stroke="#4d4d4d" stroke-width="3"/><path d="M${x-40} 183h80l-12 75h-56z" ${M}/><ellipse cx="${x}" cy="183" rx="40" ry="9" fill="#7ec3e8" stroke="#3f434a" stroke-width="3"/>`).join("")}`),
+churn:()=>bg(`<path d="M145 100h110l22 180H123z" ${W}/><path d="M140 140h120M132 205h136M126 260h148" stroke="#4d4d4d" stroke-width="9"/><ellipse cx="200" cy="100" rx="58" ry="14" fill="#a97a45" stroke="#6e4a26" stroke-width="3"/><rect x="192" y="18" width="16" height="84" rx="8" ${W}/>`),
+slide:()=>bg(`<g stroke="#5c5340" stroke-width="2"><rect x="15" y="100" width="370" height="100" rx="6" fill="#fdf8e4"/><rect x="45" y="132" width="360" height="36" fill="#f3e7b4"/></g>${[[132,-1],[132,1],[168,1]].map(([y,d])=>loop(9,i=>{const x=30+340*Math.log10(i+1);return `<path d="M${x} ${y}v${11*d}" stroke="#222"/><text x="${x}" y="${d>0?y+22:y-14}" font-size="10" text-anchor="middle">${i+1}</text>`})).join("")}<rect x="180" y="86" width="46" height="128" rx="6" fill="#bfe2f5" fill-opacity=".45" stroke="#3f434a" stroke-width="4"/><path d="M203 90v120" stroke="#d2553f" stroke-width="2"/>`),
+punch:()=>bg(`<path d="M45 75h325v160H20V100z" fill="#f4e3b2" stroke="#8a7440" stroke-width="3"/>${loop(8,r=>loop(30,c=>{const x=40+c*10.6,y=92+r*17;return (c*7+r*5+c*r)%9<2?`<rect x="${x}" y="${y}" width="6" height="11" fill="#2f2a22"/>`:`<text x="${x+3}" y="${y+9}" font-size="8" text-anchor="middle" fill="#9b8650">${r}</text>`}))}`),
+tape:()=>bg(`<rect x="45" y="70" width="270" height="170" rx="14" fill="#5d5670" stroke="#2c2838" stroke-width="3"/><rect x="65" y="88" width="230" height="104" rx="8" fill="#f8e7c6"/><path d="M75 102h210M75 114h210" stroke="#d2553f" stroke-width="3"/>${[125,235].map(x=>`<circle cx="${x}" cy="155" r="27" fill="#fff" stroke="#2c2838" stroke-width="3"/><circle cx="${x}" cy="155" r="13" fill="none" stroke="#2c2838" stroke-width="7" stroke-dasharray="7 6"/>`).join("")}<path d="M95 240l18-35h134l18 35z" fill="#46405a"/><g transform="rotate(-38 235 155)"><rect x="235" y="145" width="150" height="20" fill="#f2c230" stroke="#8a6a0e" stroke-width="2"/><rect x="385" y="145" width="16" height="20" fill="#e78ba0"/></g>`)
+};
+const cube=`<svg class="fig" viewBox="0 0 220 190" stroke="#4f3480" stroke-width="2" fill="none" font-size="14"><path d="M30 165h110V55H30zM30 55l45-35h110l-45 35M185 20v110l-45 35"/><path d="M30 165l45-35h110M75 130V20" stroke-dasharray="5 4"/><path d="M30 55L185 20" stroke="#d2553f" stroke-width="3"/><path d="M185 130L140 55" stroke="#2f8f5b" stroke-width="3"/><g stroke="none" fill="#33294a"><text x="14" y="180">A</text><text x="140" y="183">B</text><text x="190" y="138">C</text><text x="78" y="124">D</text><text x="8" y="54">A₁</text><text x="144" y="69">B₁</text><text x="190" y="18">C₁</text><text x="66" y="15">D₁</text></g></svg>`;
+const sq=`<svg class="fig" viewBox="0 0 220 180" stroke="#4f3480" stroke-width="2" fill="none" font-size="14"><path d="M40 125L75 165H190L155 125" /><path d="M40 125h115" stroke-dasharray="5 4"/><path d="M40 125V20" stroke="#d2553f" stroke-width="3"/><path d="M40 20L75 165" stroke="#2f8f5b"/><path d="M40 20l150 145" stroke-dasharray="5 4"/><path d="M40 20l115 105" stroke-dasharray="5 4"/><g stroke="none" fill="#33294a"><text x="23" y="132">A</text><text x="66" y="179">B</text><text x="193" y="176">C</text><text x="158" y="120">D</text><text x="35" y="14">M</text></g></svg>`;
+
+const Q=(t,a,w)=>[t,a,w];
+const D=[
+{pic:P.wash,name:"Пральна дошка",use:"На ребристій поверхні терли мокру білизну, коли прали руками.",fact:"Пральна дошка стала ще й музичним інструментом: на ній грають у деяких джазових гуртах."},
+{pic:P.iron,name:"Вугільна праска",use:"Усередину клали розжарене вугілля і прасували одяг без електрики.",fact:"Щоб вугілля не згасало, праску розмахували: повітря проходило крізь бічні отвори."},
+{pic:P.rubel,name:"Рубель і качалка",use:"Білизну намотували на качалку і катали рубцюватим рубелем, щоб розгладити. Це «прасування» без праски.",fact:"Рубелі часто прикрашали різьбленням і дарували нареченим."},
+{pic:P.yoke,name:"Коромисло",use:"На ньому носили на плечах два відра води від криниці.",fact:"Вага двох відер розподіляється на плечі, а руки лише притримують їх."},
+{pic:P.churn,name:"Маслобійка",use:"У ній довго били вершки або сметану, доки не утворювалося масло.",fact:"Рідину, що залишалася після збивання, називають маслянкою, і її пили."},
+{pic:P.slide,name:"Логарифмічна лінійка",use:"Нею множили, ділили й добували корені, коли не було калькуляторів.",fact:"Логарифмічну лінійку брали з собою навіть астронавти, які летіли на Місяць."},
+{pic:P.punch,name:"Перфокарта",use:"Дірочками на картках записували програми й дані для перших комп'ютерів.",fact:"Одна програма могла займати цілу коробку карток. Якщо їх розсипати, доводилося складати по порядку."},
+{pic:P.tape,head:"Для чого тут була ручка?",name:"Аудіокасета й ручка",use:"Ручкою або олівцем крутили котушку, щоб перемотати плівку й не садити батарейки.",fact:"Шестигранна ручка чи олівець якраз підходили до отвору з зубчиками."},
+{pic:P.arif,name:"Арифмометр «Фелікс»",use:"Механічна лічильна машинка: числа виставляли важелями, а потім крутили ручку.",fact:"Щоб помножити на 23, ручку крутили 3 рази, зсували каретку і крутили ще 2 рази."},
+{pic:P.film,name:"Фільмоскоп",use:"Через нього показували на стіні діафільми: кадри з малюнками й підписами.",fact:"Плівку прокручували вручну, а підписи зазвичай читали вголос дорослі або діти."}];
+const C="https://commons.wikimedia.org/wiki/";
+const PH=[
+["WaschbrettUSAH1a.jpg","Пральна дошка з ребристим цинковим полотном. Музей просто неба Roscheider Hof, Німеччина."],
+["Charcoal_iron.jpg","Вугільна праска. Фото: Vincent de Groot, 2006."],
+["Rubel.JPG","Рубель, предмет домашнього вжитку. Фото 2011 року, VladimirZhV."],
+["Tragjoch Beldemer Lippert.jpg","Коромисло німецького торговця Бельдемера Ліпперта (1888–1963)."],
+["Butter_Churn.JPG","Маслобійка в Музеї сільського життя Сомерсета, Англія. Фото: Rodw, 2008."],
+["Sliderule_2005.jpg","Логарифмічна лінійка Aristo 868, на ній обчислено 1,3 · 2 = 2,6. Фото: Roger McLassus, 2005."],
+["Punch_card_80_columns_(1).jpg","Перфокарта на 80 стовпців за стандартом IBM. Фото: Harke, 2010."],
+["Cassette audio et stylo Bic.jpg","Аудіокасета й кулькова ручка: два винаходи XX століття. Фото: Céréales Killer, 2021."],
+["Арифмометр Феликс.JPG","Арифмометр «Фелікс»."],
+["F scope Znayka.jpg","Дитячий фільмоскоп «Знайка»."]];
+const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pk=l=>l[ri(0,l.length-1)],mn=n=>n<0?"−"+(-n):""+n,sg=n=>n<0?"− "+(-n):"+ "+n;
+const cubeF=cube.replace(/<path d="M30 55L185 20"[^>]*\/>/,"").replace(/<path d="M185 130L140 55"[^>]*\/>/,"");
+const F=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const PW=(x,p,q)=>`${x}<sup>${p}/${q}</sup>`;
+const TRIP=[[3,4,5],[6,8,10],[5,12,13],[9,12,15],[8,15,17],[7,24,25],[12,16,20],[10,24,26]];
+const G={
+mono(){const n=pk([3,4,5,6]),p=ri(1,3);let q=ri(1,3);if(q===p)q=p%3+1;const ev=n%2===0,f=x=>x**n,big=Math.max(p,q);
+ const lo=ev?0:f(-p),hi=ev?f(big):f(q);
+ return [`Знайдіть найменше і найбільше значення функції y = x<sup>${n}</sup> на проміжку [−${p}; ${q}].`,`найменше ${mn(lo)}, найбільше ${hi}`,
+ ev?[`Показник ${n} парний: на (−∞; 0] функція спадає, на [0; +∞) зростає.`,`Точка 0 належить проміжку, тому найменше значення y(0) = 0.`,`Найбільше значення шукаємо на кінцях: y(−${p}) = ${f(p)}, y(${q}) = ${f(q)}. Більше з них ${hi}.`]
+   :[`Показник ${n} непарний: функція зростає на всій числовій прямій.`,`Найменше значення буде в лівому кінці: y(−${p}) = ${mn(lo)}.`,`Найбільше значення буде в правому кінці: y(${q}) = ${hi}.`]]},
+cnt(){const t=pk(["even","odd","none","irr","shift","shiftodd"]),Q="Скільки коренів має рівняння? Назвіть їх: ";
+ if(t==="even"){const [n,c]=pk([[4,2],[4,3],[4,5],[6,2],[6,3]]),a=c**n;return [`${Q}x<sup>${n}</sup> = ${a}`,`два: x = −${c} і x = ${c}`,[`Показник ${n} парний, права частина додатна, тому коренів два.`,`x = ±${R(a,n)} = ±${c}`,`Перевірка: (−${c})<sup>${n}</sup> = ${c}<sup>${n}</sup> = ${a}.`]]}
+ if(t==="odd"){const [n,c]=pk([[3,-2],[3,-3],[3,4],[5,-2],[5,-3],[7,-2]]),a=c**n;return [`${Q}x<sup>${n}</sup> = ${mn(a)}`,`один: x = ${mn(c)}`,[`Показник ${n} непарний, тому корінь один за будь-якої правої частини.`,`x = ${R(mn(a),n)} = ${mn(c)}`,`Перевірка: (${mn(c)})<sup>${n}</sup> = ${mn(a)}.`]]}
+ if(t==="none"){const n=pk([4,6,8]),a=pk([1,4,16,64,81]);return [`${Q}x<sup>${n}</sup> = −${a}`,"коренів немає",[`Показник ${n} парний, тому x<sup>${n}</sup> ≥ 0 для будь-якого x.`,`Праворуч від'ємне число −${a}, отже рівність неможлива.`]]}
+ if(t==="irr"){const n=pk([3,4,5,6]),a=pk([5,7,10,12]),ev=n%2===0;return [`${Q}x<sup>${n}</sup> = ${a}`,ev?`два: x = −${R(a,n)} і x = ${R(a,n)}`:`один: x = ${R(a,n)}`,[ev?`Показник ${n} парний, ${a} > 0, тому коренів два.`:`Показник ${n} непарний, тому корінь один.`,`Число ${a} не є ${n}-м степенем цілого числа, тому відповідь записуємо за допомогою знака кореня.`,ev?`x = ±${R(a,n)}`:`x = ${R(a,n)}`]]}
+ const h=pk([-5,-4,-2,1,2,3,4]),X=`(x ${sg(-h)})`;
+ if(t==="shift"){const c=pk([2,3,5]),a=c**4;return [`${Q}${X}<sup>4</sup> = ${a}`,`два: x = ${mn(h-c)} і x = ${mn(h+c)}`,[`Позначимо t = x ${sg(-h)}. Тоді t<sup>4</sup> = ${a}, звідси t = −${c} або t = ${c}.`,`x ${sg(-h)} = −${c}, отже x = ${mn(h-c)}.`,`x ${sg(-h)} = ${c}, отже x = ${mn(h+c)}.`]]}
+ const c=pk([-3,-2,2,3]),a=c**3;return [`${Q}${X}<sup>3</sup> = ${mn(a)}`,`один: x = ${mn(h+c)}`,[`Степінь непарний, тому x ${sg(-h)} = ${R(mn(a),3)} = ${mn(c)}.`,`x = ${mn(c)} ${sg(h)} = ${mn(h+c)}`]]},
+val(){const [n,c,a,b]=pk([[4,2,7,33],[3,2,6,28],[5,2,8,32],[3,3,10,73],[4,3,10,19],[3,4,9,17],[4,2,5,9+0*1]].slice(0,6));const s=R(b);
+ return [`Обчисліть: ${R(`${a} − ${s}`,n)} · ${R(`${a} + ${s}`,n)}`,""+c,[`Корені одного степеня, тому записуємо добуток під одним коренем: ${R(`(${a} − ${s})(${a} + ${s})`,n)}`,`Під коренем різниця квадратів: ${a}<sup>2</sup> − (${s})<sup>2</sup> = ${a*a} − ${b} = ${a*a-b}.`,`${R(a*a-b,n)} = ${c}`]]},
+mod(){const [m,d,c]=pk([[2,1,2],[3,1,2],[5,2,3],[7,2,3],[10,3,4],[11,3,4],[3,1,3],[5,1,4]]),n=pk([4,6]),s=R(m);
+ return [`Спростіть: ${R(`(${s} − ${c})<sup>${n}</sup>`,n)} + ${R(`(${s} − ${d})<sup>3</sup>`,3)}`,""+(c-d),[`Корінь парного степеня: ${R(`a<sup>${n}</sup>`,n)} = |a|, тому перший доданок дорівнює |${s} − ${c}|.`,`${s} &lt; ${c}, отже |${s} − ${c}| = ${c} − ${s}.`,`Корінь непарного степеня: ${R("a<sup>3</sup>",3)} = a, тому другий доданок дорівнює ${s} − ${d}.`,`(${c} − ${s}) + (${s} − ${d}) = ${c-d}`]]},
+like(){const m=pk([2,3,5]);let a,b,c,r;do{a=ri(2,5);b=ri(2,4);c=ri(2,5);r=a-b+c}while(a===b||b===c||a===c||r<2);const t=k=>R(k**3*m,3);
+ return [`Спростіть: ${t(a)} − ${t(b)} + ${t(c)}`,`${r}${R(m,3)}`,[`Під кожним коренем виділяємо куб: ${a**3*m} = ${a**3} · ${m}, ${b**3*m} = ${b**3} · ${m}, ${c**3*m} = ${c**3} · ${m}.`,`Виносимо множники з-під знака кореня: ${a}${R(m,3)} − ${b}${R(m,3)} + ${c}${R(m,3)}`,`Додаємо подібні доданки: (${a} − ${b} + ${c})${R(m,3)} = ${r}${R(m,3)}`]]},
+frac(){const t=pk([1,2,3,4]),c=ri(2,7),a12=PW("a",1,2),a13=PW("a",1,3),a23=PW("a",2,3),Q="Скоротіть дріб: ";
+ if(t<3){const s=t===1?"−":"+",o=t===1?"+":"−";return [Q+F(`a − ${c*c}`,`${a12} ${s} ${c}`),`${a12} ${o} ${c}`,[`a = (${a12})<sup>2</sup> і ${c*c} = ${c}<sup>2</sup>, тому в чисельнику різниця квадратів.`,`a − ${c*c} = (${a12} − ${c})(${a12} + ${c})`,`Скорочуємо на ${a12} ${s} ${c}.`]]}
+ if(t===3)return [Q+F(`a + ${c}${a12}`,`${a12} + ${c}`),a12,[`a = ${a12} · ${a12}, тому в чисельнику є спільний множник ${a12}.`,`a + ${c}${a12} = ${a12}(${a12} + ${c})`,`Скорочуємо на ${a12} + ${c}.`]];
+ const k=pk([2,3]);return [Q+F(`a − ${k**3}`,`${a23} + ${k}${a13} + ${k*k}`),`${a13} − ${k}`,[`a − ${k**3} = (${a13})<sup>3</sup> − ${k}<sup>3</sup> це різниця кубів.`,`a − ${k**3} = (${a13} − ${k})(${a23} + ${k}${a13} + ${k*k})`,`Скорочуємо на неповний квадрат суми.`]]},
+shift(){const h=pk([-5,-4,-3,-2,2,3,4,5]),k=pk([-4,-3,-2,2,3,4]),f=`${R("x "+sg(-h))} ${sg(k)}`,hd=`на ${Math.abs(h)} ${h>0?"праворуч":"ліворуч"}`,vd=`на ${Math.abs(k)} ${k>0?"вгору":"вниз"}`;
+ return [`Як із графіка y = ${R("x")} отримати графік y = ${f}? Назвіть область визначення та область значень.`,`${hd} і ${vd}; D = [${mn(h)}; +∞), E = [${mn(k)}; +∞)`,[`Під коренем x ${sg(-h)}: графік переносимо вздовж осі x ${hd}.`,`Доданок ${sg(k)} після кореня: переносимо вздовж осі y ${vd}.`,`Область визначення: x ${sg(-h)} ≥ 0, тобто x ≥ ${mn(h)}.`,`Оскільки ${R("x "+sg(-h))} ≥ 0, то y ≥ ${mn(k)}.`]]},
+par(){const a=ri(2,6),b=pk([4,9,16,25]),t=pk([1,2,3,4,5]),Q="Дослідіть на парність функцію ";
+ const sym="Область визначення: усі дійсні числа, вона симетрична відносно нуля.";
+ if(t===1)return [`${Q}f(x) = x<sup>4</sup> − ${a}x<sup>2</sup>.`,"парна",[sym,`f(−x) = (−x)<sup>4</sup> − ${a}(−x)<sup>2</sup> = x<sup>4</sup> − ${a}x<sup>2</sup> = f(x).`,`f(−x) = f(x), отже функція парна.`]];
+ if(t===2)return [`${Q}f(x) = x<sup>5</sup> + ${a}x.`,"непарна",[sym,`f(−x) = (−x)<sup>5</sup> + ${a}(−x) = −(x<sup>5</sup> + ${a}x) = −f(x).`,`f(−x) = −f(x), отже функція непарна.`]];
+ if(t===3)return [`${Q}f(x) = ${F("x<sup>3</sup>",`x<sup>2</sup> − ${b}`)}.`,"непарна",[`x<sup>2</sup> ≠ ${b}, тобто x ≠ ±${Math.sqrt(b)}: область визначення симетрична відносно нуля.`,`f(−x) = ${F("−x<sup>3</sup>",`x<sup>2</sup> − ${b}`)} = −f(x).`,`Отже, функція непарна.`]];
+ if(t===4)return [`${Q}f(x) = x<sup>3</sup> + ${a}x<sup>2</sup>.`,"ні парна, ні непарна",[sym,`f(1) = ${1+a}, f(−1) = ${a-1}.`,`f(−1) не дорівнює ні f(1), ні −f(1), отже функція ні парна, ні непарна.`]];
+ return [`${Q}f(x) = ${R("x − "+a)}.`,"ні парна, ні непарна",[`Область визначення: x ≥ ${a}, тобто [${a}; +∞).`,`Вона не симетрична відносно нуля (число ${a} входить, а −${a} не входить).`,`Тому функція не може бути ні парною, ні непарною.`]]},
+eqx(){const r=ri(3,7),s=ri(1,r-1),k=r-s,m=r*s,kx=k===1?"x":k+"x";
+ return [`Розв'яжіть рівняння: ${R(`${kx} + ${m}`)} = x`,`x = ${r}`,[`Підносимо обидві частини до квадрата: ${kx} + ${m} = x<sup>2</sup>. Отримали рівняння-наслідок, тому потрібна перевірка.`,`x<sup>2</sup> − ${kx} − ${m} = 0, звідси x = ${r} або x = −${s}.`,`Перевірка x = ${r}: ${R(k*r+m)} = ${r}, правильно.`,`Перевірка x = −${s}: ${R(-k*s+m)} = ${s}, а праворуч −${s}. Це сторонній корінь.`]]},
+eqr(){const r=ri(3,6),w=-ri(1,4),m=ri(w+1,r-1),b=1-r-w,c=r*w-m;
+ const tr=(v,l)=>v===0?"":` ${v<0?"−":"+"} ${Math.abs(v)===1&&l?"":Math.abs(v)}${l}`;
+ const f=`x<sup>2</sup>${tr(b,"x")}${tr(c,"")}`,g=`x${tr(-m,"")}`;
+ return [`Розв'яжіть рівняння: ${R(f)} = ${R(g)}`,`x = ${r}`,[`Підносимо до квадрата: ${f} = ${g}.`,`x<sup>2</sup>${tr(-r-w,"x")}${tr(r*w,"")} = 0, звідси x = ${r} або x = ${mn(w)}.`,`Перевірка x = ${r}: під обома коренями ${r-m} ≥ 0, отже це корінь.`,`Перевірка x = ${mn(w)}: під коренем число ${mn(w-m)} &lt; 0. Це сторонній корінь.`]]},
+sub(){const p=ri(1,3),d=ri(1,3),q=p+d,x=p**4,m=p*q,dt=d===1?"":d,f=R("x",4);
+ return [`Розв'яжіть рівняння: ${R("x")} + ${dt}${f} − ${m} = 0`,`x = ${x}`,[`Заміна: ${f} = t, де t ≥ 0. Тоді ${R("x")} = t<sup>2</sup>.`,`t<sup>2</sup> + ${dt}t − ${m} = 0, звідси t = ${p} або t = −${q}.`,`t = −${q} не підходить, бо t ≥ 0.`,`${f} = ${p}, отже x = ${p}<sup>4</sup> = ${x}.`]]},
+dom(){const a=ri(-5,3),b=a+ri(2,7),frac=pk([true,false]),e1="x "+(a===0?"":sg(-a)),e2=`${mn(b)} − x`;
+ const u=R(e1.trim(),4),v=R(e2);
+ return [`Знайдіть область визначення функції y = ${frac?F("1",u):u} + ${v}`,`${frac?"(":"["}${mn(a)}; ${mn(b)}]`,[frac?`Корінь 4-го степеня стоїть у знаменнику, тому ${e1.trim()} > 0, тобто x > ${mn(a)}.`:`Під коренем парного степеня має бути невід'ємне число: ${e1.trim()} ≥ 0, тобто x ≥ ${mn(a)}.`,`Для другого кореня: ${e2} ≥ 0, тобто x ≤ ${mn(b)}.`,`Обидві умови мають виконуватися одночасно.`]]},
+cube(){const [x,y,v,s]=pk([["A₁C₁","B₁C",60,["A₁C₁ ∥ AC, тому шуканий кут дорівнює куту між AC і B₁C, тобто ∠ACB₁.","Сторони трикутника ACB₁ є діагоналями граней куба, тому він рівносторонній."]],["A₁B","B₁C",60,["B₁C ∥ A₁D, тому шуканий кут дорівнює ∠BA₁D.","Трикутник A₁BD рівносторонній: усі його сторони є діагоналями граней."]],["AC","A₁D",60,["A₁D ∥ B₁C, тому шуканий кут дорівнює ∠ACB₁.","Трикутник ACB₁ рівносторонній: усі його сторони є діагоналями граней."]],["AB","A₁C₁",45,["A₁C₁ ∥ AC, тому шуканий кут дорівнює ∠BAC.","AC є діагоналлю квадрата ABCD."]],["AD","B₁C",45,["B₁C ∥ A₁D, тому шуканий кут дорівнює ∠ADA₁.","A₁D є діагоналлю квадрата AA₁D₁D."]],["AB","CC₁",90,["CC₁ ∥ BB₁, тому шуканий кут дорівнює ∠ABB₁.","AA₁B₁B є квадратом."]],["AC","BD",90,["Прямі AC і BD лежать в одній грані.","Це діагоналі квадрата, вони перпендикулярні."]],["A₁B","AB₁",90,["Прямі A₁B і AB₁ лежать в одній грані.","Це діагоналі квадрата, вони перпендикулярні."]]]);
+ return [`ABCDA₁B₁C₁D₁ — куб. Знайдіть кут між прямими ${x} і ${y}.`+cubeF,v+"°",s]},
+para(){const [m,n]=pk([[1,2],[2,1],[2,3],[3,2],[3,1],[1,3]]),u=ri(2,5),ac=(m+n)*u;
+ return [`Площина α, паралельна стороні AC трикутника ABC, перетинає сторону AB у точці M, а сторону BC у точці K. Знайдіть MK, якщо AC = ${ac} см і BM : MA = ${m} : ${n}.`,m*u+" см",[`Площина ABC проходить через пряму AC, паралельну α, і перетинає α по прямій MK. Тому MK ∥ AC.`,`Отже, трикутники MBK і ABC подібні.`,`BM : BA = ${m} : ${m+n}, тому MK : AC = ${m} : ${m+n}.`,`MK = ${ac} · ${F(m,m+n)} = ${m*u} см`]]},
+ppl(){const [m,n]=pk([[1,1],[1,2],[2,1],[2,3],[3,2]]),u=ri(2,5),a=m*u,b=(m+n)*u;
+ return [`Паралельні площини α і β. Із точки P, що не лежить між ними, проведено два промені: перший перетинає α і β у точках A₁ і A₂, другий у точках B₁ і B₂ (A₁ і B₁ ближчі до P). A₁B₁ = ${a} см, PA₁ : A₁A₂ = ${m} : ${n}. Знайдіть A₂B₂.`,b+" см",[`Площина двох променів перетинає паралельні площини по паралельних прямих: A₁B₁ ∥ A₂B₂.`,`Трикутники PA₁B₁ і PA₂B₂ подібні.`,`PA₁ : PA₂ = ${m} : ${m+n}, тому ${a} : A₂B₂ = ${m} : ${m+n}.`,`A₂B₂ = ${b} см`]]},
+dist(){const [a,b,c]=pk(TRIP.slice(0,5)),ang=pk([45,60]),ab=ang===45?a+R(2):""+2*a;
+ return [`Із точки A до площини α проведено перпендикуляр AC і похилі AB та AD. ∠BAC = ${ang}°, AB = ${ab} см, AD = ${c} см. Знайдіть проєкцію похилої AD.`,b+" см",[`Трикутник ABC прямокутний (∠C = 90°), тому AC = AB · cos ${ang}°.`,`AC = ${ab} · ${ang===45?F(R(2),2):F(1,2)} = ${a} см`,`У прямокутному трикутнику ADC: CD = ${R(`AD<sup>2</sup> − AC<sup>2</sup>`)} = ${R(`${c*c} − ${a*a}`)} = ${b} см`]]},
+two(){const [h,p,q,x,y]=pk([[12,5,9,13,15],[12,9,16,15,20],[8,6,15,10,17],[24,10,18,26,30],[15,8,20,17,25],[12,5,16,13,20]]),d=y-x;
+ return [`Із точки до площини проведено дві похилі, проєкції яких дорівнюють ${p} см і ${q} см. Одна похила на ${d} см довша за другу. Знайдіть відстань від точки до площини.`,h+" см",[`Більшій проєкції відповідає більша похила. Нехай менша похила x см, тоді більша (x + ${d}) см.`,`Відстань h спільна: h<sup>2</sup> = x<sup>2</sup> − ${p*p} = (x + ${d})<sup>2</sup> − ${q*q}.`,`${2*d}x = ${q*q} − ${p*p} − ${d*d}, звідси x = ${x}.`,`h = ${R(`${x*x} − ${p*p}`)} = ${h} см`]]},
+seg(){const [a,b,c]=pk([[3,4,5],[6,8,10],[5,12,13],[9,12,15],[8,15,17],[12,16,20]]),s=ri(3,12);
+ return [`Відрізок AB не перетинає площину α. З точок A і B проведено перпендикуляри AC і BD до цієї площини. AC = ${s+a} см, BD = ${s} см, AB = ${c} см. Знайдіть CD.`,b+" см",[`Дві прямі, перпендикулярні до однієї площини, паралельні: AC ∥ BD. Отже, ACDB є прямокутною трапецією.`,`Проведемо BE ⊥ AC. Тоді AE = ${s+a} − ${s} = ${a} см, а BE = CD.`,`CD = ${R(`AB<sup>2</sup> − AE<sup>2</sup>`)} = ${R(`${c*c} − ${a*a}`)} = ${b} см`]]},
+perp(){if(pk([0,1])){const [a,h,m]=pk([[2,1,3],[4,2,6],[6,3,9],[4,7,9],[6,7,11]]);
+ return [`ABCD — квадрат зі стороною ${a} см, MA перпендикулярна до його площини, MA = ${h} см. Знайдіть MC.`+sq,m+" см",[`AC є діагоналлю квадрата: AC = ${a}${R(2)} см.`,`MA ⊥ (ABC), тому MA ⊥ AC, і трикутник MAC прямокутний.`,`MC = ${R(`MA<sup>2</sup> + AC<sup>2</sup>`)} = ${R(`${h*h} + ${2*a*a}`)} = ${m} см`]]}
+ const [m,v,tg]=pk([["MA = AB",45,"1"],[`MA = AB · ${R(3)}`,60,R(3)],[`MA · ${R(3)} = AB`,30,F(1,R(3))]]);
+ return [`ABCD — квадрат, MA перпендикулярна до його площини, ${m}. Знайдіть кут між прямими MB і CD.`+sq,v+"°",[`CD ∥ AB, тому кут між MB і CD дорівнює куту між MB і AB, тобто ∠MBA.`,`MA ⊥ (ABC), тому трикутник MAB прямокутний (∠A = 90°).`,`tg ∠MBA = ${F("MA","AB")} = ${tg}, отже ∠MBA = ${v}°.`]]},
+ax(){const [q,a,w]=pk([["Чи правда, що через будь-які три точки проходить тільки одна площина?","Ні","Якщо три точки лежать на одній прямій, то через них проходить безліч площин. Одна площина тільки тоді, коли точки не лежать на одній прямій."],["Дві прямі в просторі не мають спільних точок. Чи обов'язково вони паралельні?","Ні","Вони можуть бути мимобіжними, тобто не лежати в одній площині. Приклад у кубі: AB і CC₁."],["Чи можуть дві площини мати тільки одну спільну точку?","Ні","За аксіомою, якщо дві площини мають спільну точку, то вони перетинаються по прямій, що проходить через цю точку."],["Чи правда, що через пряму та точку поза нею проходить тільки одна площина?","Так","Беремо дві точки прямої та дану точку: вони не лежать на одній прямій і задають єдину площину."],["Дві прямі перпендикулярні до однієї площини. Чи паралельні вони?","Так","Це ознака паралельності двох прямих у просторі."],["Дві прямі паралельні одній площині. Чи обов'язково вони паралельні між собою?","Ні","Вони можуть перетинатися або бути мимобіжними. Приклад: дві прямі, що перетинаються на стелі, паралельні підлозі."],["Пряма перпендикулярна до двох прямих площини, які перетинаються. Чи перпендикулярна вона до площини?","Так","Це ознака перпендикулярності прямої та площини. Важливо, щоб дві прямі саме перетиналися."]]);
+ return [q,a,[w]]}
+};
+const PLAN=[["mono","cube"],["cnt","para"],["val","ppl"],["shift","dist"],["eqx","perp"],["frac","two"],["mod","seg"],["dom","ax"],["par","eqr"],["like","sub"]];
+const task=id=>{const [q,a,s]=G[id]();return {id,q,a,s,show:false,mark:[]}};
+const FLASH=[
+["Корінь парного степеня з від'ємного числа не існує",1,"Будь-яке дійсне число в парному степені невід'ємне."],
+[`${R("a<sup>2</sup>")} = a для будь-якого a`,0,`${R("a<sup>2</sup>")} = |a|. Наприклад, ${R("(−3)<sup>2</sup>")} = 3, а не −3.`],
+["Корінь непарного степеня з від'ємного числа від'ємний",1,`Наприклад, ${R("−8",3)} = −2, бо (−2)<sup>3</sup> = −8.`],
+["Функція y = x<sup>3</sup> непарна",1,"(−x)<sup>3</sup> = −x<sup>3</sup>, тобто y(−x) = −y(x)."],
+["Графік парної функції симетричний відносно осі y",1,"Бо f(−x) = f(x): точки з абсцисами x і −x мають однакові ординати."],
+["Функція y = x<sup>−1</sup> парна",0,"(−x)<sup>−1</sup> = −x<sup>−1</sup>, функція непарна."],
+["Мимобіжні прямі лежать в одній площині",0,"За означенням, мимобіжні прямі не лежать в одній площині."],
+["Через дві прямі, що перетинаються, проходить тільки одна площина",1,"Точка перетину і ще по одній точці на кожній прямій задають єдину площину."],
+["Похила довша за перпендикуляр, проведений з тієї самої точки",1,"Похила є гіпотенузою прямокутного трикутника, а перпендикуляр катетом."],
+["Рівним похилим з однієї точки відповідають різні проєкції",0,"Проєкція дорівнює кореню з різниці квадратів похилої та перпендикуляра, тому проєкції теж рівні."],
+["Дві площини, паралельні третій, паралельні між собою",1,"Це властивість паралельних площин."],
+["Рівняння x<sup>4</sup> = −1 має два корені",0,"Коренів немає: x<sup>4</sup> ≥ 0 для будь-якого x."],
+["Функція y = x<sup>5</sup> зростає на всій числовій прямій",1,"Степенева функція з непарним натуральним показником зростає на всій прямій."],
+["Паралельна проєкція квадрата завжди квадрат",0,"У загальному випадку це паралелограм: прямі кути не зберігаються."]];
+const flash=()=>({i:0,list:[...FLASH].sort(()=>Math.random()-.5).slice(0,6).map(([q,v,w])=>({q,v,a:v?"Так":"Ні",s:[w],show:false,mark:[]}))});
+const fresh=()=>({v:2,view:"chest",names:"",solo:false,teams:null,score:[],d:0,rounds:D.map((_,i)=>({i:0,done:false,tasks:PLAN[i].map(task),guess:[]})),fl:flash()});
+let S=fresh(),opened=false;
+const $=id=>document.getElementById(id);
+const pics=[];
+D.forEach((_,i)=>{try{pics[i]=localStorage.getItem("skrynia-pic"+i)}catch(e){}});
+const T=()=>S.teams.map((_,k)=>k);
+const tn=k=>S.solo?S.teams[k][0]:`Команда ${k+1}`;
+const full=k=>S.solo?tn(k):`${tn(k)}: ${S.teams[k].join(", ")}`;
+const btn=(t,a,c="",dis=false)=>`<button class="${c}" data-a="${a}" ${dis?"disabled":""}>${t}</button>`;
+function cur(){return S.view==="flash"?S.fl.list[S.fl.i]:S.rounds[S.d].tasks[S.rounds[S.d].i]}
+function chest(){
+ const sp=Array.from({length:14},(_,i)=>`<text class="spark" x="${112+i*13}" y="${130-(i%4)*16}" font-size="${14+(i%3)*7}" fill="#f2b92c" style="animation-delay:${.3+(i%5)*.15}s">✦</text>`).join("");
+ return `<button class="chest ${opened?"open":""}" data-a="chest"><svg viewBox="0 0 400 320">
+ <ellipse cx="200" cy="292" rx="150" ry="14" fill="#ddd2ef"/>
+ <ellipse class="glow" cx="200" cy="145" rx="125" ry="62" fill="#ffe58a"/>${sp}
+ <path d="M90 150h220v130a10 10 0 01-10 10H100a10 10 0 01-10-10z" fill="#a9713f" stroke="#5b3a1c" stroke-width="4"/>
+ <path d="M90 196h220M90 244h220" stroke="#8a5a2e" stroke-width="3"/>
+ <path d="M122 150v140M278 150v140" stroke="#5b4a80" stroke-width="16"/>
+ <g class="lid"><path d="M86 152q0-78 114-78t114 78z" fill="#bd834c" stroke="#5b3a1c" stroke-width="4"/><path d="M122 150q0-58 8-68M278 150q0-58-8-68" stroke="#5b4a80" stroke-width="16" fill="none"/></g>
+ <g class="lockp"><rect x="178" y="140" width="44" height="44" rx="8" fill="#f2c230" stroke="#8a6a0e" stroke-width="4"/><circle cx="200" cy="158" r="6" fill="#5b3a1c"/><path d="M200 160v14" stroke="#5b3a1c" stroke-width="5"/></g>
+ </svg><h2 style="color:var(--pd)">Натисніть, щоб відкрити скриню</h2></button>`;
+}
+function openSol(){const t=cur(),o=$("ov");
+ o.innerHTML=`<div class="sheet"><div class="bartop"><b>📖 Розбираємо разом</b>${btn("✕ Закрити","close","main")}</div><div class="q">${t.q}</div><h3>Розв'язання</h3><ol>${t.s.map(x=>`<li>${x}</li>`).join("")}</ol><div class="ans">Відповідь: ${t.a}</div></div>`;
+ o.classList.remove("hid");o.scrollTop=0}
+const closeSol=()=>$("ov").classList.add("hid");
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSol()});
+function draw(){
+ const inGame=!!S.teams&&S.view!=="setup"&&S.view!=="chest";
+ $("scores").innerHTML=inGame?T().map(k=>`<div class="sc">${tn(k)}<b>${S.score[k]}</b></div>`).join(""):"";
+ $("home").classList.toggle("hid",!inGame);
+ const a=$("app");
+ if(S.view==="chest"){a.innerHTML=chest();return}
+ if(S.view==="setup"){
+  a.innerHTML=`<div class="center card"><h2>Хто сьогодні грає?</h2><p style="margin:8px">Впишіть імена: кожне з нового рядка або через кому.</p>
+  <textarea id="names" rows="8" style="font:inherit;font-size:18px;width:100%;max-width:360px;padding:10px;border:1.5px solid var(--line);border-radius:12px">${esc(S.names)}</textarea>
+  <div class="row">${btn("👥 Дві команди","go:team","main")}${btn("🙋 Кожен за себе","go:solo","main")}</div><p id="warn" style="color:var(--no);margin-top:8px"></p></div>`;return}
+ if(S.view==="menu"){
+  a.innerHTML=`<div class="center">${S.solo?"":`<div class="card">${T().map(k=>`<p><b>${tn(k)}:</b> ${S.teams[k].join(", ")}</p>`).join("")}</div>`}
+  <div class="row">${D.map((d,i)=>`<button class="doss" style="animation-delay:${i*.1}s" data-a="round:${i}"><span>${S.rounds[i].done?"✅":"🎁"}</span>${S.rounds[i].done?d.name:"Річ №"+(i+1)}</button>`).join("")}</div>
+  <div class="card" style="margin-top:12px;font-size:15px;text-align:left">Відповідають усі. Правильна відповідь на завдання: 1 бал. Здогадалися, для чого ця річ: 3 бали.</div>
+  <div class="row">${btn("⚡ Блискавка","flash","main")}${btn("🏆 Підсумок","final")}${btn("↺ Нова гра","reset")}</div></div>`;return}
+ if(S.view==="final"){
+  const m=Math.max(...S.score),best=T().filter(k=>S.score[k]===m),w=best.length>1?`Нічия: ${best.map(tn).join(", ")} 🤝`:`Перемога: ${tn(best[0])}! 🎉`;
+  a.innerHTML=`<div class="center card"><div style="font-size:60px">🏆</div><h2>${w}</h2>${T().sort((i,j)=>S.score[j]-S.score[i]).map(k=>`<p style="font-size:20px;margin-top:6px">${full(k)} — <b>${S.score[k]}</b></p>`).join("")}<p style="margin-top:12px">Яка з речей здивувала найбільше?</p><div class="row">${btn("🎁 До скрині","menu")}</div></div>`;return}
+ if(S.view==="flash"){
+  const f=S.fl,t=f.list[f.i];
+  a.innerHTML=`<div class="center card"><h2>⚡ Блискавка: ${f.i+1} з ${f.list.length}</h2>
+  <div class="q" style="margin:12px 0">${t.q}</div><p>Так чи ні?</p>
+  ${t.show?`<div class="ans">${t.a}</div><div class="row">${btn("📖 Пояснення на весь екран","sol","main")}</div>`:`<div class="row">${btn("👁 Показати відповідь","show","main")}</div>`}
+  <div style="max-width:520px;margin:10px auto">${T().map(k=>`<div class="who"><strong>${tn(k)}</strong>${btn("✓ Правильно","m:"+k+":1",t.mark[k]===1?"on":"",!t.show)}${btn("✗ Неправильно","m:"+k+":0",t.mark[k]===0?"bad":"",!t.show)}</div>`).join("")}</div>
+  <div class="row">${btn("← Назад","f:-1","",f.i===0)}${btn("Далі →","f:1","main",f.i===f.list.length-1)}${btn("🎁 До скрині","menu")}</div></div>`;return}
+ const d=D[S.d],r=S.rounds[S.d],t=r.tasks[r.i];
+ const openN=r.tasks.filter(z=>z.show).length;
+ const tiles=r.done?"":`<div class="tiles">${[0,1,2,3].map(i=>`<div class="tile ${(openN>=1&&i===0)||(openN>=2&&i===3)?"open":""}">?</div>`).join("")}</div>`;
+ const url=C+"Special:FilePath/"+encodeURIComponent(PH[S.d][0])+"?width=900";
+ const marks=(m,act,dis)=>T().map(k=>`<div class="who"><strong title="${S.teams[k].join(", ")}">${tn(k)}</strong>${btn("✓ Правильно",act+":"+k+":1",m[k]===1?"on":"",dis)}${btn("✗ Неправильно",act+":"+k+":0",m[k]===0?"bad":"",dis)}</div>`).join("");
+ a.innerHTML=`<div class="game"><div class="col">
+ <h2 style="text-align:center">Річ №${S.d+1}. ${d.head||"Для чого вона?"}</h2>
+ <div class="pic">${pics[S.d]?`<img src="${pics[S.d]}" alt="стара річ">`:`<img id="real" src="${url}" alt="стара річ">`}${tiles}</div>
+ ${r.done?`<div class="ans">${d.name}</div><div class="fact">${d.use}<br>💡 ${d.fact}</div>
+ ${pics[S.d]?"":`<div class="src">📷 ${PH[S.d][1]}<br>Вікісховище, автор і ліцензія: <a href="${C}File:${encodeURIComponent(PH[S.d][0])}" target="_blank" rel="noopener">сторінка фото</a></div>`}
+ <b style="text-align:center">Хто здогадався? (3 бали)</b>${marks(r.guess,"g",false)}`:`<div class="row" style="margin:0">${btn("Відкрити відповідь","reveal","main")}</div>`}
+ <div class="row" style="margin:0">${btn("🖼 Своє фото","upload")}${pics[S.d]?btn("Прибрати моє фото","unpic"):""}</div>
+ <input type="file" id="file" accept="image/*" class="hid"></div>
+ <div class="col card">
+ <div style="display:flex;justify-content:space-between;align-items:center"><b>Завдання ${r.i+1} з 2</b>${btn("🔄 Інше завдання","regen")}</div>
+ 
+ <div class="q">${t.q}</div>
+ ${t.show?`<div class="ans">${t.a}</div><div class="row" style="margin:0">${btn("📖 Розв'язання на весь екран","sol","main")}</div>`:`<div class="row" style="margin:0">${btn("👁 Показати відповідь","show","main")}</div>`}
+ ${marks(t.mark,"m",!t.show)}
+ <div class="row">${r.i?btn("← Завдання 1","prev"):btn("Завдання 2 →","next","main")}${btn("🎁 До скрині","menu")}${S.d<D.length-1?btn("Наступна річ →","round:"+(S.d+1)):btn("🏆 Підсумок","final")}</div>
+ </div></div>`;
+ const img=$("real");
+ if(img)img.onerror=()=>{img.outerHTML=D[S.d].pic();const s=document.querySelector(".src");if(s)s.textContent="Фото не завантажилося (потрібен інтернет). Показано малюнок."};
+
+}
+function go(v,d){S.view=v;if(d!==undefined)S.d=d;draw()}
+function score(store,k,val,pts){if(store[k]===1)S.score[k]-=pts;store[k]=store[k]===val?undefined:val;if(store[k]===1)S.score[k]+=pts}
+document.addEventListener("click",e=>{
+ const el=e.target.closest("[data-a]");if(!el)return;
+ const [a,x,y]=el.dataset.a.split(":"),k=+x,r=S.rounds[S.d],t=S.teams&&S.view!=="menu"?cur():null;
+ if(a==="sol")return openSol();
+ if(a==="close")return closeSol();
+ if(a==="chest"){if(opened)return;opened=true;el.classList.add("open");setTimeout(()=>{S.view="setup";draw()},2200);return}
+ if(a==="go"){
+  const l=S.names.split(/[\n,;]+/).map(n=>n.trim()).filter(Boolean).slice(0,12);
+  if(l.length<(x==="team"?2:1)){$("warn").textContent=x==="team"?"Для двох команд потрібно хоча б два імені.":"Впишіть хоча б одне ім'я.";return}
+  S.solo=x==="solo";
+  if(S.solo)S.teams=l.map(n=>[esc(n)]);else{for(let i=l.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}S.teams=[0,1].map(m=>l.filter((_,i)=>i%2===m).map(esc))}
+  S.score=S.teams.map(()=>0);const z=fresh();S.rounds=z.rounds;S.fl=z.fl;return go("menu")}
+ if(a==="round")return go("round",k);
+ if(a==="menu"||a==="final")return go(a);
+ if(a==="reset"){const n=S.names;S=fresh();S.names=n;opened=false;return go("chest")}
+ if(a==="flash")return go("flash");
+ if(a==="f"){S.fl.i+=k;draw();return}
+ if(a==="regen"){t.mark.forEach((v,j)=>{if(v===1)S.score[j]-=1});let z,n=0;do z=task(t.id);while(z.q===t.q&&++n<9);r.tasks[r.i]=z;draw();return}
+ if(a==="next"||a==="prev"){r.i=a==="next"?1:0;draw();return}
+ if(a==="show")t.show=true;
+ if(a==="m")score(t.mark,k,+y,1);
+ if(a==="g")score(r.guess,k,+y,3);
+ if(a==="reveal")r.done=true;
+ if(a==="upload"){$("file").click();return}
+ if(a==="unpic"){pics[S.d]=null;try{localStorage.removeItem("skrynia-pic"+S.d)}catch(e){}}
+ draw()});
+document.addEventListener("input",e=>{if(e.target.id==="names")S.names=e.target.value});
+document.addEventListener("change",e=>{
+ if(e.target.id!=="file"||!e.target.files[0])return;
+ const d=S.d,img=new Image(),u=URL.createObjectURL(e.target.files[0]);
+ img.onload=()=>{const c=document.createElement("canvas"),s=Math.min(1,900/Math.max(img.width,img.height));c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  pics[d]=c.toDataURL("image/jpeg",.85);try{localStorage.setItem("skrynia-pic"+d,pics[d])}catch(e){}URL.revokeObjectURL(u);draw()};
+ img.src=u});
+$("home").onclick=()=>go("menu");
+function boot(data){if(data&&data.v===2)S=data;draw()}
+boot();
+</script>
+</body>
+</html>
