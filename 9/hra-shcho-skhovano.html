@@ -110,7 +110,8 @@ const ta=el('textarea','',null,c);ta.value=names;ta.style.height='270px';
 const r=el('div','row',null,c);el('span','t','Кількість команд:',r);const n=el('input','',null,r);n.type='number';n.min=2;n.max=ALL.length;n.value=nt;n.style.width='90px';n.style.textAlign='center';
 btn('Почати ▶',()=>{nt=Math.max(2,Math.min(ALL.length,Math.round(+n.value)||2));names=ta.value;setTeams();if(names.trim())split();else newGame();},r);
 btn('Автори фото',credits,main,'btn alt').id='cred';
-const gl=btn('🖼 Картинки (вчителю)',gallery,main,'btn alt');gl.style.cssText='position:absolute;left:150px;bottom:8px;font-size:13px;padding:5px 10px;border-radius:9px';}
+const gl=btn('🖼 Картинки (вчителю)',gallery,main,'btn alt');gl.style.cssText='position:absolute;left:150px;bottom:8px;font-size:13px;padding:5px 10px;border-radius:9px';
+if(!hasEmb&&location.protocol.startsWith('http')){const sv=btn('⬇ Зберегти гру з фото (без інтернету)',()=>saveGame(sv),main,'btn alt');sv.style.cssText='position:absolute;left:390px;bottom:8px;font-size:13px;padding:5px 10px;border-radius:9px';}}
 function split(){main.innerHTML='';const c=el('div','col');el('h2','','🎲 Хто в якій команді?',c);
 const list=mix(names.split('\n').map(x=>x.trim()).filter(Boolean));setTeams();const box=el('div','teams',null,c);box.style.gap='14px';
 const w=Math.min(480,Math.floor((1240-14*(nt-1))/nt));
@@ -159,7 +160,21 @@ try{const o=JSON.parse(localStorage.getItem('shovano9-pics')||'{}');PICS.forEach
 function savePics(){try{const o={};PICS.forEach(p=>{if(p.own||p.off)o[p.w]={own:p.own,off:p.off}});localStorage.setItem('shovano9-pics',JSON.stringify(o));}catch(e){msgBox('Фото замінено тільки до закриття гри: браузер не зміг його зберегти.');}}
 const src=p=>p.own||p.src;
 let loading=null;
+const EMB={};/*EMB*/
+const hasEmb=Object.keys(EMB).length>0;
+PICS.forEach(p=>{if(EMB[p.w]){p.src=EMB[p.w].d;p.page=EMB[p.w].page;}else if(hasEmb)p.off=true;});
+const toData=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>createImageBitmap(b)).then(im=>{const k=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=Math.min(700,k);c.getContext('2d').drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8);});
+async function buildStandalone(){await loadPics();const o={},bad=[];
+for(const p of PICS){if(p.off)continue;try{o[p.w]={d:p.own||await toData(p.src),page:p.page};}catch(e){bad.push(p.n);}}
+if(bad.length)throw new Error(bad.join(', '));
+const html=await fetch(location.href,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('сторінка');return r.text()});
+const mark='const EMB='+'{};/*EMB*/';if(!html.includes(mark))throw new Error('сторінка');
+return html.replace(mark,()=>'const EMB='+JSON.stringify(o)+';/*EMB*/');}
+async function saveGame(b){b.disabled=true;b.textContent='Збираю файл… зачекайте';
+try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await buildStandalone()],{type:'text/html'}));a.download='Гра Що сховано 9 клас з фото.html';document.body.appendChild(a);a.click();a.remove();b.textContent='✔ Файл у папці «Завантаження»';}
+catch(e){b.textContent='⬇ Спробувати ще раз';msgBox('Не вдалося зібрати файл. Перевірте інтернет. '+(e.message||''));}b.disabled=false;}
 function loadPics(){if(loading)return loading;
+if(typeof hasEmb!=='undefined'&&hasEmb)return loading=Promise.resolve();
 const url='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail%7Cname&pithumbsize=960&pilimit=50&titles='+encodeURIComponent(PICS.map(p=>p.w).join('|'));
 loading=fetch(url).then(r=>r.json()).then(d=>{const q=d.query,map={};[...(q.normalized||[]),...(q.redirects||[])].forEach(x=>map[x.from]=x.to);
 const by={};Object.values(q.pages).forEach(pg=>by[pg.title]=pg);
