@@ -72,7 +72,7 @@ input[type=number],input[type=text]{font:26px "Segoe UI",Arial;border-radius:12p
 .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;font-size:.85em;margin:0 3px}.fr>span{padding:0 5px}.fr>span+span{border-top:3px solid currentColor}
 .rt{border-top:2px solid currentColor;padding:0 2px}
 body{position:relative}
-#panel .q svg{max-height:140px}#panel:has(.q svg){gap:6px}#panel:has(.q svg) .btn{padding-top:8px;padding-bottom:8px}
+#panel .q svg{max-height:170px}#panel .q:has(svg){font-size:25px;padding:10px 12px;text-wrap:balance}#panel:has(.q svg){gap:6px}#panel:has(.q svg) .btn{padding-top:8px;padding-bottom:8px}
 </style></head><body>
 <div id="stage"><div id="main"></div><div id="author">Автор розробки <b>Ковтун Тетяна</b></div><div id="audio"></div><canvas id="fx" width="1280" height="720"></canvas></div>
 <script>
@@ -232,10 +232,12 @@ const tb=btn('▶ 1:00',null,p,'');tb.id='timer';let left=60,run=false;
 const draw=()=>{tb.textContent=(run?'⏸ ':'▶ ')+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');tb.classList.toggle('low',left<=10)};
 tb.onclick=()=>{run=!run;clearInterval(tm);if(run)tm=setInterval(()=>{left--;if(left<=0){left=0;run=false;clearInterval(tm);bad();}draw()},1000);draw();};
 const an=el('div','ans','',p);const r=el('div','row',null,p);
+const fig=p.querySelector('.q svg');
 const sh=btn('Показати відповідь',()=>{an.innerHTML='Відповідь: '+a;sh.disabled=true;},r,'btn alt');
 const r2=el('div','row',null,p);
 btn('✔ Правильно',()=>right(team,steal),r2,'btn ok');
-btn('✖ Неправильно',()=>{bad();if(!steal)ask(nextT(team),true);else{turn=nextT(turn);idle();}},r2,'btn no');}
+btn('✖ Неправильно',()=>{bad();if(!steal)ask(nextT(team),true);else{turn=nextT(turn);idle();}},r2,'btn no');
+if(fig){const tall=()=>[...p.children].reduce((n,c)=>n+c.offsetHeight,0)+12*(p.children.length-1);for(let h=170;h>90&&tall()>p.clientHeight;h-=4)fig.style.maxHeight=(h-4)+'px';}}
 function open(i){if(opened.has(i))return;opened.add(i);document.querySelectorAll('.tile')[i].classList.add('open');}
 function right(team,steal){good();TEAMS[team].s+=steal?5:10;const i=sel;last=i;open(i);
 let msg='';const b=bonus[i];delete bonus[i];
@@ -294,8 +296,14 @@ const P=n=>n<0?'('+M(n)+')':String(n);
 const nz=(a,b)=>{let x=0;while(!x)x=rnd(a,b);return x;};
 const fr=(a,b)=>'<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>';
 const sup=(a,n)=>a+(n===1?'':'<sup>'+n+'</sup>');
+const raz=k=>(k%10>=2&&k%10<=4&&(k<12||k>14))?'рази':'разів';
+const gcd=(a,b)=>b?gcd(b,a%b):a;
 const bx=(b,v='x')=>b===0?'':(b>0?' + ':' − ')+(Math.abs(b)===1?'':Math.abs(b))+v;
 const co=(k,v)=>(k===1?'':k===-1?'−':M(k))+v;
+/* смужки-схеми до текстових задач */
+const cell=(x,y,w,t)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="34" rx="5" fill="#DCE9F2"/>'+(t?'<text x="'+(x+w/2)+'" y="'+(y+25)+'" text-anchor="middle" stroke="none" fill="#173F5F" font-size="22" font-weight="700">'+t+'</text>':'');
+const word=(x,y,t)=>'<text x="'+x+'" y="'+y+'" stroke="none" fill="#173F5F" font-size="21" font-weight="700">'+t+'</text>';
+const bars=b=>'<svg viewBox="0 0 390 96" width="460" height="100" fill="none" stroke="#2A6592" stroke-width="2.5">'+b+'</svg>';
 /* ---------- АЛГЕБРА 7: §1, пп. 1–15 ---------- */
 const ALG=[
 ()=>{const k=rnd(2,6),a=rnd(1,12),b=nz(-6,6);return ['Знайдіть значення виразу '+a+' − '+k+'b<br>при b = '+M(b)+'.',M(a-k*b)]},
@@ -303,8 +311,8 @@ const ALG=[
 ()=>{const k=rnd(2,9),x=nz(-9,9),b=nz(-15,15);return ['Розв’яжіть рівняння:<br>'+k+'x'+T(b)+' = '+M(k*x+b),'x = '+M(x)]},
 ()=>{const m=rnd(2,5),k=m+rnd(1,4),x=nz(-7,7),b=nz(-9,9),c=(k-m)*x+b;return ['Розв’яжіть рівняння:<br>'+k+'x'+T(b)+' = '+m+'x'+T(c),'x = '+M(x)]},
 ()=>{const a=nz(-7,7),m=rnd(0,1);return ['Скільки коренів має рівняння?<br>'+(m?'2(x'+T(a)+') = 2x'+T(2*a):'3x'+T(a)+' = 3x'+T(a+rnd(1,5))),m?'безліч коренів':'жодного кореня']},
-()=>{const x=rnd(6,30),k=rnd(2,5);return ['Одне число в '+k+' рази більше за друге,<br>а їх сума дорівнює '+(x*(k+1))+'.<br>Знайдіть ці числа.',x+' і '+k*x]},
-()=>{const x=rnd(8,40),d=rnd(3,20);return ['На двох полицях книжок: '+(2*x+d)+',<br>на одній на '+d+' більше, ніж на другій.<br>Скільки книжок на кожній?',x+' і '+(x+d)]},
+()=>{const x=rnd(6,30),k=rnd(2,5);let c='';for(let i=0;i<k;i++)c+=cell(110+i*48,54,48,'x');return ['Одне число в '+k+' '+raz(k)+' більше за друге,<br>а їх сума дорівнює '+(x*(k+1))+'. Знайдіть ці числа.'+bars(word(10,33,'друге')+cell(110,8,48,'x')+word(10,79,'перше')+c),x+' і '+k*x]},
+()=>{const x=rnd(8,40),d=rnd(3,20);return ['На двох полицях книжок: '+(2*x+d)+',<br>на одній на '+d+' більше, ніж на другій.<br>Скільки книжок на кожній?'+bars(word(10,33,'друга')+cell(100,8,170,'x')+word(10,79,'перша')+cell(100,54,170,'x')+cell(270,54,90,'+'+d)),x+' і '+(x+d)]},
 ()=>{const a=rnd(5,12),b=rnd(2,a-1),c=rnd(2,9);return ['Спростіть вираз:<br>'+a+'x − '+b+'x + '+c,co(a-b,'x')+' + '+c]},
 ()=>{const a=rnd(2,9),b=rnd(2,9),k=rnd(2,5);return ['Спростіть вираз:<br>'+k+'(a + '+b+') − (a − '+a+')',co(k-1,'a')+' + '+(k*b+a)]},
 ()=>pick([['Чи є тотожністю рівність?<br>a − b = b − a','ні'],['Чи є тотожністю рівність?<br>(a − b)² = (b − a)²','так'],['Чи є тотожністю рівність?<br>−(x − y) = y − x','так'],['Чи є тотожністю рівність?<br>2(x + 3) = 2x + 3','ні'],['Чи є тотожністю рівність?<br>x · x = 2x','ні']]),
@@ -330,58 +338,128 @@ const ALG=[
 ()=>{const a=rnd(2,9),b=rnd(2,9);return ['Розкладіть на множники:<br>x² + '+a+'x + '+b+'x + '+a*b,'(x + '+a+')(x + '+b+')']},
 ()=>{const a=rnd(2,9),k=pick([1,1,2,3,4,5]);return ['Виконайте множення:<br>('+co(k,'x')+' − '+a+')('+co(k,'x')+' + '+a+')',co(k*k,'x²')+' − '+a*a]},
 ()=>{const n=pick([20,30,40,50,60,70,80,90,100]),d=rnd(1,4);return ['Обчисліть зручним способом:<br>'+(n-d)+' · '+(n+d),String(n*n-d*d)]},
-()=>{const a=rnd(2,11),k=pick([1,2,3,4,5,6,7]);return ['Розкладіть на множники:<br>'+co(k*k,'x²')+' − '+a*a,'('+co(k,'x')+' − '+a+')('+co(k,'x')+' + '+a+')']},
+()=>{let a,k;do{a=rnd(2,11);k=pick([1,2,3,4,5,6,7]);}while(gcd(a,k)>1);return ['Розкладіть на множники:<br>'+co(k*k,'x²')+' − '+a*a,'('+co(k,'x')+' − '+a+')('+co(k,'x')+' + '+a+')']},
 ()=>{const b=rnd(11,45),d=rnd(1,9),a=100-b;return rnd(0,1)?['Обчисліть зручним способом:<br>'+a+'² − '+b+'²',String((a-b)*(a+b))]:['Обчисліть зручним способом:<br>'+(b+d)+'² − '+b+'²',String(d*(2*b+d))]},
 ()=>{const a=rnd(2,12);return ['Розв’яжіть рівняння:<br>x² − '+a*a+' = 0','x = '+a+' або x = −'+a]}];
+/* ---------- РИСУНКИ (кути — справжньої величини; різні кути — різний колір і кількість дуг) ---------- */
+const INK='#173F5F',C1='#7b2cbf',C2='#c2410c';
+const svg=(b,v='0 0 360 150')=>{const [x,y,w,h]=v.split(' ').map(Number);return '<svg viewBox="'+x+' '+(y-8)+' '+w+' '+(h+14)+'" width="520" height="170" fill="none" stroke="'+INK+'" stroke-width="3">'+b+'</svg>';};
+const f1=n=>+n.toFixed(1);
+const lb=(x,y,t,c,s)=>'<text x="'+f1(x)+'" y="'+f1(y)+'" text-anchor="middle" stroke="none" fill="'+(c||INK)+'" font-size="'+(s||23)+'" font-weight="700">'+t+'</text>';
+const txt=(p,t,c,s)=>lb(p[0],p[1]+8,t,c,s);                      /* напис по центру точки */
+const ln=(p,q,extra)=>'<path d="M'+f1(p[0])+' '+f1(p[1])+'L'+f1(q[0])+' '+f1(q[1])+'"'+(extra||'')+'/>';
+const dot=p=>'<circle cx="'+f1(p[0])+'" cy="'+f1(p[1])+'" r="4.5" fill="'+INK+'" stroke="none"/>';
+const pol=(o,r,a)=>[o[0]+r*Math.cos(a*Math.PI/180),o[1]-r*Math.sin(a*Math.PI/180)];
+const dir=(o,p)=>Math.atan2(o[1]-p[1],p[0]-o[0])*180/Math.PI;
+const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
+/* n дуг у вершині v між напрямами на точки p і q (кут менший за 180°); повертає також напрям бісектриси */
+function ang(v,p,q,n,c,r=22){let a=dir(v,p),b=dir(v,q),d=((b-a)%360+360)%360;if(d>180){a=b;d=360-d;}let s='';
+for(let i=0;i<n;i++){const R=r+i*6,P0=pol(v,R,a),P1=pol(v,R,a+d);s+='<path d="M'+f1(P0[0])+' '+f1(P0[1])+'A'+R+' '+R+' 0 0 0 '+f1(P1[0])+' '+f1(P1[1])+'" stroke="'+c+'" stroke-width="2.5"/>';}
+return {s,m:a+d/2};}
+/* позначка n рисочок посередині відрізка */
+function tick(p,q,n){const m=mid(p,q),L=Math.hypot(q[0]-p[0],q[1]-p[1]),u=[(q[0]-p[0])/L,(q[1]-p[1])/L];let s='';
+for(let i=0;i<n;i++){const k=(i-(n-1)/2)*6,x=m[0]+u[0]*k,y=m[1]+u[1]*k;s+=ln([x-u[1]*7,y+u[0]*7],[x+u[1]*7,y-u[0]*7],' stroke-width="2.5"');}return s;}
+/* напис біля сторони, з боку, протилежного точці o */
+function side(p,q,o,t,c,d=24){const m=mid(p,q),L=Math.hypot(q[0]-p[0],q[1]-p[1]);let n=[-(q[1]-p[1])/L,(q[0]-p[0])/L];if((m[0]-o[0])*n[0]+(m[1]-o[1])*n[1]<0)n=[-n[0],-n[1]];return txt([m[0]+n[0]*d,m[1]+n[1]*d],t,c);}
+const cen=T=>[(T[0][0]+T[1][0]+T[2][0])/3,(T[0][1]+T[1][1]+T[2][1])/3];
+/* вписати точки в прямокутник (x,y,w,h) без спотворення */
+function fitPts(P,x,y,w,h){const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys),k=Math.min(w/(b-a),h/(d-c));return P.map(p=>[x+(w-(b-a)*k)/2+(p[0]-a)*k,y+(h-(d-c)*k)/2+(p[1]-c)*k]);}
+/* трикутник ABC за сторонами c=AB, a=BC, b=AC: A зліва внизу, C справа внизу, B угорі */
+function bySides(c,a,b){const x=(c*c+b*b-a*a)/(2*b);return [[0,0],[x,-Math.sqrt(c*c-x*x)],[b,0]];}
+/* трикутник за кутами A і B */
+function byAngles(A,B){const R=Math.PI/180,C=180-A-B,c=Math.sin(C*R),a=Math.sin(A*R),b=Math.sin(B*R);return bySides(c,a,b);}
+/* підписи вершин */
+const verts=(T,names)=>{const o=cen(T);return T.map((p,i)=>{if(!names[i])return '';const L=Math.hypot(p[0]-o[0],p[1]-o[1]);return txt([p[0]+(p[0]-o[0])/L*17,p[1]+(p[1]-o[1])/L*17],names[i]);}).join('');};
+const poly=T=>'<path d="M'+T.map(p=>f1(p[0])+' '+f1(p[1])).join('L')+'Z"/>';
+/* напис усередині кута */
+const inAng=(v,m,t,c,r=46)=>txt(pol(v,r,m),t,c,21);
+const qArc=(v,p,q)=>ang(v,p,q,1,'#8a9bab',20);
+
+/* суміжні кути: a — правий кут; R — напис у ньому, L — у лівому */
+function adjFig(a,R,L){const O=[180,128],E=pol(O,118,a),r=ang(O,[320,128],E,1,C1,28),l=ang(O,E,[40,128],2,C2,22);
+return svg(ln([30,128],[330,128])+ln(O,E)+r.s+l.s+inAng(O,a<35?a/2:r.m,R,C1,a<35?92:62)+inAng(O,a>145?(a+180)/2:l.m,L,C2,a>145?92:58),'0 0 360 142');}
+/* дві прямі: кут a праворуч; T = написи [праворуч, угорі, ліворуч, унизу] */
+function crossFig(a,T,arcs){const O=[180,80],h=a/2,P=[pol(O,150,h),pol(O,150,180-h),pol(O,150,180+h),pol(O,150,-h)];
+const k=Math.min(1,72/(150*Math.sin(h*Math.PI/180))),Q=[0,1,2,3].map(i=>pol(O,150*k,[h,180-h,180+h,-h][i]));
+let s=ln(Q[0],Q[2])+ln(Q[1],Q[3]);const rs=Math.max(58,Math.min(96,15/Math.tan(h*Math.PI/180)));
+const sec=[[3,0,C1,1,0,rs],[0,1,C2,2,90,46],[1,2,C1,1,180,rs],[2,3,C2,2,270,46]];
+sec.forEach(([i,j,c,n,m,r],w)=>{if(!arcs[w])return;s+=ang(O,Q[i],Q[j],n,c,22).s;if(T[w])s+=txt(pol(O,r,m),T[w],c,21);});
+return svg(s,'0 0 360 160');}
+/* відрізок: точки X = [[x,назва]], підписи над частинами, дуга над усім */
+function segFig(X,parts,whole,ticks){let s=ln([X[0][0],88],[X[X.length-1][0],88]);X.forEach(([x,n])=>{s+=ln([x,77],[x,99])+lb(x,124,n);});
+(parts||[]).forEach(([i,t])=>{s+=lb((X[i][0]+X[i+1][0])/2,70,t);});(ticks||[]).forEach(t=>{s+=ln([t,82],[t,94],' stroke-width="2"');});
+if(whole!==undefined)s+='<path d="M'+X[0][0]+' 48Q'+(X[0][0]+X[X.length-1][0])/2+' 8 '+X[X.length-1][0]+' 48" stroke-width="2"/>'+lb((X[0][0]+X[X.length-1][0])/2,20,whole);
+return svg(s,'0 0 360 132');}
+/* промінь OC всередині кута AOB */
+function rayFig(a,b,A,B,same){const t=a+b,Or=[0,0],P=[Or,pol(Or,100,0),pol(Or,100,a),pol(Or,100,t)];
+const Fp=fitPts(P.concat([[0,-1]]),70,22,220,108),O=Fp[0],E=Fp.slice(1,4);
+const x=ang(O,E[0],E[1],1,C1,26),y=ang(O,E[1],E[2],same?1:2,same?C1:C2,same?26:30);
+let s=ln(O,E[0])+ln(O,E[1])+ln(O,E[2])+x.s+y.s+txt(pol(O,66,x.m),A,C1,19)+txt(pol(O,66,y.m),B,same?C1:C2,19);
+s+=txt([O[0]-14,O[1]+4],'O')+txt([E[0][0]+15,E[0][1]],'A')+txt(pol(O,Math.hypot(E[1][0]-O[0],E[1][1]-O[1])+14,a),'C')+txt(pol(O,Math.hypot(E[2][0]-O[0],E[2][1]-O[1])+15,t),'B');
+return svg(s,'0 0 360 150');}
+/* два рівні трикутники поруч */
+function twoTri(T,n1,n2,draw){const A=fitPts(T,30,26,120,92),B=A.map(p=>[p[0]+190,p[1]]);
+return svg([A,B].map((t,k)=>poly(t)+verts(t,k?n2:n1)+draw(t,k)).join(''),'0 0 370 148');}
+/* позначки на парі трикутників: sides — номери сторін [AB,BC,CA] з кількістю рисок, angles — вершини з кількістю дуг */
+const marks=(sides,angles)=>t=>sides.map(([i,n])=>tick(t[i],t[(i+1)%3],n)).join('')+angles.map(([i,n])=>ang(t[i],t[(i+1)%3],t[(i+2)%3],n,n===1?C1:C2,15).s).join('');
+/* рівнобедрений трикутник: бічна s, основа b */
+const isoT=(s,b,x=110,y=18,w=140,h=104)=>fitPts(bySides(s,s,b),x,y,w,h);
+const isoA=a=>fitPts(byAngles(a,180-2*a),90,18,180,104);
+const isoTicks=T=>tick(T[0],T[1],1)+tick(T[1],T[2],1);
+const DEG=()=>rnd(6,30)*5+pick([0,1,2,3]);
+const EQ=[['за першою ознакою',[[0,1],[2,2]],[[0,1]],'якщо в них рівні дві сторони та кут між ними?'],
+['за другою ознакою',[[2,1]],[[0,1],[2,2]],'якщо в них рівні сторона та два прилеглі до неї кути?'],
+['за третьою ознакою',[[0,1],[1,2],[2,3]],[],'якщо в них рівні три сторони?']];
+const SC=()=>bySides(8,10,12);
 /* ---------- ГЕОМЕТРІЯ 7: §1 і §2 ---------- */
-const svg=(b,v='0 0 320 160')=>'<svg viewBox="'+v+'" width="320" height="140" fill="none" stroke="#173F5F" stroke-width="3">'+b+'</svg>';
-const lb=(x,y,t,c)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" stroke="none" fill="'+(c||'#173F5F')+'" font-size="26" font-weight="700">'+t+'</text>';
-/* дуга від кута f до кута t (у градусах, проти годинникової стрілки) */
-const arc=(x,y,r,f,t,c)=>{const p=a=>(x+r*Math.cos(a*Math.PI/180)).toFixed(1)+' '+(y-r*Math.sin(a*Math.PI/180)).toFixed(1);return '<path d="M'+p(f)+'A'+r+' '+r+' 0 '+(t-f>180?1:0)+' 0 '+p(t)+'" stroke="'+c+'"/>';};
-const at=(x,y,r,a)=>[x+r*Math.cos(a*Math.PI/180),y-r*Math.sin(a*Math.PI/180)+8];
-const C1='#7b2cbf',C2='#c2410c';
-/* суміжні кути: a — відомий (праворуч), x — шуканий (ліворуч, дві дуги) */
-function adjFig(a){const x=160,y=130,e=at(x,y,115,a);return svg('<path d="M20 130H300M160 130L'+e[0].toFixed(1)+' '+(e[1]-8).toFixed(1)+'"/>'+arc(x,y,30,0,a,C1)+arc(x,y,24,a,180,C2)+arc(x,y,31,a,180,C2)+lb(...at(x,y,60,a/2),a+'°',C1)+lb(...at(x,y,56,(a+180)/2),'x',C2),'0 8 320 135');}
-/* вертикальні кути: однакова мітка й колір */
-function vertFig(a){const x=160,y=80,h=a/2,L=(d)=>{const c=Math.cos(d*Math.PI/180),s=Math.sin(d*Math.PI/180),k=Math.min(140/Math.abs(c),70/Math.abs(s));return 'M'+(x-k*c).toFixed(1)+' '+(y+k*s).toFixed(1)+'L'+(x+k*c).toFixed(1)+' '+(y-k*s).toFixed(1);};
-return svg('<path d="'+L(h)+L(-h)+'"/>'+arc(x,y,30,-h,h,C1)+arc(x,y,30,180-h,180+h,C1)+lb(238,88,a+'°',C1)+lb(82,88,'x',C1),'0 5 320 150');}
-/* відрізок AC з точкою B */
-const segFig=(ab,bc,ac)=>svg('<path d="M30 80H290M30 70V90M160 70V90M290 70V90"/>'+lb(30,116,'A')+lb(160,116,'B')+lb(290,116,'C')+lb(95,62,ab)+lb(225,62,bc)+(ac?'<path d="M30 40Q160 0 290 40" stroke-width="2"/>'+lb(160,18,ac):''),'0 -6 320 128');
-/* рівнобедрений трикутник: бічна сторона і основа */
-const isoFig=(side,base)=>svg('<path d="M160 15L70 125H250Z"/><path d="M109 64L121 74M211 64L199 74"/>'+lb(88,66,side)+lb(160,152,base),'40 5 240 155');
-const DEG=()=>rnd(5,32)*5+pick([0,1,2,3]);
 const GEO=[
-()=>pick([['Скільки прямих можна провести через дві точки?','одну'],['Скільки спільних точок можуть мати дві різні прямі?','одну або жодної'],['Три точки не лежать на одній прямій.<br>Скільки прямих можна провести через кожні дві з них?','три'],['Скільки променів із початком у точці O прямої лежать на цій прямій?','два (доповняльні)']]),
-()=>{const a=rnd(3,19),b=rnd(3,19);return ['Точка B лежить між точками A і C.<br>Знайдіть AC.'+segFig(a,b,'?'),String(a+b)]},
-()=>{const a=rnd(3,19),c=a+rnd(3,19);return ['Точка B лежить між точками A і C.<br>Знайдіть BC.'+segFig(a,'?',c),String(c-a)]},
-()=>{const x=rnd(3,12),k=rnd(2,4);return ['Точка B належить відрізку AC, AC = '+x*(k+1)+' см,<br>AB у '+k+' рази більший за BC.<br>Знайдіть BC.',x+' см']},
-()=>{const x=rnd(4,30);return ['Точка M — середина відрізка AB, AM = '+x+' см.<br>Знайдіть AB.',2*x+' см']},
-()=>{const a=rnd(15,70),b=rnd(15,100);return ['Промінь OC ділить кут AOB, ∠AOC = '+a+'°, ∠COB = '+b+'°.<br>Знайдіть ∠AOB.',(a+b)+'°']},
-()=>{const a=rnd(12,89)*2;return ['Кут AOB дорівнює '+a+'°, OC — його бісектриса.<br>Знайдіть ∠AOC.',a/2+'°']},
-()=>{const [n,a]=pick([['гострий',rnd(10,89)],['прямий',90],['тупий',rnd(91,179)],['розгорнутий',180]]);return ['Який це кут, якщо його градусна міра '+a+'°?<br>(гострий, прямий, тупий чи розгорнутий)',n]},
-()=>{const a=DEG();return ['Знайдіть кут x.'+adjFig(a),'x = '+(180-a)+'°']},
-()=>{const x=rnd(12,40),k=pick([2,3,4,5,8]),s=180/(k+1);return Number.isInteger(s)?['Один із суміжних кутів у '+k+' рази більший за другий.<br>Знайдіть ці кути.',s+'° і '+k*s+'°']:['Один із суміжних кутів на '+2*x+'° більший за другий.<br>Знайдіть ці кути.',(90-x)+'° і '+(90+x)+'°']},
-()=>{const a=rnd(8,17)*5;return ['Знайдіть кут x.'+vertFig(a),'x = '+a+'°']},
-()=>{const a=rnd(20,89);return ['Сума двох вертикальних кутів дорівнює '+2*a+'°.<br>Знайдіть кут, суміжний з одним із них.',(180-a)+'°']},
-()=>{const a=rnd(25,80);return ['Один із кутів при перетині двох прямих дорівнює '+a+'°.<br>Знайдіть решту три кути.',a+'°, '+(180-a)+'°, '+(180-a)+'°']},
-()=>pick([['Які прямі називають перпендикулярними?','ті, що перетинаються під прямим кутом'],['Скільки прямих, перпендикулярних до даної, можна провести через дану точку?','тільки одну'],['Чому дорівнює кут між бісектрисами суміжних кутів?','90°'],['Що називають відстанню від точки до прямої?','довжину перпендикуляра, проведеного з точки до прямої']]),
+()=>pick([['Скільки прямих можна провести<br>через дві точки?'+svg(dot([110,50])+dot([250,50])+lb(110,35,'A')+lb(250,35,'B'),'0 0 360 70'),'одну'],
+['Скільки спільних точок<br>можуть мати дві різні прямі?','одну або жодної'],
+['Три точки не лежать на одній прямій.<br>Скільки прямих можна провести через кожні дві з них?'+svg(dot([90,110])+dot([180,30])+dot([270,110])+lb(68,118,'A')+lb(180,20,'B')+lb(292,118,'C')),'три'],
+['Скільки доповняльних променів із початком<br>у точці O лежать на прямій, що проходить через O?'+svg(ln([40,40],[320,40])+dot([180,40])+lb(180,75,'O'),'0 0 360 85'),'два']]),
+()=>{const a=rnd(3,19),b=rnd(3,19),x=30+300*Math.min(.75,Math.max(.25,a/(a+b)));return ['Точка B лежить між точками A і C.<br>Знайдіть AC.'+segFig([[30,'A'],[x,'B'],[330,'C']],[[0,a],[1,b]],'?'),String(a+b)]},
+()=>{const a=rnd(3,19),d=rnd(3,19),x=30+300*Math.min(.75,Math.max(.25,a/(a+d)));return ['Точка B лежить між точками A і C.<br>Знайдіть BC.'+segFig([[30,'A'],[x,'B'],[330,'C']],[[0,a],[1,'?']],a+d),String(d)]},
+()=>{const x=rnd(3,12),k=rnd(2,4),w=300/(k+1),X=30+k*w,t=[];for(let i=1;i<k;i++)t.push(30+i*w);return ['Точка B належить відрізку AC, AC = '+x*(k+1)+' см,<br>AB у '+k+' '+raz(k)+' більший за BC. Знайдіть BC.'+segFig([[30,'A'],[X,'B'],[330,'C']],[[1,'?']],x*(k+1),t),x+' см']},
+()=>{const x=rnd(4,30);return ['Точка M — середина відрізка AB,<br>AM = '+x+' см. Знайдіть AB.'+segFig([[30,'A'],[180,'M'],[330,'B']],[[0,x]],'?',[102,108,252,258]),2*x+' см']},
+()=>{const a=rnd(20,70),b=rnd(20,90);return ['Промінь OC ділить кут AOB, ∠AOC = '+a+'°,<br>∠COB = '+b+'°. Знайдіть ∠AOB.'+rayFig(a,b,a+'°',b+'°',a===b),(a+b)+'°']},
+()=>{const a=rnd(20,80)*2;return ['Кут AOB дорівнює '+a+'°, OC — його бісектриса.<br>Знайдіть ∠AOC.'+rayFig(a/2,a/2,'?','',true),a/2+'°']},
+()=>{const [n,a]=pick([['гострий',rnd(20,75)],['прямий',90],['тупий',rnd(105,160)],['розгорнутий',180]]),O=[180,110],E=pol(O,95,a),m=ang(O,[300,110],E,1,C1,26);
+return ['Який це кут, якщо його градусна міра '+a+'°?<br>(гострий, прямий, тупий чи розгорнутий)'+svg(ln(O,[310,110])+ln(O,E)+m.s+txt(pol(O,54,a/2),a+'°',C1,21),'0 0 360 125'),n]},
+()=>{const a=DEG();return ['Знайдіть кут x.'+adjFig(a,a+'°','x'),'x = '+(180-a)+'°']},
+()=>{const x=rnd(12,40),k=pick([2,3,4,5,8]),s=180/(k+1);return rnd(0,1)?['Один із суміжних кутів у '+k+' '+raz(k)+' більший за другий.<br>Знайдіть ці кути.'+adjFig(s,'x',k+'x'),s+'° і '+k*s+'°']:['Один із суміжних кутів на '+2*x+'° більший за другий.<br>Знайдіть ці кути.'+adjFig(90-x,'x','x + '+2*x+'°'),(90-x)+'° і '+(90+x)+'°']},
+()=>{const a=rnd(8,17)*5;return ['Знайдіть кут x.'+crossFig(a,[a+'°','','x',''],[1,0,1,0]),'x = '+a+'°']},
+()=>{const a=rnd(35,85);return ['Сума двох вертикальних кутів дорівнює '+2*a+'°.<br>Знайдіть кут, суміжний з одним із них.'+crossFig(a,['','?','',''],[1,1,1,0]),(180-a)+'°']},
+()=>{const a=rnd(35,80);return ['Один із кутів при перетині двох прямих<br>дорівнює '+a+'°. Знайдіть решту кутів.'+crossFig(a,[a+'°','?','?','?'],[1,1,1,1]),a+'°, '+(180-a)+'°, '+(180-a)+'°']},
+()=>pick([['Які прямі називають перпендикулярними?','ті, що перетинаються під прямим кутом'],['Скільки прямих, перпендикулярних до даної,<br>можна провести через дану точку?','тільки одну'],
+(()=>{const O=[180,130],a=pick([50,60,70,120]),E=pol(O,110,a),P=pol(O,118,a/2),Q=pol(O,118,(a+180)/2),m=ang(O,P,Q,1,'#8a9bab',30);return ['Чому дорівнює кут між бісектрисами<br>суміжних кутів?'+svg(ln([30,130],[330,130])+ln(O,E)+ln(O,P,' stroke-dasharray="7 6"')+ln(O,Q,' stroke-dasharray="7 6"')+m.s+ang(O,[320,130],P,1,C1,48).s+ang(O,P,E,1,C1,48).s+ang(O,E,Q,2,C2,44).s+ang(O,Q,[40,130],2,C2,44).s+txt(pol(O,68,a-16),'?'),'0 0 360 142'),'90°'];})(),
+['Що називають відстанню від точки до прямої?','довжину перпендикуляра, проведеного з точки до прямої']]),
 ()=>pick([['Продовжіть аксіому: «Через будь-які дві точки проходить пряма, …»','і до того ж тільки одна'],['Як називають твердження, істинність якого приймають без доведення?','аксіома'],['Як називають твердження, істинність якого встановлюють міркуваннями?','теорема'],['Яка частина теореми стоїть після слова «то»?','висновок']]),
-()=>{const a=rnd(4,12),b=rnd(5,13),c=rnd(Math.abs(a-b)+2,a+b-1),q=pick([['MN',a],['NK',b],['MK',c]]);return ['△ABC = △MNK, AB = '+a+' см, BC = '+b+' см, AC = '+c+' см.<br>Знайдіть '+q[0]+'.',q[1]+' см']},
-()=>{const a=rnd(25,75),b=rnd(30,80),q=pick([['∠M',a,'A'],['∠N',b,'B']]);return ['△ABC = △MNK, ∠A = '+a+'°, ∠B = '+b+'°.<br>Знайдіть '+q[0]+'.',q[1]+'°']},
-()=>{const a=rnd(4,20),m=rnd(0,2);return m===0?['BM — медіана трикутника ABC, AC = '+2*a+' см.<br>Знайдіть AM.',a+' см']:m===1?['BD — бісектриса трикутника ABC, ∠ABC = '+2*a*2+'°.<br>Знайдіть ∠ABD.',2*a+'°']:['BH — висота трикутника ABC.<br>Чому дорівнює ∠BHA?','90°']},
-()=>pick([['За якою ознакою рівні трикутники, якщо в них рівні дві сторони та кут між ними?','за першою ознакою'],['За якою ознакою рівні трикутники, якщо в них рівні сторона та два прилеглі до неї кути?','за другою ознакою'],['За якою ознакою рівні трикутники, якщо в них рівні три сторони?','за третьою ознакою'],['AB = DE, AC = DF. Яка ще рівність потрібна, щоб △ABC = △DEF за першою ознакою?','∠A = ∠D'],['AB = DE, ∠A = ∠D. Яка ще рівність потрібна для другої ознаки?','∠B = ∠E'],['AB = DE, BC = EF. Яка ще рівність потрібна для третьої ознаки?','AC = DF']]),
-()=>{const s=rnd(6,18),b=rnd(3,2*s-2);return ['Знайдіть периметр рівнобедреного трикутника.'+isoFig(s,b),String(2*s+b)]},
-()=>{const s=rnd(6,18),b=rnd(3,2*s-2);return ['Периметр рівнобедреного трикутника '+(2*s+b)+' см, основа '+b+' см.<br>Знайдіть бічну сторону.',s+' см']},
-()=>{const a=rnd(3,25);return rnd(0,1)?['Периметр рівностороннього трикутника '+3*a+' см.<br>Знайдіть його сторону.',a+' см']:['Сторона рівностороннього трикутника '+a+' см.<br>Знайдіть його периметр.',3*a+' см']},
-()=>{const a=rnd(35,80);return ['У трикутнику ABC: AB = BC, ∠A = '+a+'°.<br>Знайдіть ∠C.',a+'°']},
-()=>{const a=rnd(35,80);return ['Кут при основі рівнобедреного трикутника '+a+'°.<br>Знайдіть суміжний з ним кут.',(180-a)+'°']},
-()=>{const a=rnd(20,40),h=rnd(4,12);return pick([['BM — медіана до основи AC рівнобедреного трикутника ABC, ∠ABC = '+2*a+'°.<br>Знайдіть ∠ABM.',a+'°'],['BM — медіана до основи AC рівнобедреного трикутника ABC.<br>Чому дорівнює ∠BMA?','90°'],['BM — висота до основи AC рівнобедреного трикутника ABC, AM = '+h+' см.<br>Знайдіть AC.',2*h+' см']])},
-()=>{const a=rnd(35,75),s=rnd(4,15);return ['У трикутнику ABC: ∠A = ∠C = '+a+'°, AB = '+s+' см.<br>Знайдіть BC.',s+' см']},
+()=>{let a,b,c;do{a=rnd(5,12);b=rnd(5,13);c=rnd(5,13);}while(2*Math.max(a,b,c)>=.85*(a+b+c)||a===b||b===c||a===c);const i=rnd(0,2),N=['MN','NK','MK'][i],V=[a,b,c][i];
+return ['△ABC = △MNK, AB = '+a+' см, BC = '+b+' см,<br>AC = '+c+' см. Знайдіть '+N+'.'+twoTri(bySides(a,b,c),['A','B','C'],['M','N','K'],(t,k)=>marks([[0,1],[1,2],[2,3]],[])(t)+(k?side(t[i],t[(i+1)%3],cen(t),'?'):[a,b,c].map((v,j)=>side(t[j],t[(j+1)%3],cen(t),v)).join(''))),V+' см']},
+()=>{const a=rnd(40,70),b=rnd(45,80),i=rnd(0,1),V=[a,b][i];return ['△ABC = △MNK, ∠A = '+a+'°, ∠B = '+b+'°.<br>Знайдіть ∠'+['M','N'][i]+'.'+twoTri(byAngles(a,b),['A','B','C'],['M','N','K'],(t,k)=>{const A=ang(t[0],t[1],t[2],1,C1,14),B=ang(t[1],t[0],t[2],2,C2,14);return A.s+B.s+(k?inAng(t[i],[A,B][i].m,'?',[C1,C2][i],34):inAng(t[0],A.m,a+'°',C1,42)+inAng(t[1],B.m,b+'°',C2,40));}),V+'°']},
+()=>{const m=rnd(0,2),T=fitPts(bySides(9,11,13),70,24,220,100),[A,B,C]=T,a=rnd(10,25);let D,extra='',q,ans,name;
+if(m===0){D=mid(A,C);name='M';q='BM — медіана трикутника ABC,<br>AC = '+2*a+' см. Знайдіть AM.';ans=a+' см';extra=tick(A,D,1)+tick(D,C,1)+txt([mid(A,D)[0],A[1]+18],'?');}
+else if(m===1){const c=Math.hypot(B[0]-A[0],B[1]-A[1]),s=Math.hypot(B[0]-C[0],B[1]-C[1]);D=[A[0]+(C[0]-A[0])*c/(c+s),A[1]];name='D';q='BD — бісектриса трикутника ABC,<br>∠ABC = '+4*a+'°. Знайдіть ∠ABD.';ans=2*a+'°';const x=ang(B,A,D,1,C1,24);extra=x.s+ang(B,D,C,1,C1,24).s+inAng(B,x.m,'?',C1,44);}
+else{D=[B[0],A[1]];name='H';q='BH — висота трикутника ABC.<br>Чому дорівнює ∠BHA?';ans='90°';const x=qArc(D,A,B);extra=x.s+inAng(D,x.m,'?',INK,36);}
+return [q+svg(poly(T)+ln(B,D)+verts(T,['A','B','C'])+txt([D[0],D[1]+19],name)+extra,'0 0 360 150'),ans]},
+()=>{const [ans,S,An,t]=pick(EQ);return ['За якою ознакою рівні трикутники,<br>'+t+twoTri(SC(),[],[],marks(S,An)),ans]},
+()=>pick([['AB = DE, AC = DF. Яка ще рівність потрібна,<br>щоб △ABC = △DEF за першою ознакою?','∠A = ∠D',[[0,1],[2,2]],[]],['AB = DE, ∠A = ∠D. Яка ще рівність потрібна,<br>щоб △ABC = △DEF за другою ознакою?','∠B = ∠E',[[0,1]],[[0,1]]],['AB = DE, BC = EF. Яка ще рівність потрібна,<br>щоб △ABC = △DEF за третьою ознакою?','AC = DF',[[0,1],[1,2]],[]]].map(([q,a,S,An])=>[q+twoTri(SC(),['A','B','C'],['D','E','F'],marks(S,An)),a])),
+()=>{const s=rnd(8,18),b=rnd(Math.ceil(.85*s),Math.floor(1.5*s)),T=isoT(s,b);return ['Знайдіть периметр рівнобедреного трикутника.'+svg(poly(T)+isoTicks(T)+side(T[0],T[1],cen(T),s)+side(T[2],T[0],cen(T),b)),String(2*s+b)]},
+()=>{const s=rnd(8,18),b=rnd(Math.ceil(.85*s),Math.floor(1.5*s)),T=isoT(s,b);return ['Периметр рівнобедреного трикутника '+(2*s+b)+' см,<br>основа '+b+' см. Знайдіть бічну сторону.'+svg(poly(T)+isoTicks(T)+side(T[0],T[1],cen(T),'?')+side(T[2],T[0],cen(T),b)),s+' см']},
+()=>{const a=rnd(3,25),T=isoT(1,1),m=rnd(0,1),F=(t)=>svg(poly(T)+tick(T[0],T[1],1)+tick(T[1],T[2],1)+tick(T[2],T[0],1)+side(T[2],T[0],cen(T),t));
+return m?['Периметр рівностороннього трикутника '+3*a+' см.<br>Знайдіть його сторону.'+F('?'),a+' см']:['Сторона рівностороннього трикутника '+a+' см.<br>Знайдіть його периметр.'+F(a),3*a+' см']},
+()=>{const a=rnd(38,58),T=isoA(a),[A,B,C]=T,x=ang(A,B,C,1,C1,24),y=qArc(C,A,B);return ['У трикутнику ABC: AB = BC, ∠A = '+a+'°.<br>Знайдіть ∠C.'+svg(poly(T)+isoTicks(T)+verts(T,['A','B','C'])+x.s+y.s+inAng(A,x.m,a+'°',C1,48)+inAng(C,y.m,'?',INK,42)),a+'°']},
+()=>{const a=rnd(42,60),T=fitPts(byAngles(a,180-2*a),60,18,170,104),[A,B,C]=T,E=[C[0]+80,C[1]],x=ang(C,A,B,1,C1,22),y=ang(C,B,E,2,C2,18);return ['Кут при основі рівнобедреного трикутника '+a+'°.<br>Знайдіть суміжний з ним кут.'+svg(poly(T)+ln(C,E)+isoTicks(T)+x.s+y.s+inAng(C,x.m,a+'°',C1,46)+inAng(C,y.m,'?',C2,44)),(180-a)+'°']},
+()=>{const a=rnd(28,40),h=rnd(4,12),m=rnd(0,2),T=isoA(90-a),[A,B,C]=T,M2=mid(A,C),base=poly(T)+isoTicks(T)+ln(B,M2)+verts(T,['A','B','C'])+txt([M2[0],M2[1]+19],'M');
+if(m===0){const x=ang(B,A,M2,1,C1,28);return ['BM — медіана до основи AC рівнобедреного<br>трикутника ABC, ∠ABC = '+2*a+'°. Знайдіть ∠ABM.'+svg(base+tick(A,M2,2)+tick(M2,C,2)+x.s+inAng(B,x.m,'?',C1,52),'0 0 360 150'),a+'°'];}
+if(m===1){const x=qArc(M2,A,B);return ['BM — медіана до основи AC рівнобедреного<br>трикутника ABC. Чому дорівнює ∠BMA?'+svg(base+tick(A,M2,2)+tick(M2,C,2)+x.s+inAng(M2,x.m,'?',INK,36),'0 0 360 150'),'90°'];}
+return ['BM — висота до основи AC рівнобедреного<br>трикутника ABC, AM = '+h+' см. Знайдіть AC.'+svg(base+'<path d="M'+(M2[0]-12)+' '+M2[1]+'v-12h12" stroke-width="2"/>'+txt([mid(A,M2)[0],A[1]+18],h),'0 0 360 150'),2*h+' см']},
+()=>{const a=rnd(38,58),s=rnd(4,15),T=isoA(a),[A,B,C]=T,x=ang(A,B,C,1,C1,24),y=ang(C,A,B,1,C1,24);return ['У трикутнику ABC: ∠A = ∠C = '+a+'°,<br>AB = '+s+' см. Знайдіть BC.'+svg(poly(T)+verts(T,['A','B','C'])+x.s+y.s+inAng(A,x.m,a+'°',C1,48)+inAng(C,y.m,a+'°',C1,48)+side(A,B,cen(T),s)+side(B,C,cen(T),'?')),s+' см']},
 ()=>pick([['Якщо медіана трикутника є його висотою,<br>то який це трикутник?','рівнобедрений'],['Якщо в трикутнику два кути рівні,<br>то який це трикутник?','рівнобедрений'],['Сформулюйте теорему, обернену до теореми:<br>«Якщо кути вертикальні, то вони рівні». Чи істинна вона?','«Якщо кути рівні, то вони вертикальні» — ні'],['Як називають теорему, у якій умова й висновок помінялися місцями?','обернена теорема']])];
 const GEN=[...ALG,...GEO];
 let hist=[];const used=new Set();
 let subj=rnd(0,1);
-function question(){subj=1-subj;for(let n=0;n<300;n++){const t=subj?rnd(0,ALG.length-1):ALG.length+rnd(0,GEO.length-1);if(hist.includes(t))continue;const q=GEN[t]();if(used.has(q[0]))continue;used.add(q[0]);hist.push(t);if(hist.length>15)hist.shift();return q;}
+function question(){subj=1-subj;for(let n=0;n<300;n++){const t=subj?rnd(0,ALG.length-1):ALG.length+rnd(0,GEO.length-1);if(hist.includes(t))continue;const q=GEN[t]();if(used.has(q[0]))continue;used.add(q[0]);if(q[0].includes('<svg'))q[0]=q[0].replace(/<br>/g,' ');hist.push(t);if(hist.length>15)hist.shift();return q;}
 used.clear();return question();}
 
 /* ===== салют ===== */
