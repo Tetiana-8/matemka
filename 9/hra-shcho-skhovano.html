@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Що сховано? 9 клас</title>
+<meta name="claude:search" content="Математична гра для 9 класу: дві команди розв’язують завдання з алгебри та геометрії, відкривають плитки й вгадують приховану тварину.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#2a0720;font-family:"Segoe UI",Arial,sans-serif}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;background:linear-gradient(135deg,#4a0d35,#8e1f5f 60%,#b8366f);color:#fff;overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:16px;font-weight:700}
+button:disabled{opacity:.35;cursor:default}
+.btn{font-size:28px;padding:13px 24px;background:#ffd94a;color:#4a0d35}
+.btn.alt{background:#ffe0ee}.btn.ok{background:#56e08a}.btn.no{background:#ff8fa3}
+h1{font-size:64px;color:#ffd94a}h2{font-size:36px;color:#ffd94a}
+.col{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:20px}
+.row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;align-items:center}
+.t{font-size:28px;line-height:1.4}
+textarea{width:560px;height:220px;font:26px/1.35 "Segoe UI",Arial;border-radius:16px;padding:14px;border:4px solid #ffd94a;color:#222}
+input[type=number],input[type=text]{font:26px "Segoe UI",Arial;border-radius:12px;padding:8px 12px;border:0;width:120px;color:#222}
+.teams{display:flex;gap:30px}
+.team{width:480px;height:450px;background:#fff;color:#222;border-radius:22px;border:8px solid;padding:14px}
+.team h2{color:inherit;margin-bottom:8px}
+.team ul{list-style:none;columns:2;font-size:26px;line-height:1.55}
+.score{width:100%;height:76px;border-radius:18px;background:#fff;color:#222;border:6px solid;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:28px;font-weight:700}
+.score b{font-size:42px}
+.score{opacity:.38;filter:saturate(.45);transition:opacity .3s}
+.score.turn{opacity:1;filter:none;background:var(--c);color:#fff;border-color:#ffd94a!important;box-shadow:0 0 24px 6px #ffd94a}
+.won{display:flex;justify-content:center;gap:4px;height:34px;margin-top:6px}
+.won img{width:34px;height:34px;min-width:0;border-radius:7px;border:2px solid #fff;object-fit:cover}
+#end{position:absolute;left:690px;top:668px;width:200px;font-size:18px;padding:8px 0}
+#scores{position:absolute;top:10px;left:0;width:1280px;display:flex;justify-content:center;gap:14px}
+#title{position:absolute;top:662px;left:670px;width:580px;text-align:center;font-size:24px;font-weight:700;color:#ffd94a}
+#author{position:absolute;left:0;width:1280px;bottom:4px;text-align:center;font-size:16px;color:#ffd9ea;pointer-events:none}
+#main:has(#board)~#author{left:54px;width:556px}
+.fact{font-size:26px;line-height:1.4;background:#fff;color:#4a0d35;border:5px solid #ffd94a;border-radius:20px;padding:14px 20px;width:100%}
+.fact b{color:#8e1f5f}
+#cred{position:absolute;left:10px;bottom:8px;font-size:13px;padding:5px 10px;border-radius:9px}
+#audio{position:absolute;right:66px;bottom:14px;display:flex;gap:6px;z-index:5}
+.snd{width:44px;height:44px;font-size:22px;border-radius:12px;background:#fff}
+.snd.off{background:#b98aa6;opacity:.75}
+#main>#final{gap:10px;justify-content:flex-start;padding-top:22px}
+#podium{display:flex;gap:16px;justify-content:center;align-items:flex-end;height:474px}
+.place{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.medal{font-size:54px;line-height:1.1}.pname{font-weight:700;white-space:nowrap}
+.bar{width:100%;flex:none;border-radius:18px 18px 6px 6px;border:4px solid #ffd94a;display:flex;flex-direction:column;align-items:center;justify-content:center;transform-origin:bottom;animation:grow .8s both}
+.bar b{font-size:58px;line-height:1}.bar span{font-size:18px}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.place .won{flex-wrap:wrap;height:auto;max-height:80px;flex:none;align-content:flex-start;overflow:hidden}
+.members{font-size:13px;line-height:1.25;max-height:100px;flex:none;overflow:hidden;text-align:center;color:#ffe0ee}
+#board{position:absolute;left:54px;top:132px;width:556px;height:556px;border-radius:18px;overflow:hidden;border:5px solid #ffd94a;background:#fff}
+#board>svg,#board>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr)}
+.tile{border-radius:0;border:2px solid #ffd94a;background:linear-gradient(135deg,#2fbf71,#128a55);color:#fff;font-size:44px;transition:transform .45s,opacity .45s}
+.tile.sel{background:#ffb300;color:#4a0d35}
+.tile.lock{background:#0f4a33;color:#6fae8f;cursor:default}
+.tile.open{opacity:0;transform:rotateY(90deg) scale(.6);pointer-events:none}
+#panel{position:absolute;left:670px;top:132px;width:580px;height:524px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+.q{font-size:40px;font-weight:700;line-height:1.35;background:#fff;color:#4a0d35;border-radius:22px;padding:22px;width:100%}
+.ans{font-size:34px;font-weight:700;color:#8dffb0;min-height:44px}
+.bonus{font-size:34px;background:#fff3bf;color:#4a3200;border:5px dashed #e8a200;border-radius:18px;padding:16px;animation:pop .6s}
+@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.12)}}
+#timer{font-size:30px;background:#fff;color:#4a0d35;padding:6px 20px}
+#timer.low{background:#ff4d6d;color:#fff}
+#fx{position:absolute;inset:0;pointer-events:none}
+#ink{position:absolute;left:0;top:0;z-index:5;pointer-events:none;touch-action:none}
+#ink.on{pointer-events:auto;cursor:crosshair}
+#pen{position:absolute;right:8px;bottom:12px;z-index:6;display:flex;gap:6px;background:#e3e7ee;border-radius:14px;padding:6px}
+#pen button{width:42px;height:42px;font-size:22px;background:#fff}
+#pen button.on{outline:4px solid #1b3f86}
+#pen.min button:not(:first-child){display:none}
+#main{gap:12px}.q{font-size:40px;padding:16px 28px}.s{height:170px}.s .e{font-size:58px}.t{font-size:30px}
+.clue{font-size:30px;padding:8px 22px}.tasks{gap:10px;margin-top:6px}.tasks div{font-size:26px;padding:8px}.digit{width:96px;height:100px;font-size:64px}
+#main h2{font-size:38px}.ans{font-size:36px;min-height:46px}.opt{padding:14px 20px}
+
+#panel{gap:12px}#panel h2{font-size:30px}#panel .q{font-size:34px;padding:16px}#panel .bonus{font-size:28px;padding:10px}.score{font-size:25px;padding:0 14px}.score span{white-space:nowrap}
+#panel .q svg{display:block;margin:4px auto 0;max-width:100%;height:auto;max-height:160px}
+#panel .q{font-size:30px;line-height:1.3;padding:12px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;font-size:.85em;margin:0 3px}.fr>span{padding:0 5px}.fr>span+span{border-top:3px solid currentColor}
+.rt{border-top:2px solid currentColor;padding:0 2px}
+</style></head><body>
+<div id="stage"><div id="main"></div><div id="author">Автор Ковтун Тетяна за технічної підтримки Claude</div><div id="audio"></div><canvas id="fx" width="1280" height="720"></canvas><canvas id="ink" width="1280" height="648"></canvas><div id="pen" class="min"></div></div>
+<script>
+const $=s=>document.querySelector(s), main=$('#main');
+function fit(){const k=Math.min(innerWidth/1280,innerHeight/720);$('#stage').style.transform='translate(-50%,-50%) scale('+k+')';}
+addEventListener('resize',fit);fit();
+let AC,sfx=true,mus=null,step=0,nextAt=0;function tone(f,d=.18,w=0,type='triangle'){if(!sfx)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+w;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);}catch(e){}}
+const good=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,i*.09));
+const bad=()=>tone(150,.35,0,'sawtooth');
+function el(tag,cls,html,parent){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;(parent||main).appendChild(e);return e;}
+function btn(txt,fn,parent,cls='btn'){const b=el('button',cls,txt,parent);b.onclick=fn;return b;}
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+/* власна спокійна мелодія, яка грає по колу */
+const MEL=[523,0,659,784,880,0,784,659,587,0,698,880,784,0,659,0,523,659,784,1047,880,0,784,0,698,659,587,659,523,0,0,0],BASS=[131,175,196,131,131,175,196,131];
+function note(f,t,d,v,type){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05);}
+function play(){while(nextAt<AC.currentTime+.4){const i=step%MEL.length;if(MEL[i])note(MEL[i],nextAt,.45,.045,'triangle');if(i%4===0)note(BASS[i/4],nextAt,1.2,.05,'sine');nextAt+=.3;step++;}}
+function music(){if(mus){clearInterval(mus);mus=null;return false;}try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();step=0;nextAt=AC.currentTime+.05;play();mus=setInterval(play,100);return true;}catch(e){return false;}}
+const mb=btn('🎵',()=>{const on=music();mb.classList.toggle('off',!on);mb.title=on?'Вимкнути музику':'Увімкнути музику';},$('#audio'),'snd off');mb.title='Увімкнути музику';
+const sb=btn('🔊',()=>{sfx=!sfx;sb.textContent=sfx?'🔊':'🔇';sb.classList.toggle('off',!sfx);sb.title=sfx?'Вимкнути звуки гри':'Увімкнути звуки гри';},$('#audio'),'snd');sb.title='Вимкнути звуки гри';
+
+/* ===== команди ===== */
+const ALL=[{name:'☄️ Комети',c:'#0f8a5f'},{name:'⚡ Блискавки',c:'#e8590c'},{name:'⭐ Зірки',c:'#7b2cbf'},{name:'🚀 Ракети',c:'#c2185b'},{name:'🔥 Вогники',c:'#c92a2a'},{name:'🪐 Планети',c:'#0b7285'}];
+let TEAMS=[],names='',nt=2;
+try{localStorage.removeItem('shovano-names')}catch(e){}
+const nextT=t=>(t+1)%TEAMS.length;
+function setTeams(){TEAMS=ALL.slice(0,nt).map(t=>({name:t.name,c:t.c,m:[],s:0,w:[]}));}
+function start(){main.innerHTML='';wipe();const c=el('div','col');el('h1','','Що сховано? · 9 клас',c);
+el('div','t','Впишіть імена дітей, кожне з нового рядка — гра сама поділить їх на команди.<br>Можна залишити порожнім.',c);
+const ta=el('textarea','',null,c);ta.value=names;ta.style.height='270px';
+const r=el('div','row',null,c);el('span','t','Кількість команд:',r);const n=el('input','',null,r);n.type='number';n.min=2;n.max=ALL.length;n.value=nt;n.style.width='90px';n.style.textAlign='center';
+btn('Почати ▶',()=>{nt=Math.max(2,Math.min(ALL.length,Math.round(+n.value)||2));names=ta.value;setTeams();if(names.trim())split();else newGame();},r);
+btn('Автори фото',credits,main,'btn alt').id='cred';
+const gl=btn('🖼 Картинки (вчителю)',gallery,main,'btn alt');gl.style.cssText='position:absolute;left:150px;bottom:8px;font-size:13px;padding:5px 10px;border-radius:9px';}
+function split(){main.innerHTML='';const c=el('div','col');el('h2','','🎲 Хто в якій команді?',c);
+const list=mix(names.split('\n').map(x=>x.trim()).filter(Boolean));setTeams();const box=el('div','teams',null,c);box.style.gap='14px';
+const w=Math.min(480,Math.floor((1240-14*(nt-1))/nt));
+const uls=TEAMS.map(t=>{const d=el('div','team',null,box);d.style.borderColor=t.c;d.style.color=t.c;d.style.width=w+'px';d.style.padding='10px';const h=el('h2','',t.name,d);if(nt>3)h.style.fontSize=nt>4?'22px':'28px';const u=el('ul','',null,d);u.style.columns=nt<4?2:1;u.style.fontSize=nt>4?'18px':(nt>2||list.length>20?'21px':'26px');return u;});
+const r=el('div','row',null,c);let i=0;
+const iv=setInterval(()=>{if(i>=list.length){clearInterval(iv);good();btn('Почати гру ▶',newGame,r);return;}
+const t=i%nt;TEAMS[t].m.push(list[i]);const li=el('li','',null,uls[t]);li.textContent=list[i];li.style.color='#222';tone(400+i*25,.08);i++;},220);r.style.minHeight='60px';}
+
+/* ===== картинки: головні фото зі статей Вікіпедії (вільні ліцензії), завантажуються під час відкриття гри ===== */
+/* назва, стаття англійської Вікіпедії, які відповіді приймати, цікавий факт */
+const A=[
+['Анаконда','Green anaconda','анаконда|зелена анаконда','Зелена анаконда — найважча змія у світі.'],
+['Пітон','Reticulated python','пітон|сітчастий пітон','Сітчастий пітон — найдовша змія планети: буває понад 6 м.'],
+['Кобра','King cobra','кобра|королівська кобра','Королівська кобра — найдовша отруйна змія: зазвичай 3–4 м, рекорд понад 5,5 м.'],
+['Варан','Komodo dragon','варан|комодський варан|комодський дракон','Комодський варан — найбільша ящірка: до 3 м завдовжки, зазвичай близько 70 кг.'],
+['Крокодил','Nile crocodile','крокодил|нільський крокодил','Стать крокодиленят залежить від температури в гнізді.'],
+['Хамелеон','Veiled chameleon','хамелеон','Очі хамелеона рухаються незалежно одне від одного, а язик довший за тіло.'],
+['Черепаха','Green sea turtle','черепаха|морська черепаха|зелена черепаха','Самки морської черепахи зазвичай повертаються відкладати яйця на той пляж, де народилися.'],
+['Орел','Golden eagle','орел|беркут','Беркут у піке розвиває швидкість понад 200 км/год.'],
+['Сокіл','Peregrine falcon','сокіл|сапсан|сокіл сапсан','Сокіл-сапсан у піке перевищує 300 км/год — це найшвидша тварина.'],
+['Фламінго','American flamingo','фламінго','Фламінго рожевий через пігменти в їжі, а пташенята в нього сірі.'],
+['Пелікан','Great white pelican','пелікан','Мішок під дзьобом пелікана вміщує близько 13 літрів води.'],
+['Страус','Common ostrich','страус','Страус — найбільший птах: бігає до 70 км/год, а його яйце важить близько 1,5 кг.'],
+['Тукан','Toco toucan','тукан','Дзьоб великого тукана сягає приблизно 20 см.'],
+['Колібрі','Ruby-throated hummingbird','колібрі','Рубіновогорлий колібрі робить близько 50 помахів крильми за секунду.'],
+['Дятел','Great spotted woodpecker','дятел|строкатий дятел','Барабанячи, дятел ударяє дзьобом від 10 до 40 разів за секунду.'],
+['Одуд','Eurasian hoopoe','одуд|удод','Одуд має на голові чубчик, який розкриває віялом.'],
+['Зимородок','Common kingfisher','зимородок|рибалочка','Форма дзьоба зимородка підказала конструкторам ніс японського швидкісного поїзда.'],
+['Леопард','Leopard','леопард','Леопард затягує здобич на дерево, щоб її не забрали інші хижаки.'],
+['Гепард','Cheetah','гепард','Гепард розганяється до 100 км/год приблизно за 3 секунди.'],
+['Носоріг','White rhinoceros','носоріг|білий носоріг','Ріг носорога складається з кератину — як наші нігті.'],
+['Бегемот','Hippopotamus','бегемот|гіпопотам','Бегемот може не дихати під водою до 5 хвилин.'],
+['Кенгуру','Red kangaroo','кенгуру|рудий кенгуру','Рудий кенгуру одним стрибком долає близько 8 м.'],
+['Верблюд','Dromedary','верблюд|дромедар','Спраглий верблюд може випити близько 100 літрів води за 10 хвилин.'],
+['Горила','Western gorilla','горила','Горила — найбільший із приматів.'],
+['Єнот','Raccoon','єнот|єнот полоскун','Єнот має дуже чутливі передні лапи й обмацує ними їжу.'],
+['Видра','Eurasian otter','видра|видра річкова','Густе хутро видри не пропускає воду до шкіри.'],
+['Рись','Eurasian lynx','рись','У рисі на кінчиках вух є китички.'],
+['Лось','Moose','лось','Лосі-самці щороку скидають роги й відрощують нові.'],
+['Бобер','Eurasian beaver','бобер|бобр','У емалі передніх зубів бобра є залізо, тому вони дуже міцні.'],
+['Морж','Walrus','морж','Ікла моржа можуть сягати 1 м.'],
+['Акула','Great white shark','акула|біла акула','Біла акула має близько 300 зубів, які постійно замінюються новими.'],
+['Восьминіг','Common octopus','восьминіг|спрут','У восьминога 3 серця і блакитна кров.']];
+const PICS=A.map(x=>({n:x[0],w:x[1],a:x[2].split('|'),f:x[3],src:'',page:'',own:'',off:false}));
+try{const o=JSON.parse(localStorage.getItem('shovano9-pics')||'{}');PICS.forEach(p=>{if(o[p.w]){p.own=o[p.w].own||'';p.off=!!o[p.w].off;}});}catch(e){}
+function savePics(){try{const o={};PICS.forEach(p=>{if(p.own||p.off)o[p.w]={own:p.own,off:p.off}});localStorage.setItem('shovano9-pics',JSON.stringify(o));}catch(e){msgBox('Фото замінено тільки до закриття гри: браузер не зміг його зберегти.');}}
+const src=p=>p.own||p.src;
+let loading=null;
+function loadPics(){if(loading)return loading;
+const url='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail%7Cname&pithumbsize=960&pilimit=50&titles='+encodeURIComponent(PICS.map(p=>p.w).join('|'));
+loading=fetch(url).then(r=>r.json()).then(d=>{const q=d.query,map={};[...(q.normalized||[]),...(q.redirects||[])].forEach(x=>map[x.from]=x.to);
+const by={};Object.values(q.pages).forEach(pg=>by[pg.title]=pg);
+PICS.forEach(p=>{let t=p.w;while(map[t])t=map[t];const pg=by[t];if(pg&&pg.thumbnail){p.src=pg.thumbnail.source;p.page='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(pg.pageimage);}});
+}).catch(()=>{loading=null;});return loading;}
+loadPics();
+function msgBox(t){const d=el('div','bonus',t,$('#stage'));d.style.cssText='position:absolute;left:240px;top:300px;width:800px;z-index:9;text-align:center';setTimeout(()=>d.remove(),4500);}
+function shrink(file,done){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=Math.min(800,k);c.getContext('2d').drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,c.width,c.height);done(c.toDataURL('image/jpeg',.82));};im.src=r.result;};r.readAsDataURL(file);}
+function gallery(){main.innerHTML='';const c=el('div','col');c.style.cssText='justify-content:flex-start;overflow:auto;bottom:60px';
+el('h2','','Картинки — лише для вчителя',c);el('div','t','Перегляньте фото до уроку (не на проєкторі). Невдале замініть своїм або приберіть з гри.',c).style.fontSize='22px';
+const r=el('div','row',null,c);btn('Назад',start,r,'btn alt');
+const g=el('div','',null,c);g.style.cssText='display:grid;grid-template-columns:repeat(5,230px);gap:14px';
+const wait=el('div','t','Завантажую фото…',c);
+loadPics().then(()=>{wait.remove();PICS.forEach(p=>{const d=el('div','',null,g);d.style.cssText='background:#fff;color:#4a0d35;border-radius:14px;padding:8px;font-size:18px;font-weight:700';
+const box=el('div','',null,d);box.style.cssText='width:214px;height:214px;border-radius:8px;background:#ddd;overflow:hidden;display:flex;align-items:center;justify-content:center';
+const show=()=>{box.innerHTML='';if(src(p)){const im=el('img','',null,box);im.src=src(p);im.style.cssText='width:100%;height:100%;object-fit:cover';}else box.textContent='фото немає';};show();
+el('div','',p.n,d);
+const f=el('input','',null,d);f.type='file';f.accept='image/*';f.style.cssText='width:214px;font-size:13px';f.onchange=()=>{if(f.files[0])shrink(f.files[0],u=>{p.own=u;savePics();show();});};
+const l=el('label','',null,d);l.style.fontSize='15px';const ch=el('input','',null,l);ch.type='checkbox';ch.checked=p.off;ch.onchange=()=>{p.off=ch.checked;savePics();};l.append(' не брати в гру');});});}
+function credits(){main.innerHTML='';const c=el('div','col');el('h2','','Звідки фото',c);
+el('div','t','Фото з Вікісховища. Автор і ліцензія — на сторінці кожного файлу.',c).style.fontSize='22px';
+const d=el('div','',null,c);d.style.cssText='columns:4;column-gap:30px;font-size:19px;line-height:1.6;text-align:left';
+loadPics().then(()=>PICS.forEach(p=>{const x=el('div','',null,d);if(p.page&&!p.own){const a=el('a','',p.n,x);a.href=p.page;a.target='_blank';a.style.color='#ffe0ee';}else x.textContent=p.n+(p.own?' (своє фото)':'');}));
+btn('Назад',start,c,'btn alt');}
+let last=null,pics,pi,turn,opened,bonus,sel,busy,tm;
+
+function newGame(){main.innerHTML='';const wc=el('div','col');el('div','t','Завантажую картинки…',wc);
+loadPics().then(()=>{const ok=PICS.filter(p=>!p.off&&src(p));if(!ok.length){wc.innerHTML='';el('div','t','Не вдалося завантажити фото. Перевірте інтернет<br>або додайте свої в «Картинки (вчителю)».',wc);btn('Назад',start,wc,'btn alt');btn('Подивитися гру без фото',()=>{play9(PICS.map(p=>{p.own="data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><rect width="600" height="600" fill="#ffe0ee"/><text x="300" y="310" font-family="Arial" font-size="46" fill="#4a0d35" text-anchor="middle">'+p.n+'</text></svg>');return p;}));},wc);return;}play9(ok);});}
+function play9(ok){TEAMS.forEach(t=>{t.s=0;t.w=[]});pics=mix(ok);pi=0;turn=rnd(0,TEAMS.length-1);used.clear();hist=[];picture();}
+/* відкладене відкривання плиток скасовується, щойно починається нова картинка */
+let later=[];const soon=(f,ms)=>later.push(setTimeout(f,ms)),stop=()=>{later.forEach(clearTimeout);later=[];};
+function picture(){stop();last=null;opened=new Set();sel=null;busy=false;
+const cells=mix([...Array(25).keys()]);bonus={[cells[0]]:'two',[cells[1]]:'coins',[cells[2]]:'one'};
+main.innerHTML='';const sc=el('div','');sc.id='scores';const w=Math.min(295,Math.floor((1250-14*(TEAMS.length-1))/TEAMS.length));
+TEAMS.forEach((t,i)=>{const col=el('div','tc',null,sc);col.style.width=w+'px';const d=el('div','score','<span>'+t.name+'</span><b></b>',col);d.id='s'+i;d.style.borderColor=t.c;d.style.setProperty('--c',t.c);if(TEAMS.length>4){d.style.fontSize=TEAMS.length>5?'18px':'21px';d.style.padding='0 8px';}el('div','won',null,col).id='w'+i;});
+btn('🏆 Завершити гру',finish,main,'btn alt').id='end';
+const sk=btn('⏭ Інша картинка',()=>{if(pics.length<2)return;pics.splice(pi,1);if(pi>=pics.length)pi=0;picture();},main,'btn alt');sk.style.cssText='position:absolute;left:905px;top:668px;width:185px;font-size:17px;padding:9px 0';
+const b=el('div','');b.id='board';const im=el('img','',null,b);im.src=src(pics[pi]);im.onerror=()=>msgBox('Це фото не завантажилося. Візьміть наступну картинку.');im.alt='';
+const g=el('div','',null,b);g.id='tiles';for(let i=0;i<25;i++)btn(i+1,()=>choose(i),g,'tile');
+el('div','').id='panel';scores();idle();}
+function thumbs(t,box){t.w.forEach(src=>{const m=el('img','',null,box);m.src=src;m.alt='';});}
+function scores(){TEAMS.forEach((t,i)=>{$('#s'+i+' b').textContent=t.s;const w=$('#w'+i);w.innerHTML='';thumbs(t,w);});light(turn);}
+function light(k){TEAMS.forEach((t,i)=>$('#s'+i).classList.toggle('turn',i===k));}
+function panel(){clearInterval(tm);const p=$('#panel');p.innerHTML='';return p;}
+function idle(){busy=false;sel=null;document.querySelectorAll('.tile').forEach(t=>t.classList.remove('sel'));scores();locks();const p=panel();
+el('h2','','Назвіть номер плитки',p);el('div','t','Поруч і навскіс від щойно відкритої брати не можна 🔒<br>Правильна відповідь: <b>+10</b><br>Вгадана картинка: <b>+10</b>',p);
+wipe();}
+const near=(a,b)=>Math.max(Math.abs(a%5-b%5),Math.abs(Math.floor(a/5)-Math.floor(b/5)))===1;
+const beside=i=>last!==null&&near(i,last);
+/* вільні плитки: не поруч із щойно відкритою; коли таких не лишилося, можна будь-яку */
+function free(){const c=[...Array(25).keys()].filter(i=>!opened.has(i)),f=c.filter(i=>!beside(i));return f.length?f:c;}
+function locks(){const f=new Set(free());document.querySelectorAll('.tile').forEach((t,i)=>{const l=!opened.has(i)&&!f.has(i);t.classList.toggle('lock',l);t.textContent=l?'🔒':i+1;});}
+function choose(i){if(busy||opened.has(i)||!free().includes(i))return;busy=true;sel=i;document.querySelectorAll('.tile')[i].classList.add('sel');ask(turn,false);}
+function ask(team,steal){const p=panel(),[q,a]=question();
+light(team);if(steal)el('h2','','Шанс для наступної команди!',p);el('div','q',q,p);
+const tb=btn('▶ 1:00',null,p,'');tb.id='timer';let left=60,run=false;
+const draw=()=>{tb.textContent=(run?'⏸ ':'▶ ')+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');tb.classList.toggle('low',left<=10)};
+tb.onclick=()=>{run=!run;clearInterval(tm);if(run)tm=setInterval(()=>{left--;if(left<=0){left=0;run=false;clearInterval(tm);bad();}draw()},1000);draw();};
+const an=el('div','ans','',p);const r=el('div','row',null,p);
+const sh=btn('Показати відповідь',()=>{an.innerHTML='Відповідь: '+a;sh.disabled=true;},r,'btn alt');
+const r2=el('div','row',null,p);
+btn('✔ Правильно',()=>right(team,steal),r2,'btn ok');
+btn('✖ Неправильно',()=>{bad();if(!steal)ask(nextT(team),true);else{turn=nextT(turn);idle();}},r2,'btn no');}
+function open(i){if(opened.has(i))return;opened.add(i);document.querySelectorAll('.tile')[i].classList.add('open');}
+function right(team,steal){good();TEAMS[team].s+=steal?5:10;const i=sel;last=i;open(i);
+let msg='';const b=bonus[i];delete bonus[i];
+if(b==='two'){msg='🎁 Бонус! Відкриваються ще дві плитки в різних місцях!';const picked=[];for(let n=0;n<2;n++){const f=free().filter(k=>!picked.some(m=>near(k,m)));if(!f.length)break;const k=f[rnd(0,f.length-1)];picked.push(k);opened.add(k);soon(()=>{document.querySelectorAll('.tile')[k].classList.add('open');tone(900,.2)},500+n*400);}}
+if(b==='coins'){TEAMS[team].s+=10;msg='💰 Бонус! Команда отримує ще 10 балів!';}
+if(b==='one'){TEAMS[team].s+=5;const f=free();if(f.length){const k=f[rnd(0,f.length-1)];opened.add(k);soon(()=>{document.querySelectorAll('.tile')[k].classList.add('open');tone(900,.2)},500);}msg='✨ Бонус! Ще одна плитка відкривається, і +5 балів!';}
+scores();locks();guess(team,msg);}
+function guess(team,msg){const p=panel();if(msg){el('div','bonus',msg,p);[1047,1319,1568].forEach((f,n)=>tone(f,.3,n*.12));}
+const next=()=>{turn=nextT(turn);if(opened.size>=25)reveal(null);else idle();};
+light(team);el('h2','','Що сховано?',p);el('div','t','Одна спроба. Впишіть, що назвала команда,<br>а гра сама перевірить.',p);
+const inp=el('input','',null,p);inp.type='text';inp.style.width='420px';inp.style.textAlign='center';inp.style.border='4px solid #ffd94a';inp.autocomplete='off';
+const res=el('div','ans','',p);const r=el('div','row',null,p);let done=false;
+const check=()=>{if(done||!inp.value.trim())return;done=true;
+if(isRight(inp.value)){TEAMS[team].s+=10;TEAMS[team].w.push(src(pics[pi]));reveal(team);return;}
+bad();res.style.color='#ffb3c1';res.textContent='Ні, це не те. Відкриваємо далі!';inp.disabled=true;r.innerHTML='';btn('Далі ▶',next,r);};
+btn('🔍 Перевірити',check,r,'btn ok');btn('Далі ▶',next,r,'btn alt');
+inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check();}};inp.focus();}
+/* гра приймає близькі назви та одну одруківку */
+function dist(a,b){const d=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]!==b[j-1]));return d[a.length][b.length];}
+/* відмінкові закінчення не мають значення: груша = груші, слон = слони */
+const stem=w=>{const t=w.replace(/(ами|ями|ові|еві|ів|ом|ем|ам|ах|ях|[аяиіуюоеєїь])$/,'');return t.length>=3?t:w;};
+function same(x,w){return x===w||stem(x)===stem(w)||(w.length>4&&dist(x,w)<=1);}
+function isRight(v){const x=v.toLowerCase().replace(/ё/g,'е').replace(/[-–,.!?\/]/g,' ').replace(/[^а-яіїєґ’'ʼ ]/g,'').replace(/['’ʼ]/g,'’').replace(/\s+/g,' ').trim();
+const mine=pics[pi].a;if(mine.some(w=>x===w||(w.includes(' ')?dist(x,w)<=1:same(x,w))))return true;
+/* кілька слів: «червона полуниця», «лев левиця» — так; «лев тигр», «не лев» — ні */
+let hit=false;for(const t of x.split(' ')){if(mine.some(w=>same(t,w))){hit=true;continue;}
+if(t.length<3||!/(ий|ій|а|я|е)$/.test(t)||PICS.some(p=>p!==pics[pi]&&p.a.some(w=>same(t,w))))return false;}return hit;}
+function reveal(team){busy=true;for(let k=0;k<25;k++)soon(()=>open(k),k*50);scores();if(team!==null)light(team);const p=panel();
+if(team!==null){good();salute(5);}
+el('h1','',pics[pi].n+'!',p).style.fontSize='52px';
+el('div','t',team===null?'Цього разу картинку ніхто не вгадав.':TEAMS[team].name+' отримують +10 балів і картинку!',p);
+el('div','fact','<b>💡 Цікавий факт</b><br>'+pics[pi].f,p);
+const last=pi===pics.length-1;const r=el('div','row',null,p);
+if(!last)btn('Наступна картинка ▶',()=>{pi++;turn=nextT(turn);picture();},r);
+if(last)btn('🏆 Підсумок',finish,r);}
+function finish(){stop();clearInterval(tm);main.innerHTML='';wipe();const c=el('div','col');c.id='final';
+const top=Math.max(...TEAMS.map(t=>t.s)),w=TEAMS.filter(t=>t.s===top),all=w.length===TEAMS.length;
+el('h1','',all?'🤝 Перемогла дружба!':w.length>1?'🏆 Перемогли '+w.map(t=>t.name).join(' і ')+'!':'🏆 Перемогли '+w[0].name+'!',c).style.fontSize=w.length>1&&!all?'40px':'60px';
+const pod=el('div','',null,c);pod.id='podium';const sorted=[...TEAMS].sort((a,b)=>b.s-a.s),ranks=[...new Set(sorted.map(t=>t.s))];
+const width=Math.min(280,Math.floor((1220-16*(TEAMS.length-1))/TEAMS.length));
+sorted.forEach((t,i)=>{const k=ranks.indexOf(t.s),col=el('div','place',null,pod);col.style.width=width+'px';
+el('div','medal',['🥇','🥈','🥉'][k]||'⭐',col);el('div','pname',t.name,col).style.fontSize=TEAMS.length>4?'20px':'28px';
+const bar=el('div','bar','<b>'+t.s+'</b><span>балів</span>',col);bar.style.background=t.c;bar.style.height=(top?100+Math.round(110*t.s/top):130)+'px';bar.style.animationDelay=(.3+(sorted.length-1-i)*.35)+'s';
+const won=el('div','won',null,col);thumbs(t,won);
+if(t.m.length)el('div','members',null,col).textContent=t.m.join(', ');});
+el('div','t','Ви всі молодці! Дякуємо за гру!',c);btn('На початок',()=>{names='';start();},c,'btn alt');
+[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.4,i*.16));salute(14);rain();}
+/* конфеті, що сиплеться згори */
+function rain(){for(let k=0;k<60;k++)soon(()=>{for(let i=0;i<6;i++)parts.push({x:Math.random()*1280,y:-10,vx:Math.random()*2-1,vy:Math.random()+.5,c:'hsl('+Math.random()*360+',95%,65%)',l:110});},k*100);}
+
+/* ===== швидкі завдання; один тип не повертається принаймні 15 запитань, числа не повторюються ===== */
+const nb='\u00a0';
+const pick=a=>a[rnd(0,a.length-1)];
+const M=n=>n<0?'−'+(-n):String(n);                       /* мінус */
+const T=n=>n===0?'':(n>0?' + '+n:' − '+(-n));            /* доданок */
+const P=n=>n<0?'('+M(n)+')':String(n);
+const fr=(a,b)=>'<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>';
+const rt=n=>'√<span class="rt">'+n+'</span>';
+const kx=k=>k===1?'x':k===-1?'−x':M(k)+'x';
+const bx=b=>b===0?'':(b>0?' + ':' − ')+(Math.abs(b)===1?'':Math.abs(b))+'x';
+const tri=(a,b,c)=>'<svg viewBox="0 0 260 150" width="270" height="156" stroke="#4a0d35" stroke-width="3" fill="none"><path d="M30 125L230 125L90 25Z"/><g stroke="none" fill="#4a0d35" font-size="22" font-weight="700"><text x="130" y="147" text-anchor="middle">'+a+'</text><text x="48" y="70" text-anchor="end">'+b+'</text><text x="52" y="119">'+c+'</text></g></svg>';
+function graph(a,m,n){const u=20,X=x=>150+x*u,Y=y=>110-y*u;let g='';for(let i=-7;i<=7;i++)g+='M'+X(i)+' 0V220';for(let i=-5;i<=5;i++)g+='M0 '+Y(i)+'H300';
+let d='';for(let x=-7.5;x<=7.5;x+=.1){const y=a*(x-m)*(x-m)+n;if(y>-7&&y<7)d+=(d?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);}
+return '<svg viewBox="0 0 300 220" width="300" height="220" fill="none"><path d="'+g+'" stroke="#dcc7d5"/><path d="M0 110H300M150 0V220" stroke="#4a0d35" stroke-width="2"/><path d="'+d+'" stroke="#c2185b" stroke-width="4"/><g fill="#4a0d35" font-size="15"><text x="167" y="125">1</text><text x="137" y="95">1</text><text x="286" y="104">x</text><text x="158" y="14">y</text></g><path d="M170 106v8M146 90h8" stroke="#4a0d35" stroke-width="2"/></svg>';}
+const G=()=>[rnd(-3,3),pick([-4,-3,-2,2,3])];
+/* ---------- АЛГЕБРА: §1 і §2 (п. 7–12) ---------- */
+const ALG=[
+()=>{const k=rnd(2,7),x=rnd(-6,8),b=rnd(-12,12),s=pick(['>','<','≥','≤']);return ['Розв’яжіть нерівність:<br>'+k+'x'+T(b)+' '+s+' '+M(k*x+b),'x '+s+' '+M(x)]},
+()=>{const k=rnd(2,6),x=rnd(-6,8),b=rnd(1,12),s=pick([['>','<'],['<','>'],['≥','≤'],['≤','≥']]);return ['Розв’яжіть нерівність:<br>'+b+' − '+k+'x '+s[0]+' '+M(b-k*x),'x '+s[1]+' '+M(x)]},
+()=>{const a=rnd(-6,3),b=a+rnd(3,7);return ['Скільки цілих розв’язків має система?<br>x &gt; '+M(a)+'<br>x ≤ '+M(b),String(b-a)]},
+()=>{const k=rnd(2,5),a=rnd(-4,2),b=a+rnd(2,6);return ['Розв’яжіть подвійну нерівність:<br>'+M(k*a)+' &lt; '+k+'x &lt; '+M(k*b),'('+M(a)+'; '+M(b)+')']},
+()=>{const a=rnd(2,5),b=a+rnd(2,4),c=rnd(2,4),d=c+rnd(1,4),s=rnd(0,1);return ['Відомо, що '+a+' &lt; a &lt; '+b+', '+c+' &lt; b &lt; '+d+'.<br>Оцініть '+(s?'a − b':'ab')+'.',s?M(a-d)+' &lt; a − b &lt; '+M(b-c):a*c+' &lt; ab &lt; '+b*d]},
+()=>{const k=rnd(2,6),b=k*rnd(1,7),m=rnd(0,1);return ['Знайдіть область визначення функції:<br>y = '+(m?rt((k+'x − '+b)):fr(1,rt((k+'x − '+b)))),m?'[' +b/k+'; +∞)':'('+b/k+'; +∞)']},
+()=>{const a=rnd(2,7),m=rnd(0,1);return ['Знайдіть область визначення функції:<br>y = '+fr(m?'x + 1':'5','x² − '+a*a),'усі числа, крім '+M(-a)+' і '+a]},
+()=>{const p=rnd(-5,5),q=rnd(-8,8),x=pick([-3,-2,-1,2,3,4]),v=x*x+p*x+q;return ['f(x) = x²'+bx(p)+T(q)+'<br>Знайдіть f('+M(x)+').',M(v)]},
+()=>{const k=pick([-5,-4,-3,-2,2,3,4,5]),x=rnd(-6,6),b=-k*x;return ['Знайдіть нуль функції:<br>y = '+kx(k)+T(b),'x = '+M(x)]},
+()=>{const k=pick([-7,-5,-3,-2,2,4,6]),b=rnd(1,9);return ['Зростає чи спадає функція<br>y = '+b+T(k)+'x ?',k>0?'зростає':'спадає']},
+()=>{const a=rnd(2,5)*pick([1,-1]),x=pick([-4,-3,-2,2,3,4]);return ['Графік функції y = ax² проходить через точку ('+M(x)+'; '+M(a*x*x)+').<br>Знайдіть a.',M(a)]},
+()=>{const m=pick([-7,-5,-4,-3,2,3,5,6]),n=pick([-8,-6,-4,3,5,7]);return ['Назвіть вершину параболи:<br>y = (x'+T(-m)+')²'+T(n),'('+M(m)+'; '+M(n)+')']},
+()=>{const m=rnd(2,6),n=rnd(2,6),a=pick([1,-1]),b=pick([1,-1]);return ['Як із графіка y = x² отримати графік<br>y = (x'+T(a*m)+')²'+T(b*n)+' ?','на '+m+' од. '+(a>0?'ліворуч':'праворуч')+' і на '+n+' од. '+(b>0?'вгору':'вниз')]},
+()=>{const m=pick([-5,-4,-3,-2,2,3,4,5]),c=rnd(-7,7),a=pick([1,2,-1,-2]);return ['Знайдіть абсцису вершини параболи:<br>y = '+(a===1?'':a===-1?'−':M(a))+'x²'+bx(-2*a*m)+T(c),'x₀ = '+M(m)]},
+()=>{const m=pick([-4,-3,-2,-1,1,2,3,4]),n=rnd(-7,7),a=pick([1,-1]),c=a*m*m+n;return ['Знайдіть область значень функції:<br>y = '+(a<0?'−':'')+'x²'+bx(-2*a*m)+T(c),a>0?'['+M(n)+'; +∞)':'(−∞; '+M(n)+']']},
+()=>{const [m,n]=G(),a=pick([1,-1]);const k=a>0?-Math.abs(n):Math.abs(n);return ['За графіком знайдіть '+(a>0?'найменше':'найбільше')+' значення функції.'+graph(a,m,k),M(k)]},
+()=>{const r=pick([1,2]),m=rnd(-3,3),a=pick([1,-1]),s=pick(['&gt;','&lt;']),x1=M(m-r),x2=M(m+r),outer=(a>0)===(s==='&gt;');return ['За графіком y = f(x) розв’яжіть нерівність f(x) '+s+' 0.'+graph(a,m,-a*r*r),outer?'(−∞; '+x1+') ∪ ('+x2+'; +∞)':'('+x1+'; '+x2+')']},
+()=>{const x1=rnd(-6,2),x2=x1+rnd(2,7),s=pick(['&lt;','&gt;','≤','≥']),q='x²'+bx(-(x1+x2))+T(x1*x2),in_=s==='&lt;'||s==='≤',st=s==='≤'||s==='≥';return ['Розв’яжіть нерівність:<br>'+q+' '+s+' 0',in_?(st?'[':'(')+M(x1)+'; '+M(x2)+(st?']':')'):'(−∞; '+M(x1)+(st?']':')')+' ∪ '+(st?'[':'(')+M(x2)+'; +∞)']},
+()=>{const a=rnd(2,7);return ['Скільки цілих розв’язків має нерівність<br>x² ≤ '+a*a+' ?',String(2*a+1)]},
+()=>{const a=rnd(2,9);return pick([['Розв’яжіть нерівність:<br>x²'+bx(-2*a)+' + '+a*a+' &gt; 0','усі числа, крім '+a],['Розв’яжіть нерівність:<br>x²'+bx(2*a)+' + '+a*a+' ≤ 0','x = '+M(-a)],['Розв’яжіть нерівність:<br>x² + '+a+' &lt; 0','розв’язків немає']])}];
+/* ---------- ГЕОМЕТРІЯ: §1, §2 і п. 8 ---------- */
+const H=fr(rt(3),2),Q=fr(rt(2),2),h=fr(1,2);
+const TRIG=[['sin 120°',H],['sin 135°',Q],['sin 150°',h],['cos 120°','−'+h],['cos 135°','−'+Q],['cos 150°','−'+H],['tg 135°','−1'],['tg 120°','−'+rt(3)],['tg 150°','−'+fr(rt(3),3)],['cos 180°','−1'],['sin 180°','0'],['sin 90°','1']];
+const TRIP=[[3,5,60,'√19'],[3,8,60,'7'],[5,8,60,'7'],[8,15,60,'13'],[3,5,120,'7'],[7,8,120,'13'],[5,16,60,'14'],[7,15,60,'13']];
+const HER=[[3,4,5,6],[5,5,6,12],[5,5,8,12],[13,14,15,84],[5,12,13,30],[9,10,17,36],[7,15,20,42],[10,10,12,48]];
+const NG=[3,4,5,6,8,9,10,12,15,18,20,24];
+const DT=[[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15]];
+const GEO=[
+()=>{const [q,a]=pick(TRIG);return ['Обчисліть:<br>'+q,a]},
+()=>{const a=rnd(10,80),f=pick(['sin','cos']),k=pick([2,3,4,5]);return [f+' '+a+'° = '+fr(1,k)+'.<br>Чому дорівнює '+f+' '+(180-a)+'° ?',(f==='cos'?'−':'')+fr(1,k)]},
+()=>{const t=pick(TRIP);return ['Знайдіть третю сторону трикутника.'+tri('?',t[0],'')+'Дві інші — '+t[0]+' і '+t[1]+', кут між ними '+t[2]+'°.',t[3].replace('√19',rt(19))]},
+()=>{const [a,b,c]=pick([[3,4,6],[5,6,7],[5,12,13],[2,3,4],[6,8,9],[8,15,17],[4,5,7],[7,8,9]]),d=c*c-a*a-b*b;return ['Сторони трикутника '+a+', '+b+' і '+c+'.<br>Він гострокутний, прямокутний чи тупокутний?',d>0?'тупокутний':d<0?'гострокутний':'прямокутний']},
+()=>{const k=rnd(2,9);return pick([['У трикутнику ABC: BC = '+k+rt(2)+', ∠A = 45°, ∠B = 30°.<br>Знайдіть AC.',String(k)],['У трикутнику ABC: BC = '+k+rt(3)+', ∠A = 60°, ∠B = 45°.<br>Знайдіть AC.',k+rt(2)]])},
+()=>{const a=rnd(3,15),g=pick([30,150,90]);return ['Сторона трикутника дорівнює '+a+', а протилежний їй кут '+g+'°.<br>Знайдіть радіус описаного кола.',g===90?M(a/2):String(a)]},
+()=>{const a=rnd(2,6)*2,b=rnd(3,9)*2,g=pick([30,150,60,120]),v=a*b/4;return ['Знайдіть площу трикутника.'+tri(a,b,'')+'Кут між цими сторонами '+g+'°.',g===30||g===150?String(a*b/4):v+rt(3)]},
+()=>{const [a,b,c,S]=pick(HER);return ['Знайдіть площу трикутника зі сторонами<br>'+a+', '+b+' і '+c+'.',String(S)]},
+()=>{const t=pick([[13,14,15,84],[9,10,17,36],[5,5,6,12],[5,12,13,30],[7,15,20,42],[3,4,5,6]]),p=(t[0]+t[1]+t[2])/2;return ['Площа трикутника '+t[3]+', його сторони<br>'+t[0]+', '+t[1]+' і '+t[2]+'. Знайдіть радіус вписаного кола.',String(t[3]/p)]},
+()=>{const n=pick(NG);return ['Знайдіть кут правильного '+n+'-кутника.',(180-360/n)+'°']},
+()=>{const n=pick(NG);return ['Кут правильного многокутника дорівнює '+(180-360/n)+'°.<br>Скільки в нього сторін?',String(n)]},
+()=>{const n=pick(NG);return ['Центральний кут правильного многокутника '+360/n+'°.<br>Скільки в нього сторін?',String(n)]},
+()=>{const R=rnd(2,12);return pick([['У коло радіуса '+R+' вписано правильний шестикутник. Знайдіть його периметр.',String(6*R)],['У коло радіуса '+R+' вписано квадрат. Знайдіть його сторону.',R+rt(2)],['У коло радіуса '+R+' вписано правильний трикутник. Знайдіть його сторону.',R+rt(3)],['Навколо кола радіуса '+R+' описано квадрат. Знайдіть його периметр.',String(8*R)]])},
+()=>{const r=rnd(2,15),m=rnd(0,1);return ['Радіус круга дорівнює '+r+'.<br>Знайдіть '+(m?'площу круга.':'довжину кола.'),m?r*r+'π':2*r+'π']},
+()=>{const r=rnd(2,15);return ['Довжина кола дорівнює '+2*r+'π.<br>Знайдіть площу круга.',r*r+'π']},
+()=>{const [al,r]=pick([[30,6],[45,8],[60,9],[90,10],[120,6],[120,9],[150,12],[60,12],[90,6],[135,8]]);return ['Радіус кола '+r+'. Знайдіть довжину дуги з градусною мірою '+al+'°.',(r*al/180)+'π']},
+()=>{const [al,r]=pick([[30,6],[45,4],[60,6],[90,4],[90,10],[120,3],[120,6],[150,12],[45,8]]);return ['Радіус круга '+r+'. Знайдіть площу сектора з кутом '+al+'°.',(r*r*al/360)+'π']},
+()=>{const [a,b,c]=pick(DT),x=rnd(-5,4),y=rnd(-5,4),sx=pick([1,-1]),sy=pick([1,-1]);return ['Знайдіть відстань між точками<br>A('+M(x)+'; '+M(y)+') і B('+M(x+sx*a)+'; '+M(y+sy*b)+').',String(c)]},
+()=>{const x=rnd(-7,6),y=rnd(-7,6),dx=rnd(1,5),dy=rnd(-5,5);return ['Знайдіть координати середини відрізка AB, якщо<br>A('+M(x)+'; '+M(y)+'), B('+M(x+2*dx)+'; '+M(y+2*dy)+').','('+M(x+dx)+'; '+M(y+dy)+')']},
+()=>{const x=rnd(-6,6),y=rnd(-6,6),dx=rnd(1,5)*pick([1,-1]),dy=rnd(1,5)*pick([1,-1]);return ['M('+M(x)+'; '+M(y)+') — середина відрізка AB,<br>A('+M(x-dx)+'; '+M(y-dy)+'). Знайдіть B.','('+M(x+dx)+'; '+M(y+dy)+')']},
+()=>{const [a,b,c]=pick(DT),sx=pick([1,-1]),sy=pick([1,-1]);return ['На якій відстані від початку координат лежить точка<br>K('+M(sx*a)+'; '+M(sy*b)+') ?',String(c)]}];
+const GEN=[...ALG,...GEO];
+let hist=[];const used=new Set();
+let subj=rnd(0,1);
+function question(){subj=1-subj;for(let n=0;n<300;n++){const t=subj?rnd(0,ALG.length-1):ALG.length+rnd(0,GEO.length-1);if(hist.includes(t))continue;const q=GEN[t]();if(used.has(q[0]))continue;used.add(q[0]);hist.push(t);if(hist.length>15)hist.shift();return q;}
+used.clear();return question();}
+
+/* ===== салют ===== */
+const fc=$('#fx').getContext('2d');let parts=[];
+function loop(){fc.clearRect(0,0,1280,720);parts=parts.filter(p=>p.l>0);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.l--;fc.fillStyle=p.c;fc.fillRect(p.x,p.y,8,8)});requestAnimationFrame(loop);}
+function salute(n){for(let k=0;k<n;k++)setTimeout(()=>{const x=150+Math.random()*980,y=80+Math.random()*280,c='hsl('+Math.random()*360+',95%,65%)';for(let i=0;i<70;i++){const a=Math.random()*6.28,v=Math.random()*5+1;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c,l:70});}},k*450);}
+loop();
+/* олівець */
+const ink=$('#ink'),ic=ink.getContext('2d');let tool=null,color='#ff3355',draw_=false;
+function wipe(){ic.clearRect(0,0,1280,648);}
+const pen=$('#pen');
+function pb(t,title,fn){const b=btn(t,()=>{fn();},pen,'');b.title=title;return b;}
+const tg=pb('✏️','Олівець',()=>{const open=pen.classList.toggle('min');setTool(open?null:'pen',tg)});
+function setTool(t,b){tool=t;ink.classList.toggle('on',!!t);[...pen.children].forEach(x=>x.classList.remove('on'));if(t&&b)b.classList.add('on');}
+['#ff3355','#ffd400','#22c55e','#111111'].forEach(c=>{const b=pb('●','Колір',()=>{color=c;setTool('pen',b)});b.style.color=c;});
+const er=pb('🧽','Гумка',()=>setTool('er',er));pb('🗑','Стерти все',wipe);const mo=pb('🖱','Знову натискати на кнопки гри',()=>setTool(null,mo));
+function pos(e){const r=ink.getBoundingClientRect();return[(e.clientX-r.left)*1280/r.width,(e.clientY-r.top)*648/r.height];}
+ink.onpointerdown=e=>{draw_=true;ink.setPointerCapture(e.pointerId);ic.beginPath();ic.moveTo(...pos(e));};
+ink.onpointermove=e=>{if(!draw_)return;ic.globalCompositeOperation=tool==='er'?'destination-out':'source-over';ic.strokeStyle=color;ic.lineWidth=tool==='er'?40:6;ic.lineCap=ic.lineJoin='round';ic.lineTo(...pos(e));ic.stroke();};
+ink.onpointerup=ink.onpointercancel=()=>draw_=false;
+start();
+</script></body></html>
