@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<title>ГеКон: картки властивостей</title>
+<meta name="description" content="Тренажер із флеш-картками з геометрії українською мовою. На лицьовому боці умова «Якщо в задачі…» зі схематичним малюнком, на звороті властивість, що робити в побудові, і той самий малюнок із розв'язком. Картки можна перевертати, позначати як вивчені або повторювати. Персикове тло, біла картка, малинові кнопки, зручно на телефоні.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe1d2,#2b1a26);--on:light-dark(#33202e,#fff1ea);--card:light-dark(#fff,#40293a);--ink:light-dark(#33202e,#fff1ea);--soft:light-dark(#755a6b,#d9bccb);--new:light-dark(#c4214f,#ff91a9);--btn:light-dark(#a81c47,#ff91a9);--bt:light-dark(#fff,#33202e);--track:light-dark(#f4bfa9,#5a3c50);--green:light-dark(#12804a,#4fd98a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--on);font:17px/1.45 Rubik,Arial,sans-serif;overflow-x:clip}
+main{max-width:640px;margin:auto;padding:22px 16px 40px}button,#card{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+h1{font-size:32px;line-height:1.05;margin:0 0 14px}
+button,select{font:500 17px/1.2 Rubik,Arial,sans-serif;min-height:48px;border-radius:12px;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--btn);outline-offset:3px}
+label{display:block;margin-bottom:12px}
+select{width:100%;margin-top:4px;padding:0 12px;background:var(--card);color:var(--ink)}
+#bar{height:10px;border-radius:5px;background:var(--track);overflow:hidden;margin:6px 0 16px}
+#fill{height:100%;width:0;background:var(--btn)}
+#stage{perspective:1400px}
+#card{display:grid;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+#card.flip{transform:rotateY(180deg)}#card.now{transition:none}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);color:var(--ink);border-radius:20px;padding:20px;display:flex;flex-direction:column;box-shadow:0 6px 0 #0002}
+.back{transform:rotateY(180deg)}
+.face h2{font-size:18px;margin:0;color:var(--soft);font-weight:500}
+.back h2{color:var(--new)}
+.big{font-size:22px;line-height:1.25;font-weight:700;margin:4px 0 8px}
+.do{margin:0}
+svg{display:block;width:100%;max-height:300px;margin:auto 0}
+#acts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;padding:10px 0;position:sticky;bottom:0;background:var(--bg);z-index:2}
+#show{grid-column:1/-1}
+.main{background:var(--btn);color:var(--bt);min-height:56px}
+.alt{background:var(--card);color:var(--ink);min-height:56px}
+.row{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between;margin-top:12px}
+.wide{width:100%;margin-top:14px;background:var(--card);color:var(--btn);border:2px solid var(--btn);min-height:56px}.note{margin:10px 0 0;font-size:16px;text-align:center}
+.link{background:none;color:var(--on);text-decoration:underline;text-underline-offset:4px;padding:0 4px}
+.link:disabled{opacity:.45;cursor:default}
+#done{background:var(--card);color:var(--ink);border-radius:20px;padding:36px 22px;text-align:center}
+#done button{padding:0 24px}
+[hidden]{display:none!important}
+.g,.n,.d{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.g{stroke:var(--ink)}.n{stroke:var(--new)}.d{stroke:var(--new);stroke-dasharray:6 6;stroke-width:2}
+.tg{fill:var(--ink)}.tn{fill:var(--new)}.te{fill:var(--green)}
+.fill{fill:var(--new);fill-opacity:.16;stroke:none}
+text{font:500 16px Rubik,Arial,sans-serif}
+@media(max-width:600px){main{padding-top:12px}h1{font-size:24px;margin-bottom:8px}label{margin-bottom:8px}#bar{margin-bottom:10px}.face{padding:14px 16px}.big{font-size:20px}.do{font-size:16px}svg{max-height:210px}}
+@media(max-width:600px) and (max-height:720px){h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}label{font-size:0;margin:0 0 4px}select{margin:0;min-height:44px}svg{max-height:165px}.do{line-height:1.35}#card{margin-bottom:0}#acts{margin-top:4px}.main,.alt{min-height:50px}}
+@media(prefers-reduced-motion:reduce){#card{transition:none}}
+</style></head><body><main>
+<h1>Картки властивостей</h1>
+<label for="group">Що повторюємо<select id="group"></select></label>
+<div id="count" aria-live="polite"></div><div id="bar"><div id="fill"></div></div>
+<div id="work">
+<div id="stage"><div id="card">
+<section class="face front" id="front"><h2>Якщо в задачі…</h2><p class="big" id="q"></p><div id="qp"></div></section>
+<section class="face back" id="back"><h2>То це означає…</h2><p class="big" id="a"></p><p class="do" id="do"></p><div id="ap"></div></section>
+</div></div>
+<div id="acts"><button class="main" id="show">Перевернути картку</button><button class="alt" id="again" hidden>Ще повторю</button><button class="main" id="know" hidden>Знаю</button></div>
+</div>
+<div id="done" hidden><p class="big">Усі картки цього розділу вивчено</p><p>Поверніться до них за кілька днів, щоб краще запам'ятати.</p><button class="main" id="redo">Пройти ще раз</button></div>
+<div class="row"><button class="link" id="prev">Попередня картка</button><button class="link" id="mix">Перемішати</button></div>
+<button class="wide" id="reset">Почати все спочатку</button><p class="note">Картка, яку ви знаєте, більше не з'являється. Ця кнопка поверне всі картки.</p>
+</main>
+<script>
+{
+// ---- малюнки ----
+const rad=x=>x*Math.PI/180, f=x=>x.toFixed(1);
+const at=(o,r,deg)=>[o[0]+r*Math.cos(rad(deg)),o[1]-r*Math.sin(rad(deg))]; // кут проти годинникової стрілки
+const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const rot=(o,p,deg)=>{const x=p[0]-o[0],y=p[1]-o[1],c=Math.cos(rad(deg)),s=Math.sin(rad(deg));return[o[0]+x*c+y*s,o[1]-x*s+y*c]};
+const cross=(a,b,c,d)=>{const r=[b[0]-a[0],b[1]-a[1]],s=[d[0]-c[0],d[1]-c[1]];return lerp(a,b,((c[0]-a[0])*s[1]-(c[1]-a[1])*s[0])/(r[0]*s[1]-r[1]*s[0]))};
+const L=(a,b,c='g')=>`<path class="${c}" d="M${f(a[0])} ${f(a[1])}L${f(b[0])} ${f(b[1])}"/>`;
+const Ray=(a,b,t0,t1,c)=>L(lerp(a,b,t0),lerp(a,b,t1),c);
+const G=(p,c='g')=>`<path class="${c}" d="M${p.map(q=>f(q[0])+' '+f(q[1])).join('L')}Z"/>`;
+const C=(o,r,c='g')=>`<circle class="${c}" cx="${f(o[0])}" cy="${f(o[1])}" r="${f(r)}"/>`;
+const Arc=(o,r,d0,d1,c='g')=>{const a=at(o,r,d0),b=at(o,r,d1);return`<path class="${c}" d="M${f(a[0])} ${f(a[1])}A${r} ${r} 0 ${d1-d0>180?1:0} 0 ${f(b[0])} ${f(b[1])}"/>`};
+const T=(p,s,c='tg')=>`<text class="${c}" x="${f(p[0])}" y="${f(p[1])}" text-anchor="middle" dominant-baseline="central">${s}</text>`;
+const P=(p,s='',dx=0,dy=-15,c='tg')=>`<circle class="${c}" cx="${f(p[0])}" cy="${f(p[1])}" r="5"/>`+(s?T([p[0]+dx,p[1]+dy],s,c):'');
+const dir=(v,p)=>Math.atan2(v[1]-p[1],p[0]-v[0])*180/Math.PI;
+const Sq=(v,p,q,c='n')=>{const a=lerp(v,p,12/dist(v,p)),b=lerp(v,q,12/dist(v,q));return`<path class="${c}" d="M${f(a[0])} ${f(a[1])}L${f(a[0]+b[0]-v[0])} ${f(a[1]+b[1]-v[1])}L${f(b[0])} ${f(b[1])}"/>`};
+const Ang=(v,p,q,r,s,c='n')=>{let a=dir(v,p),b=dir(v,q);while(b<a)b+=360;if(b-a>180){[a,b]=[b,a+360]}return Arc(v,r,a,b,c)+(s?T(at(v,r+17,(a+b)/2),s,c=='n'?'tn':'tg'):'')};
+const Tick=(a,b,c='n')=>{const m=mid(a,b),d=dist(a,b),u=[(a[1]-b[1])/d*6,(b[0]-a[0])/d*6];return L([m[0]-u[0],m[1]-u[1]],[m[0]+u[0],m[1]+u[1]],c)};
+const svg=s=>`<svg viewBox="0 0 320 200" aria-hidden="true">${s}</svg>`;
+
+const pics={
+tangent(){const t=[170,165],o=[170,98];return[L([30,165],[290,165])+C(o,67)+P(t,'T',14,17),L([170,12],[170,185],'n')+Sq(t,o,[200,165])+P(o,'O',16,-4,'tn')]},
+twopoints(){const o=[185,100],r=78,a=at(o,r,160),b=at(o,r,250),m=mid(a,b);return[C(o,r)+P(a,'A',-15,-6)+P(b,'B',-8,17),L(a,b,'d')+Ray(m,o,-.6,2.2,'n')+Sq(m,a,o)+Tick(a,m)+Tick(m,b)+P(o,'O',14,12,'tn')]},
+bisector(){const v=[40,172],o=at(v,172,25);return[L(v,[300,172])+L(v,at(v,215,50))+C(o,172*Math.sin(rad(25))),L(v,at(v,275,25),'n')+Ang(v,[300,172],o,38)+Ang(v,o,at(v,200,50),46)+P(o,'O',4,-16,'tn')]},
+twocircles(){const a=[105,115],b=at(a,103,22),t=at(a,62,22);return[C(a,62)+C(b,41),Ray(a,b,-.75,1.6,'n')+P(a,'O₁',2,18,'tn')+P(b,'O₂',6,18,'tn')+P(t,'T',15,37,'tn')]},
+thales(){const o=[160,165],a=[70,165],b=[250,165],c=at(o,90,62);return[Arc(o,90,0,180)+L(a,b)+P(a,'A',-14,8)+P(b,'B',14,8)+P(c,'C',10,-14),L(a,c,'n')+L(b,c,'n')+Sq(c,a,b)]},
+semicircle(){const a=[75,160],b=[245,130],o=mid(a,b),d=dir(o,b);return[L(a,b)+P(a,'A',-15,6)+P(b,'B',16,2),Arc(o,dist(a,o),d,d+180,'n')+Tick(a,o)+Tick(o,b)+P(o,'O',4,18,'tn')]},
+see60(){const a=[90,170],b=[230,170],R=140/Math.sqrt(3),o=[160,170-R/2],x=at(o,R,125),y=at(o,R,40),z=[160,170-140*Math.sqrt(3)/2];return[L(a,b)+L(a,x)+L(b,x)+Ang(x,a,b,22,'60°','g')+P(a,'A',-15,6)+P(b,'B',15,6)+P(x,'X',-10,-14),G([a,b,z],'d')+Arc(o,R,-30,210,'n')+P(z,'',0,0,'tn')+L(a,y,'n')+L(b,y,'n')+P(y,'60°',22,-10,'tn')]},
+cyclic(){const o=[160,98],p=[195,285,15,110].map(d=>at(o,74,d));return[C(o,74)+G(p)+P(p[0],'A',-15,2)+P(p[1],'B',8,16)+P(p[2],'C',15,0)+P(p[3],'D',-10,-12),Ang(p[0],p[1],p[3],24,'α')+Ang(p[2],p[3],p[1],20)+T([p[2][0]-58,p[2][1]+2],'180° − α','tn')]},
+sqdiag(){const a=[100,150],c=[220,60],m=mid(a,c),b=rot(m,a,90),d=rot(m,a,-90);return[P(a,'A',-15,6)+P(c,'C',15,-6),C(m,75,'d')+L(a,c,'n')+L(b,d,'n')+G([a,b,c,d],'n')+Sq(m,c,d)+P(b,'B',14,10,'tn')+P(d,'D',-14,-8,'tn')]},
+sqside(){const a=[110,172],b=[215,160],d=rot(a,b,90),c=[b[0]+d[0]-a[0],b[1]+d[1]-a[1]];return[L(a,b)+P(a,'A',-14,10)+P(b,'B',15,8),Arc(a,dist(a,b),dir(a,b),dir(a,b)+90,'d')+L(a,d,'n')+L(d,c,'n')+L(c,b,'n')+Sq(a,b,d)+P(d,'D',-15,-4,'tn')+P(c,'C',15,-4,'tn')]},
+incircle(){const o=[160,100],q=[[85,175],[235,175],[235,25],[85,25]];return[C(o,75)+G(q),L(q[0],q[2],'d')+L(q[1],q[3],'d')+L(o,[235,100],'n')+Sq([235,100],o,[235,25])+P(o,'O',0,-17,'tn')+T([204,87],'r','tn')+L([235,100],[235,175],'n')+T([250,140],'r','tn')]},
+eq60(){const a=[90,170],b=[235,170],c=rot(a,b,60);return[L(a,b)+P(a,'A',-15,6)+P(b,'B',15,6),Arc(a,145,0,60,'d')+L(a,c,'n')+L(b,c,'n')+Ang(a,b,c,26,'60°')+P(c,'C',-16,0,'tn')]},
+eqheight(){const a=[160,30],h=[160,168],k=138/Math.sqrt(3),b=[160-k,168],c=[160+k,168];return[L([25,168],[295,168])+P(a,'A',16,-6),L(a,h,'n')+L(a,b,'n')+L(a,c,'n')+Sq(h,a,c)+Ang(a,b,h,34)+Ang(a,h,c,34)+T([139,108],'30°','tn')+T([181,108],'30°','tn')+Tick(b,h)+Tick(h,c)+P(b,'B',-8,17,'tn')+P(c,'C',8,17,'tn')]},
+penta(){const o=[160,105],p=[90,162,234,306,18].map(d=>at(o,82,d));return[L(p[1],p[4])+P(p[1],'A',-15,0)+P(p[4],'C',15,0),G(p,'n')+Ang(p[1],p[4],p[0],30)+Ang(p[4],p[0],p[1],30)+T([p[1][0]+50,p[1][1]-12],'36°','tn')+T([p[4][0]-50,p[4][1]-12],'36°','tn')+Ang(p[0],p[1],p[4],14)+T([160,p[0][1]+27],'108°','tn')+P(p[0],'B',16,-4,'tn')]},
+rect(){const t=[[80,115],[180,28],[240,172]];return[G(t)+G([[80,28],[240,28],[240,172],[80,172]]),L([55,28],[265,28],'n')+L([55,172],[265,172],'n')+L([80,10],[80,190],'n')+L([240,10],[240,190],'n')+Sq([80,28],[240,28],[80,172])+Sq([240,172],[80,172],[240,28])+t.map(p=>P(p,'',0,0,'tn')).join('')]},
+axis(){const h=[[160,25],[95,85],[118,85],[118,172],[160,172]],m=h.map(p=>[320-p[0],p[1]]);return[G([...h,...m.slice(1,4).reverse()]),`<path class="fill" d="M${h.map(p=>p.join(' ')).join('L')}Z"/>`+L([160,6],[160,194],'n')+L([95,85],[225,85],'d')+Tick([95,85],[160,85])+Tick([160,85],[225,85])+Sq([160,85],[225,85],[160,172])]},
+equal(){const o=[160,104],q=[20,140,265].map(d=>at(o,80,d));return[q.map(p=>L(o,p)+Tick(o,p,'g')).join('')+P(o,'O',14,14),C(o,80,'n')+q.map(p=>P(p,'',0,0,'tn')).join('')]},
+point(){const a=[70,145],m=[160,100],b=[250,55];return[L(a,m)+P(a,'A',-12,14)+P(m,'M',4,20),L(m,b,'n')+Tick(a,m)+Tick(m,b)+P(b,'B',12,-14,'tn')]},
+similar(){const o=[40,172],t=[130,22],b=[290,172],p=lerp(o,t,.33),s=172-p[1],q=[p[0]+s,p[1]],w=cross(o,q,t,b),k=dist(o,w)/dist(o,q),S=(x)=>lerp(o,x,k),box=[p,q,[q[0],172],[p[0],172]];return[G([o,t,b])+G(box)+P(q,'K',14,-8),L(o,w,'d')+G(box.map(S),'n')+P(w,'K₁',18,-8,'tn')+P(o,'O',-14,4,'tn')]},
+turn(){const a=[80,165],b=[212,155],c=rot(a,b,60),a1=[b[0]-10,195],a2=[b[0]+31,30],r1=rot(a,a1,60),r2=rot(a,a2,60);return[L(a1,a2)+Ray(c,[c[0]+100,c[1]+14],-1,1.6)+T([252,44],'a')+T([54,48],'b')+P(a,'A',-15,6),Ray(r1,r2,-.3,.46,'d')+T([120,14],'a₁','tn')+G([a,b,c],'n')+Ang(a,b,c,26,'60°')+P(b,'B',15,4,'tn')+P(c,'C',10,-15,'tn')]},
+inner(){const o=[160,100],q=[45,135,225,315].map(d=>at(o,84,d));return[C(o,84)+G(q),`<path class="fill" d="M${q.map(p=>p.map(f).join(' ')).join('L')}Z"/>`+G(q,'n')+T([160,100],'спочатку','tn')+T([278,40],'потім','tn')]},
+green(){const b=[185,150];return[L([30,150],[290,150])+G([b,[110,110],[165,35]])+P(b,'',0,0,'te'),T([185,176],'лежить на лінії','te')]},
+red(){const t=[160,160],o=[160,92];return[L([30,160],[290,160])+C(o,68)+`<circle cx="160" cy="160" r="6" fill="#e02020"/>`,L(o,t,'n')+Sq(t,o,[200,160])+P(o,'O',0,-15,'tn')+T([160,184],'дотик','tn')]}
+};
+
+// ---- картки: ключ, розділ, умова, властивість, що робити ----
+const groups=['Усі картки','Коло і дотик','Многокутники','Симетрія, рівні відстані, подібність','Прийоми й позначення'];
+const cards=[
+['tangent',1,'Коло дотикається до прямої в точці T','Радіус, проведений у точку дотику, перпендикулярний до дотичної','Через T проводимо перпендикуляр до прямої. Центр кола лежить на ньому.'],
+['twopoints',1,'Коло проходить через дві точки A і B','Центр однаково віддалений від A і B, тому лежить на серединному перпендикулярі','Будуємо серединний перпендикуляр до відрізка AB і шукаємо центр на ньому.'],
+['bisector',1,'Коло дотикається до двох сторін кута','Центр однаково віддалений від сторін кута, тому лежить на бісектрисі','Будуємо бісектрису кута і шукаємо центр на ній.'],
+['twocircles',1,'Два кола дотикаються одне до одного','Центри двох кіл і точка дотику лежать на одній прямій','Проводимо пряму через центр кола і точку дотику. На ній лежить і другий центр.'],
+['thales',1,'Півколо з діаметром AB проходить через вершину C','Кут, що спирається на діаметр, прямий: ∠ACB = 90°','З вершини C проводимо дві перпендикулярні прямі. На них лежать кінці діаметра.'],
+['semicircle',1,'Відомі кінці діаметра півкола: A і B','Центр півкола є серединою діаметра','Знаходимо середину AB. Це центр, а радіус дорівнює половині AB.'],
+['see60',1,'З точки X відрізок AB видно під кутом 60°','Вписані кути, що спираються на одну дугу, рівні. Тому всі такі точки X лежать на дузі кола','Будуємо на AB рівносторонній трикутник і описуємо навколо нього коло. Точка X лежить на дузі над AB.'],
+['cyclic',1,'Чотири вершини лежать на одному колі','Протилежні кути вписаного чотирикутника разом дають 180°','Знаємо один кут, тоді протилежний дорівнює 180° мінус цей кут.'],
+['sqdiag',2,'Відомі дві протилежні вершини квадрата: A і C','Діагоналі квадрата рівні, перпендикулярні й діляться навпіл','Через середину AC проводимо перпендикуляр. Коло з діаметром AC перетне його у вершинах B і D.'],
+['sqside',2,'Відомі дві сусідні вершини квадрата: A і B','Сусідні сторони квадрата рівні й перпендикулярні','Повертаємо B навколо A на 90° і дістаємо вершину D.'],
+['incircle',2,'Коло вписане у квадрат','Радіус дорівнює половині сторони, а центр лежить на перетині діагоналей','Щоб описати квадрат навколо кола, проводимо два перпендикулярні діаметри, а через їхні кінці чотири дотичні.'],
+['eq60',2,'Відомі дві вершини рівностороннього трикутника: A і B','Усі сторони рівні, усі кути по 60°','Повертаємо B навколо A на 60° і дістаємо третю вершину C.'],
+['eqheight',2,'Відомі вершина A рівностороннього трикутника і пряма, на якій лежить протилежна сторона','Висота рівностороннього трикутника є також медіаною і бісектрисою','З A проводимо перпендикуляр до прямої. По обидва боки від нього відкладаємо по 30°.'],
+['penta',2,'Відома діагональ AC правильного п\'ятикутника','Кут п\'ятикутника 108°, а діагональ утворює зі стороною 36°','Від кінців діагоналі відкладаємо по 36°. Промені перетнуться у вершині B. Усі п\'ять діагоналей разом утворюють зірку.'],
+['rect',2,'Навколо фігури описано прямокутник, його сторони проходять через її вершини','Протилежні сторони прямокутника паралельні, сусідні перпендикулярні','Коли одна сторона відома, через інші вершини фігури проводимо паралельні й перпендикулярні до неї прямі.'],
+['axis',3,'Фігура має дві однакові половини','Вісь симетрії ділить фігуру на дві однакові половини','Будуємо одну половину, а другу відображаємо відносно осі.'],
+['equal',3,'З однієї точки O виходять рівні відрізки','Точки на однаковій відстані від O лежать на колі з центром O','Проводимо коло з центром O через кінець одного відрізка. Інші кінці теж на ньому.'],
+['point',3,'Відомі кінець відрізка A і його середина M','Кінці відрізка симетричні відносно його середини','Відображаємо A відносно точки M і дістаємо другий кінець B.'],
+['similar',3,'Фігура вже має потрібну форму, але вершина K не дістає до потрібної лінії','Подібні фігури мають однакову форму, але різний розмір','З точки O проводимо промінь через K до потрібної лінії. Збільшуємо фігуру від O так, щоб K потрапила в точку K₁.'],
+['turn',4,'Відома вершина A рівностороннього трикутника, друга лежить на лінії a, третя на лінії b','Спільний прийом: повернути лінію a навколо A на 60°','Де повернута лінія a₁ перетне b, там вершина C. Повертаємо C назад на 60° і дістаємо B. Для квадрата із сусідніми вершинами на лініях повертаємо на 90°.'],
+['inner',4,'Одна фігура розташована всередині іншої, і незрозуміло, з чого почати','Часто простіше почати з внутрішньої фігури','Будуємо внутрішню фігуру, а зовнішню добудовуємо навколо неї.'],
+['green',4,'На малюнку стоїть зелена точка','Вершина або точка лежить на лінії чи збігається з іншою вершиною','Ставимо цю точку саме на лінію або в саму вершину, а не поруч.'],
+['red',4,'На малюнку стоїть червона точка','Це точка дотику','Згадуємо: радіус у точку дотику перпендикулярний до дотичної, а центри двох дотичних кіл лежать на одній прямій із нею.']
+];
+
+// ---- тренажер ----
+const $=i=>document.getElementById(i), KEY='gekon-kartky', ids=cards.map(c=>c[0]);
+let st={known:[],group:0,queue:[]}, flip=false, past=[];
+const clean=s=>({known:(s?.known||[]).filter(i=>ids.includes(i)),group:groups[s?.group]?+s.group:0,queue:(s?.queue||[]).filter(i=>ids.includes(i))});
+const inGroup=()=>cards.filter(c=>!st.group||c[1]===st.group).map(c=>c[0]);
+const refill=()=>{st.queue=inGroup().filter(i=>!st.known.includes(i))};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+const copy=()=>JSON.parse(JSON.stringify(st));
+function side(v){flip=v;$('card').classList.toggle('flip',v);$('front').inert=v;$('back').inert=!v;$('show').hidden=v;$('again').hidden=$('know').hidden=!v}
+function draw(v=false){
+  const all=inGroup(),k=all.filter(i=>st.known.includes(i)).length,id=st.queue[0];
+  $('group').value=st.group;$('count').textContent=`Вивчено ${k} з ${all.length}`;$('fill').style.width=k/all.length*100+'%';
+  $('work').hidden=!id;$('done').hidden=!!id;$('prev').disabled=!past.length;$('mix').disabled=st.queue.length<2;
+  if(id){const c=cards[ids.indexOf(id)],[g,n]=pics[id]();
+    $('card').classList.add('now');
+    $('q').textContent=c[2];$('a').textContent=c[3];$('do').textContent=c[4];$('qp').innerHTML=svg(g);$('ap').innerHTML=svg(g+n);
+    side(v);$('card').offsetWidth;$('card').classList.remove('now')}
+  save();
+}
+const step=fn=>{past.push(copy());fn();draw()};
+$('group').innerHTML=groups.map((g,i)=>`<option value="${i}">${g} (${i?cards.filter(c=>c[1]===i).length:cards.length})</option>`).join('');
+$('group').onchange=e=>{st.group=+e.target.value;past=[];refill();draw()};
+$('card').onclick=()=>side(!flip);
+$('show').onclick=()=>{side(true);$('know').focus({preventScroll:true})};
+$('know').onclick=()=>step(()=>st.known.push(st.queue.shift()));
+$('again').onclick=()=>step(()=>st.queue.push(st.queue.shift()));
+$('prev').onclick=()=>{if(past.length){st=past.pop();draw()}};
+$('mix').onclick=()=>step(()=>{const q=st.queue;for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]]}});
+$('reset').onclick=()=>step(()=>{st.known=[];st.group=0;refill();scrollTo(0,0)});
+$('redo').onclick=()=>step(()=>{const g=inGroup();st.known=st.known.filter(i=>!g.includes(i));refill()});
+function start(d){let s=d?.st;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
+  st=clean(s);const left=inGroup().filter(i=>!st.known.includes(i));
+  st.queue=[...new Set([...st.queue.filter(i=>left.includes(i)),...left])];draw(!!d?.flip)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({st,flip}));
+hot?.ready?hot.ready(start):start(hot?.data);
+window.kartky={cards,pics,svg};
+}
+</script></body></html>
